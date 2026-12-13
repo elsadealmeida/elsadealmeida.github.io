@@ -38,7 +38,7 @@ Sem bases de dados, *backend*, autenticação, publicidade ou rastreamento. Cust
 | 4 | Classificações, ECTS e docentes em falta (4 UC do 2.º semestre sem docente nem textos) | UC no Pages CMS |
 | 5 | Enquadramento/reflexão de Políticas Educativas, Educação Ética e Inclusão, Aplicações Didáticas, Didática da História II | Idem |
 | 6 | Conteúdos do Seminário, do Plano de Formação e das atividades da PES | Pages CMS |
-| 7 | Primeira cópia de segurança da aplicação Gestão da PES (confirmar antes que pode ser pública) | `dados/gestao-pes/` |
+| 7 | Atualizar periodicamente a cópia de segurança da aplicação Gestão da PES | `dados/gestao-pes/` |
 | 8 | Substituir a ligação de edição do Canva por ligação de visualização | Recurso «Banda Desenhada Digital» |
 | 9 | Validar as decisões editoriais do relatório de migração (textos redigidos, ano letivo, gralhas) | `docs/relatorio-de-migracao.md` |
 | 10 | Exportar respostas dos formulários Wix; só depois decidir sobre o Wix | Wix |

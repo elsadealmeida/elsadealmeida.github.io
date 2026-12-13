@@ -9,7 +9,8 @@
  *  - bibliotecas e tipos de letra servidos pelo próprio site (sem CDN nem Google Fonts);
  *  - carrega consulta.js, que lê os dados de ./dados.json em vez da base de dados do Claude;
  *  - formulários abrem só para consulta (campos desativados, sem botões de gravar);
- *  - qualquer gravação é recusada com uma mensagem.
+ *  - qualquer gravação é recusada com uma mensagem;
+ *  - o separador «Registo de aulas» é ocultado (o endereço #aulas abre o Dashboard).
  *
  * Para atualizar a aplicação: substitua original.html pela nova versão e volte a compilar.
  * Se alguma alteração deixar de encaixar numa versão futura, é mostrado um aviso; os dados
@@ -92,6 +93,8 @@ substituir('esconder botões de novos registos',
   (_m, attrs, fn, arg) => `<button hidden=\${!Store.podeEscrever} ${attrs}onClick=\${() => ${fn}(${arg}`);
 
 // 7. Faixa informativa com a data dos dados
+substituir('ocultar o separador «Registo de aulas»',
+  "{ k: 'aulas', l: 'Registo de aulas', c: 'Aulas', i: 'aula', C: Aulas }, ", '', { obrigatorio: true });
 substituir('faixa de consulta',
   '<div className="banner">Tem acesso só de leitura a esta aplicação.</div>',
   '<div className="banner">Versão de consulta (só leitura)${window.__pesConsulta && window.__pesConsulta.criadoEm ? \' · dados de \' + new Date(window.__pesConsulta.criadoEm).toLocaleString(\'pt-PT\', { dateStyle: \'long\', timeStyle: \'short\' }) : \'\'}.</div>');

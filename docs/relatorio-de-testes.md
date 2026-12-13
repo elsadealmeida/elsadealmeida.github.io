@@ -33,7 +33,7 @@ Testes executados sobre o site compilado (`npm run build` + `astro preview`), na
 | Rascunho (`publicado: false`) ausente da listagem, pesquisa, RSS e mapa do site | ✅ |
 | Pré-visualização de PDF abre (carregamento diferido) | ✅ |
 | Versão de consulta da app Gestão da PES (cópia de teste com 330 aulas): faixa «só leitura», registos abrem sem campos editáveis e só com «Fechar», botões de criação ocultos, 0 pedidos externos, 0 erros na consola | ✅ |
-| Omissão automática de nomes de alunos em `dados.json` (3 ocorrências na cópia de teste) | ✅ |
+| Dados reais (13/12/2026): separador «Registo de aulas» oculto e `#aulas` abre o Dashboard; nenhum nome de aluno ou familiar em `dados.json` nem no texto das páginas da app (computador e telemóvel); 0 pedidos externos, 0 erros | ✅ |
 | Painel da PES sem cópia publicada: cartão «Dados ainda não publicados» e aviso na app | ✅ |
 | Feedback com `ativo: false`: nenhuma secção nem botão fictício | ✅ |
 

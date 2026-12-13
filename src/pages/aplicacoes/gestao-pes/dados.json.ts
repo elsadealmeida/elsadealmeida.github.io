@@ -15,8 +15,40 @@ import { copiaMaisRecente } from '../../../utils/gestao-pes';
  */
 const MAIUSCULA = "[A-ZÀ-ÖØ-Ý]";
 const PALAVRA = `${MAIUSCULA}[\\p{L}'’-]*`;
-const NOMES = new RegExp(`\\b([Aa]lun[oa]s?|[Ee]studantes?)(\\s+)(${PALAVRA}(?:(?:\\s*,\\s*|\\s+e\\s+|\\s+)${PALAVRA})*)`, 'gu');
+const NOMES = new RegExp(`\\b([Aa]lun[oa]s?|[Ee]studantes?|[Mm][ãa]e|[Pp]ai|[Ee]ncarregad[oa]s? de educa[çc][ãa]o)(\\s+)(${PALAVRA}(?:(?:\\s*,\\s*|\\s+e\\s+|\\s+)${PALAVRA})*)`, 'gu');
 let omitidos = 0;
+
+/**
+ * Campos que não são publicados, por poderem identificar alunos ou famílias:
+ * - aulas: sumário, observações, estratégias e evidências (conteúdo do separador «Registo de aulas»,
+ *   que está oculto na versão de consulta);
+ * - atividades extracurriculares: observações e evidências (notas internas e nomes de ficheiros).
+ * As mesmas chaves são retiradas do histórico de alterações.
+ */
+const OCULTOS_AULA = ['sumario', 'observacoes', 'estrategias', 'evidencias'];
+const OCULTOS_EXTRA = ['observacoes', 'evidencias'];
+const SEM_SUMARIO = 'Sumário não publicado';
+
+function limparAula(a: any) {
+  const r = { ...a };
+  // Uma aula realizada sem unidade nem sumário seria assinalada como incompleta; mantém-se a marca.
+  const tinhaSumario = String(r.sumario ?? '').trim() !== '';
+  for (const k of OCULTOS_AULA) if (k in r) r[k] = '';
+  if (tinhaSumario && !String(r.unidade ?? '').trim()) r.sumario = SEM_SUMARIO;
+  if (r.supDet && typeof r.supDet === 'object') r.supDet = { ...r.supDet, link: '' };
+  return r;
+}
+function limparExtra(e: any) {
+  const r = { ...e };
+  for (const k of OCULTOS_EXTRA) if (k in r) r[k] = '';
+  return r;
+}
+function limparHistorico(h: any) {
+  if (!h?.alteracoes || typeof h.alteracoes !== 'object') return h;
+  const ocultos = h.tipo === 'extra' ? OCULTOS_EXTRA : OCULTOS_AULA;
+  const alteracoes = Object.fromEntries(Object.entries(h.alteracoes).filter(([k]) => !ocultos.includes(k) && k !== 'supDet'));
+  return { ...h, alteracoes };
+}
 function anonimizar(v: unknown): unknown {
   if (typeof v === 'string') return v.replace(NOMES, (_m, termo, esp) => { omitidos++; return `${termo}${esp}[nome omitido]`; });
   if (Array.isArray(v)) return v.map(anonimizar);
@@ -30,8 +62,13 @@ export const GET: APIRoute = () => {
   if (m) console.log(`[gestao-pes] A publicar ${m.ficheiro} (${m.criadoEm}).`);
   if (dados) {
     omitidos = 0;
-    dados = { ...dados, aulas: anonimizar(dados.aulas), extras: anonimizar(dados.extras), historico: anonimizar(dados.historico) };
-    if (omitidos) console.log(`[gestao-pes] ${omitidos} referência(s) a nomes de alunos omitida(s).`);
+    dados = {
+      ...dados,
+      aulas: anonimizar((dados.aulas ?? []).map(limparAula)),
+      extras: anonimizar((dados.extras ?? []).map(limparExtra)),
+      historico: anonimizar((dados.historico ?? []).map(limparHistorico)),
+    };
+    if (omitidos) console.log(`[gestao-pes] ${omitidos} referência(s) a nomes de alunos ou familiares omitida(s).`);
   }
   return new Response(JSON.stringify(dados), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 };
