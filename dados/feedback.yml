@@ -3,18 +3,18 @@
 #
 # Enquanto «ativo» estiver em false, o site NÃO mostra qualquer formulário
 # nem botão de feedback (não são apresentadas funcionalidades fictícias).
-ativo: false
+ativo: true
 
 # Endereço público do formulário (termina em /viewform).
 # Exemplo: https://docs.google.com/forms/d/e/1FAIpQL.../viewform
-urlFormulario: ""
+urlFormulario: "https://docs.google.com/forms/d/e/1FAIpQLSfz62KXxngVnmOO2OB1CpZFQbl-WNR9eT5_Apzvr0BQzu6u-g/viewform"
 
 # Identificador do campo «Unidade curricular» na ligação pré-preenchida.
 # Exemplo: entry.123456789
-campoUnidadeCurricular: ""
+campoUnidadeCurricular: "entry.533348510"
 
 # (Opcional) Identificador do campo «Trabalho ou recurso em apreciação».
-campoTrabalho: ""
+campoTrabalho: "entry.1855638015"
 
 # «botao»: botão que abre o formulário num novo separador (recomendado).
 # «incorporado»: formulário dentro da página, com ligação alternativa.
