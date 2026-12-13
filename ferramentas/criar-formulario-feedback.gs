@@ -28,14 +28,20 @@ function criarFormularioFeedback() {
     'Os campos de identificação são opcionais.'
   );
 
-  // Privacidade e acesso (secção 13.7 do caderno de encargos)
-  form.setCollectEmail(false);          // não recolher emails automaticamente
-  form.setRequireLogin(false);          // não exigir conta Google (contas pessoais ignoram esta opção)
-  form.setLimitOneResponsePerUser(false); // evitaria respostas sem conta Google
-  form.setAllowResponseEdits(false);
-  form.setPublishingSummary(false);     // sem resumos públicos das respostas
-  form.setShowLinkToRespondAgain(false);
-  form.setProgressBar(false);
+  // Privacidade e acesso (secção 13.7 do caderno de encargos).
+  // Algumas contas Google não permitem alterar certas definições por script;
+  // nesse caso a definição é ignorada e indicada no registo para confirmar à mão.
+  var porConfirmar = [];
+  function tentar(descricao, accao) {
+    try { accao(); } catch (e) { porConfirmar.push(descricao); }
+  }
+  tentar('Recolher endereços de email: Não recolher', function () { form.setCollectEmail(false); });
+  tentar('Restringir a utilizadores da organização: desligado', function () { form.setRequireLogin(false); });
+  tentar('Limitar a 1 resposta: desligado', function () { form.setLimitOneResponsePerUser(false); });
+  tentar('Permitir editar respostas: desligado', function () { form.setAllowResponseEdits(false); });
+  tentar('Ver resumo dos resultados: desligado', function () { form.setPublishingSummary(false); });
+  tentar('Mostrar ligação para enviar outra resposta: desligado', function () { form.setShowLinkToRespondAgain(false); });
+  tentar('Barra de progresso: desligada', function () { form.setProgressBar(false); });
   form.setConfirmationMessage('Obrigada pelo seu contributo! A sua resposta foi registada.');
 
   var uc = form.addTextItem()
@@ -93,6 +99,12 @@ function criarFormularioFeedback() {
     .setRequired(true);
   privacidade.setChoiceValues(['Li e compreendi a informação de privacidade.']);
 
+  // Garante que o formulário aceita respostas (contas com o novo modelo de publicação)
+  tentar('Formulário publicado e a aceitar respostas (botão «Publicar»)', function () {
+    if (typeof form.setPublished === 'function') form.setPublished(true);
+  });
+  form.setAcceptingResponses(true);
+
   // Folha de cálculo privada associada
   var folha = SpreadsheetApp.create('Portefólio Elsa Almeida — Respostas de feedback (PRIVADO)');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, folha.getId());
@@ -113,5 +125,9 @@ function criarFormularioFeedback() {
   Logger.log('================ PARA USO PESSOAL (NÃO PUBLICAR) ===============');
   Logger.log('Editar o formulário: ' + form.getEditUrl());
   Logger.log('Folha de cálculo:    ' + folha.getUrl());
+  if (porConfirmar.length) {
+    Logger.log('================ CONFIRME À MÃO EM «DEFINIÇÕES» ================');
+    porConfirmar.forEach(function (d) { Logger.log('- ' + d); });
+  }
   Logger.log('Ative as notificações em Respostas › ⋮ › "Receber notificações por email para novas respostas".');
 }
