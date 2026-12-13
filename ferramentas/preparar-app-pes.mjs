@@ -92,6 +92,41 @@ substituir('esconder botões de novos registos',
   /<button ([^>]*?)onClick=\$\{\(\) => (abrirAula|abrirExtra)\((\{|Object\.assign\()/g,
   (_m, attrs, fn, arg) => `<button hidden=\${!Store.podeEscrever} ${attrs}onClick=\${() => ${fn}(${arg}`);
 
+// 6c. Restantes controlos de edição: botões escondidos, indicadores desativados, formulários inertes
+const EDICAO = [
+  'add\\}', 'aplicarLote\\}', 'duplicarReg\\}', 'guardar\\}', 'gerar\\}', 'aplicar\\}',
+  '\\(\\) => (?:alternar\\(s\\)|distintos\\(|guardar\\(|remover\\(|retirar\\(|salvar\\(|setApagar\\((?!null)|setConfirma\\(true\\)|setLimpar\\(true\\)|setM\\(|setOp\\(|setT\\(|abrir\\([ir]\\)|onChange\\(\\{ reflexao|ir\\(\'turmas:(?:gerar|nova)\'\\))',
+  '\\(\\) => \\{ (?:if \\(!novaCat|if \\(cats\\.some|if \\(!E\\.isValidISO\\(cal\\.inicio\\)|const last = t\\.horarios)',
+  // ligações para o separador «Registo de aulas», que está oculto
+  '\\(\\) => ir\\(\'aulas(?::duplicados)?\'\\)',
+].join('|');
+substituir('esconder botões de edição',
+  new RegExp(`<button ((?:(?!hidden=)[^>])*?)onClick=\\$\\{(?=${EDICAO})`, 'g'),
+  (_m, attrs) => `<button hidden=\${!Store.podeEscrever} ${attrs}onClick=\${`);
+substituir('indicadores só de leitura',
+  /<button ([^>]*?)onClick=\$\{\(\) => (alternarRef\(s\)|alternarCand\(a\))/g,
+  (_m, attrs, fn) => `<button disabled=\${!Store.podeEscrever} ${attrs}onClick=\${() => ${fn}`);
+substituir('elegibilidade só de leitura',
+  '<select value=${e.elegibilidade || \'pendente\'} aria-label="Elegibilidade"',
+  '<select disabled=${!Store.podeEscrever} value=${e.elegibilidade || \'pendente\'} aria-label="Elegibilidade"');
+const INERTE = '${Store.podeEscrever ? undefined : \'\'}';
+for (const [nome, abertura] of [
+  ['identificação', '<div className="panel"><h2>Identificação (cabeçalho dos relatórios)</h2>'],
+  ['metas', '<div className="panel"><h2>Metas regulamentares</h2>'],
+  ['calendário PES', '<div className="panel"><h2>Calendário PES</h2>'],
+  ['categorias', '<div className="panel"><h2>Categorias de atividades extracurriculares</h2>'],
+  ['dados da turma', '<div className="panel"><div className="panel-h"><h2>Dados e horário</h2>'],
+  ['planeamento de regências', '<div className="panel flush"><div className="tools"><h2>Distribuição pelas turmas</h2>'],
+]) substituir(`formulário inerte: ${nome}`, abertura, abertura.replace('<div className="panel', `<div inert=${INERTE} className="so-leitura panel`));
+for (const [nome, abertura] of [
+  ['adicionar ao calendário', '<div className="panel"><h2>Adicionar ao calendário</h2>'],
+  ['restaurar cópia', '<div className="panel"><h2>Restaurar a partir de uma cópia</h2>'],
+]) substituir(`painel escondido: ${nome}`, abertura, abertura.replace('<div className="panel"', '<div hidden=${!Store.podeEscrever} className="panel"'));
+
+substituir('sem indicador de gravação',
+  "function Gravacao() { const d = Store.d; if (Store.modo !== 'db') return null;",
+  "function Gravacao() { const d = Store.d; if (Store.modo !== 'db' || !Store.podeEscrever) return null;");
+
 // 7. Faixa informativa com a data dos dados
 substituir('ocultar o separador «Registo de aulas»',
   "{ k: 'aulas', l: 'Registo de aulas', c: 'Aulas', i: 'aula', C: Aulas }, ", '', { obrigatorio: true });
@@ -101,7 +136,7 @@ substituir('faixa de consulta',
 
 // 8. Estilos do modo de consulta
 substituir('estilos de consulta', /<\/style>/,
-  () => '.so-consulta{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:14px}\n.so-consulta input,.so-consulta select,.so-consulta textarea{opacity:1;color:var(--ink);background:var(--sunk);cursor:default;-webkit-text-fill-color:var(--ink)}\n</style>');
+  () => '.so-consulta{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:14px}\n.so-consulta input,.so-consulta select,.so-consulta textarea{opacity:1;color:var(--ink);background:var(--sunk);cursor:default;-webkit-text-fill-color:var(--ink)}\n.so-leitura :is(input,select,textarea):not([type=checkbox]){background:transparent!important;border-color:transparent!important;box-shadow:none!important;appearance:none!important;-webkit-appearance:none!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink);opacity:1!important;padding-left:0!important;min-height:0!important}\n.so-leitura input::-webkit-calendar-picker-indicator{display:none}\n.so-leitura input[type=checkbox]{pointer-events:none}\nbutton.chip:disabled{opacity:1;cursor:default}\n</style>');
 
 mkdirSync(destinoDir, { recursive: true });
 writeFileSync(destino, html);

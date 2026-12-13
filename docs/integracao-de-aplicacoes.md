@@ -40,7 +40,7 @@ mostra os dados da última cópia enviada.
 | Peça | Função |
 |---|---|
 | `aplicacoes/gestao-pes/original.html` | Cópia intacta da aplicação (referência; não é publicada) |
-| `ferramentas/preparar-app-pes.mjs` | Gera `public/aplicacoes/gestao-pes/index.html` a partir do original: bibliotecas e tipos de letra locais, modo só leitura, botões de criação ocultos, formulários desativados. Corre antes de `astro dev` e `astro build` |
+| `ferramentas/preparar-app-pes.mjs` | Gera `public/aplicacoes/gestao-pes/index.html` a partir do original: bibliotecas e tipos de letra locais, modo só leitura, todos os botões de edição ocultos (criar, editar, remover, excluir semanas, gerar, restaurar…), formulários de Configurações, Turmas e Regências apresentados como texto, separador «Registo de aulas» oculto. Corre antes de `astro dev` e `astro build` |
 | `public/aplicacoes/gestao-pes/consulta.js` | Substitui o armazenamento da aplicação: lê `dados.json`, recusa qualquer escrita, `canEdit()` devolve `false` |
 | `public/aplicacoes/gestao-pes/vendor/` | React, ReactDOM, htm, ExcelJS e tipos de letra IBM Plex (licenças em `LICENCAS.txt`) — sem pedidos a CDN |
 | `dados/gestao-pes/*.json` | Cópias de segurança exportadas pela aplicação. É publicada a mais recente (campo `criadoEm`) |
