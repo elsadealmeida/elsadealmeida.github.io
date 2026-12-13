@@ -1,0 +1,144 @@
+---
+/**
+ * Página de uma regência (sequência de aulas) da Prática Letiva Autónoma.
+ * Ordem fixa dos campos: Identificação · Plano de aula · Materiais · Evidência da aprendizagem ·
+ * O que aconteceu · Heteroavaliação · O que muda. Campos vazios não são mostrados.
+ */
+import PaginaInterna from '../../../../../layouts/PaginaInterna.astro';
+import Prosa from '../../../../../components/Prosa.astro';
+import ListaDocumentos from '../../../../../components/ListaDocumentos.astro';
+import { sequenciasRegencias, type Sequencia } from '../../../../../utils/regencias-pes';
+import { url } from '../../../../../utils/url';
+import { mdLinha } from '../../../../../utils/markdown';
+
+export async function getStaticPaths() {
+  const { sequencias } = await sequenciasRegencias();
+  return sequencias.map((s, i) => ({
+    params: { sequencia: s.slug },
+    props: { s, anterior: sequencias[i - 1] ?? null, seguinte: sequencias[i + 1] ?? null },
+  }));
+}
+interface Props { s: Sequencia; anterior: Sequencia | null; seguinte: Sequencia | null }
+const { s, anterior, seguinte } = Astro.props;
+const e = s.entrada!.data;
+const base = '/mestrado/2-ano/pes/pratica-letiva-autonoma/';
+
+const dataAula = (iso: string) => {
+  const d = new Date(iso + 'T12:00:00Z');
+  const dia = new Intl.DateTimeFormat('pt-PT', { weekday: 'short', timeZone: 'UTC' }).format(d);
+  return `${dia} ${new Intl.DateTimeFormat('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(d)}`;
+};
+const tema = e.tema || s.unidades.join(' · ');
+const temConteudo = e.plano.length || e.materiais.length || e.referencias || e.evidencias.length || e.aconteceu || e.heteroavaliacao || e.muda || e.notaTurmas;
+const seccoes = [
+  ['identificacao', 'Identificação', true],
+  ['plano', 'Plano de aula', e.plano.length > 0],
+  ['materiais', 'Materiais', e.materiais.length > 0 || !!e.referencias],
+  ['evidencia', 'Evidência da aprendizagem', e.evidencias.length > 0],
+  ['aconteceu', 'O que aconteceu', !!e.aconteceu],
+  ['heteroavaliacao', 'Heteroavaliação', !!e.heteroavaliacao],
+  ['muda', 'O que muda', !!e.muda],
+  ['turmas', 'De turma para turma', !!e.notaTurmas],
+].filter(([, , v]) => v) as [string, string, boolean][];
+---
+<PaginaInterna titulo={s.titulo} sobretitulo="PES · 4 · Regência" introducao={tema} acento="lavanda" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: 'Prática Letiva Autónoma', href: base }, { rotulo: s.titulo }]}>
+  <div class:list={["contentor grelha-regencia", { "com-indice": seccoes.length > 2 }]}>
+    {seccoes.length > 2 && (
+      <nav class="nesta-pagina" aria-label="Nesta página">
+        <p class="sobretitulo">Nesta página</p>
+        <ol>{seccoes.map(([id, rotulo]) => <li><a href={`#${id}`}>{rotulo}</a></li>)}</ol>
+      </nav>
+    )}
+    <div class="pilha corpo">
+      <section id="identificacao" aria-labelledby="t-identificacao">
+        <h2 id="t-identificacao">Identificação</h2>
+        <dl class="ficha">
+          <div><dt>{s.turmas.length > 1 ? 'Turmas' : 'Turma'}</dt><dd>{s.turmas.join(', ')} · {[...new Set(s.aulas.map((a) => a.disciplina))].join(', ')}</dd></div>
+          {tema && <div><dt>Tema</dt><dd>{tema}</dd></div>}
+          {e.subtema && <div><dt>Subtema</dt><dd>{e.subtema}</dd></div>}
+          {s.ae.length > 0 && <div><dt>Aprendizagens essenciais</dt><dd>{s.ae.join('; ')}.</dd></div>}
+          <div><dt>Duração total</dt><dd>{s.minutos} min em {s.aulas.length} {s.aulas.length === 1 ? 'aula' : 'aulas'}</dd></div>
+        </dl>
+        <div class="tabela-rolar" tabindex="0" role="region" aria-label="Aulas desta regência"><table class="aulas">
+          <caption class="sr-only">Aulas desta regência</caption>
+          <thead><tr><th scope="col">Data</th>{s.turmas.length > 1 && <th scope="col">Turma</th>}<th scope="col">Hora</th><th scope="col" class="n">Duração</th><th scope="col">Observação</th></tr></thead>
+          <tbody>
+            {s.aulas.map((a) => (
+              <tr>
+                <td class="data"><time datetime={a.data}>{dataAula(a.data)}</time></td>
+                {s.turmas.length > 1 && <td>{a.turma}</td>}
+                <td>{a.inicio || '—'}</td>
+                <td class="n">{a.duracao} min</td>
+                <td>{a.supervisionadaFlup ? <span class="etiqueta etiqueta--amarelo">Aula supervisionada</span> : ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>
+      </section>
+
+      {e.plano.length > 0 && (<section id="plano" aria-labelledby="t-plano"><h2 id="t-plano">Plano de aula</h2><ListaDocumentos documentos={e.plano} /></section>)}
+
+      {(e.materiais.length > 0 || e.referencias) && (
+        <section id="materiais" aria-labelledby="t-materiais">
+          <h2 id="t-materiais">Materiais</h2>
+          {e.materiais.length > 0 && <ListaDocumentos documentos={e.materiais} />}
+          {e.referencias && (<><h3>Materiais consultados</h3><Prosa texto={e.referencias} /></>)}
+        </section>
+      )}
+
+      {e.evidencias.length > 0 && (
+        <section id="evidencia" aria-labelledby="t-evidencia">
+          <h2 id="t-evidencia">Evidência da aprendizagem</h2>
+          <div class="evidencias">
+            {e.evidencias.map((i) => (
+              <figure>
+                <img src={url(i.imagem)} alt={i.alt} loading="lazy" />
+                {i.legenda && <figcaption set:html={mdLinha(i.legenda)} />}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {e.aconteceu && (<section id="aconteceu" aria-labelledby="t-aconteceu"><h2 id="t-aconteceu">O que aconteceu</h2><Prosa texto={e.aconteceu} /></section>)}
+      {e.heteroavaliacao && (<section id="heteroavaliacao" aria-labelledby="t-hetero"><h2 id="t-hetero">Heteroavaliação</h2><Prosa texto={e.heteroavaliacao} /></section>)}
+      {e.muda && (<section id="muda" aria-labelledby="t-muda"><h2 id="t-muda">O que muda</h2><Prosa texto={e.muda} /></section>)}
+      {e.notaTurmas && (<section id="turmas" aria-labelledby="t-turmas"><h2 id="t-turmas">De turma para turma</h2><Prosa texto={e.notaTurmas} /></section>)}
+
+      {!temConteudo && <p class="meta">Plano, materiais, evidências e reflexão desta regência em preparação.</p>}
+
+      <nav class="vizinhas" aria-label="Outras regências">
+        {anterior ? <a href={url(base + anterior.slug + '/')}><span class="meta">Anterior</span>{anterior.titulo}</a> : <span></span>}
+        {seguinte && <a class="seguinte" href={url(base + seguinte.slug + '/')}><span class="meta">Seguinte</span>{seguinte.titulo}</a>}
+      </nav>
+      <p><a class="botao" href={url(base)}>Todas as regências</a></p>
+    </div>
+  </div>
+</PaginaInterna>
+<style>
+  .grelha-regencia { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-6); padding-block: var(--e-7, 3.5rem); }
+  @media (min-width: 64rem) { .grelha-regencia.com-indice { grid-template-columns: 14rem minmax(0, 1fr); } .nesta-pagina { position: sticky; top: 6rem; align-self: start; } }
+  .nesta-pagina ol { list-style: none; margin: var(--e-2) 0 0; padding: 0; display: grid; gap: var(--e-2); }
+  .corpo { max-width: 52rem; min-width: 0; }
+  .corpo section > h2 { font-size: var(--titulo-3); margin-bottom: var(--e-4); }
+  .corpo h3 { font-size: var(--titulo-4); margin: var(--e-5) 0 var(--e-2); }
+  .ficha { display: grid; gap: var(--e-3); margin: 0 0 var(--e-5); }
+  .ficha div { display: grid; gap: var(--e-1); }
+  @media (min-width: 40rem) { .ficha div { grid-template-columns: 13rem 1fr; } }
+  .ficha dt { font-family: var(--fonte-meta); font-size: var(--texto-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--cor-texto-suave); padding-top: .2em; }
+  .ficha dd { margin: 0; }
+  .tabela-rolar { overflow-x: auto; }
+  .aulas .data { white-space: nowrap; }
+  .aulas { width: 100%; border-collapse: collapse; font-size: var(--texto-s, .95rem); }
+  .aulas th, .aulas td { text-align: left; padding: var(--e-2) var(--e-3); border-bottom: 1px solid var(--cor-linha-suave); }
+  .aulas th { font-family: var(--fonte-meta); font-size: var(--texto-xs); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
+  .aulas .n { text-align: right; white-space: nowrap; }
+  .evidencias { display: grid; gap: var(--e-5); }
+  @media (min-width: 48rem) { .evidencias { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); } }
+  .evidencias figure { margin: 0; }
+  .evidencias img { width: 100%; height: auto; border-radius: var(--raio-s); border: 1px solid var(--cor-linha-suave); }
+  .evidencias figcaption { margin-top: var(--e-2); color: var(--cor-texto-suave); }
+  .vizinhas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-4); border-top: 1px solid var(--cor-linha-suave); padding-top: var(--e-5); margin-top: var(--e-5); }
+  .vizinhas a { display: grid; gap: var(--e-1); }
+  .vizinhas .seguinte { text-align: right; }
+</style>

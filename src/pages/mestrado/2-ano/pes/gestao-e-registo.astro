@@ -1,16 +1,12 @@
 ---
 import PaginaInterna from '../../../../layouts/PaginaInterna.astro';
-import Prosa from '../../../../components/Prosa.astro';
 import Icone from '../../../../components/Icone.astro';
-import ListaDocumentos from '../../../../components/ListaDocumentos.astro';
 import EstadoVazio from '../../../../components/EstadoVazio.astro';
-import { apresentacao, regencias, slugDe } from '../../../../utils/conteudos';
-import { dataCurta, dataISO } from '../../../../utils/datas';
+import { apresentacao } from '../../../../utils/conteudos';
 import { copiaMaisRecente } from '../../../../utils/gestao-pes';
 import { url } from '../../../../utils/url';
 
 const a = await apresentacao('mestrado/2-ano/pes/gestao-e-registo');
-const regs = await regencias();
 const titulo = a?.data.titulo ?? 'Gestão e registo da PES';
 const copia = copiaMaisRecente();
 const atualizado = copia?.criadoEm ? new Date(copia.criadoEm) : null;
@@ -43,35 +39,6 @@ const atualizado = copia?.criadoEm ? new Date(copia.criadoEm) : null;
       )}
     </div>
   </section>
-  {regs.length > 0 && (
-  <section class="seccao seccao--alternada" aria-labelledby="t-regencias">
-    <div class="contentor">
-      <h2 id="t-regencias">Registo das regências</h2>
-      <Prosa texto={a?.body} class="registo-intro" />
-      {
-        (
-          <ol class="regencias">
-            {regs.map((r) => (
-              <li class="cartao regencia" id={slugDe(r)}>
-                <div class="regencia__topo">
-                  <span class="etiqueta etiqueta--escura">{r.data.turma}</span>
-                  <time class="meta" datetime={dataISO(r.data.data)}>{dataCurta(r.data.data)}</time>
-                  {r.data.supervisionada && <span class="etiqueta etiqueta--amarelo">Aula supervisionada</span>}
-                </div>
-                <h3>{r.data.titulo}</h3>
-                {r.data.tema && r.data.tema !== r.data.titulo && <p class="regencia__tema">{r.data.tema}</p>}
-                {r.data.objetivo && (<><h4>Objetivo</h4><Prosa texto={r.data.objetivo} /></>)}
-                <Prosa texto={r.body} />
-                {r.data.decisaoMelhoria && (<><h4>Decisão de melhoria</h4><Prosa texto={r.data.decisaoMelhoria} /></>)}
-                {r.data.documentos.length > 0 && <ListaDocumentos documentos={r.data.documentos} nivel={4} />}
-              </li>
-            ))}
-          </ol>
-        )
-      }
-    </div>
-  </section>
-  )}
 </PaginaInterna>
 <style>
   .painel-cabecalho { display: flex; flex-wrap: wrap; gap: var(--e-4); align-items: flex-end; justify-content: space-between; }
@@ -80,10 +47,4 @@ const atualizado = copia?.criadoEm ? new Date(copia.criadoEm) : null;
   .painel-app { border: 1px solid var(--cor-linha-suave); border-radius: var(--raio-s); overflow: hidden; background: #f3f5f8; box-shadow: 0 8px 24px rgb(0 0 0 / .06); }
   .painel-app iframe { display: block; width: 100%; height: min(88vh, 960px); min-height: 640px; border: 0; }
   .painel-app h2 { font-size: var(--titulo-3); margin-top: var(--e-2); }
-  :global(.registo-intro) { margin-bottom: var(--e-6); }
-  .regencias { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-5); }
-  .regencia__topo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); margin-bottom: var(--e-3); }
-  .regencia h3 { font-size: var(--titulo-4); margin-bottom: var(--e-2); }
-  .regencia h4 { font-family: var(--fonte-meta); font-size: var(--texto-xs); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; margin: var(--e-4) 0 var(--e-1); }
-  .regencia__tema { color: var(--cor-texto-suave); font-weight: 700; }
 </style>

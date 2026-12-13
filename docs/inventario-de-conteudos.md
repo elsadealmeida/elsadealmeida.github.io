@@ -16,7 +16,7 @@
 | PES › I · Identificação | Vazia | — | ⏳ |
 | PES › II · Escola | Contexto da Escola Secundária Augusto Gomes | `/mestrado/2-ano/pes/contextualizacao/` | ✅ |
 | PES › III · Turmas | 8.º A, 8.º D, 11.º G, 12.º F (sem dados de alunos) | Contextualização | ✅ |
-| PES › IV · Regências | Síntese por turma + 2 regências | `/mestrado/2-ano/pes/gestao-e-registo/` | ✅ |
+| PES › IV · Regências | Síntese por turma + 2 regências | — | Retiradas a pedido da autora (informação incorreta); regências passam a ser geradas a partir da aplicação em `/mestrado/2-ano/pes/pratica-letiva-autonoma/` |
 | PES › V · Outras atividades | Vazia | `/mestrado/2-ano/pes/atividades/` | ⏳ |
 | Diário de Formação (blog) | Texto de apresentação; **nenhuma publicação**; título «Atividades Extracurriculares» sem conteúdo | `/diario-de-bordo/` | ✅ / ⏳ |
 | Recursos digitais | Texto + História em Clipes + Banda Desenhada Digital (QR codes) | `/recursos-digitais/` | ✅ |

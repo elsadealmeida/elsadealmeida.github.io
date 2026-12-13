@@ -240,17 +240,26 @@ const pesAtividades = defineCollection({
   }),
 });
 
+/**
+ * Regências da Prática Letiva Autónoma (uma entrada por sequência de aulas).
+ * A identificação (turma, datas, duração, unidade, AE) vem da aplicação Gestão da PES:
+ * em «aulas» indica-se cada aula como «AAAA-MM-DD · turma», por exemplo «2026-10-20 · 11.º G».
+ */
 const pesRegencias = defineCollection({
   loader: glob({ pattern: '[!_]*.md', base: './conteudos/mestrado/2-ano/pes/regencias' }),
   schema: z.object({
     titulo: z.string(),
-    turma: z.string(),
-    data: dataObrigatoria,
+    aulas: lista(z.string()),
     tema: textoOpcional,
-    supervisionada: z.boolean().default(false),
-    objetivo: textoOpcional,
-    decisaoMelhoria: textoOpcional,
-    documentos: lista(documento),
+    subtema: textoOpcional,
+    plano: lista(documento),
+    materiais: lista(documento),
+    referencias: textoOpcional,
+    evidencias: lista(imagemComAlt),
+    aconteceu: textoOpcional,
+    heteroavaliacao: textoOpcional,
+    muda: textoOpcional,
+    notaTurmas: textoOpcional,
     publicado: z.boolean().default(true),
   }),
 });

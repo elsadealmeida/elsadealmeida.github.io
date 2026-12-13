@@ -128,7 +128,14 @@ data. Para trabalhos de grupo, ligue *Coautoria* e indique a *Autoria*. Para um 
 *PES — Atividades e projetos escolares* › **Add an entry**. A página da atividade é criada automaticamente.
 Use apenas fotografias **sem alunos identificáveis** e com autorização da escola.
 
-Regências: *PES — Regências* › **Add an entry**.
+Regências (Prática Letiva Autónoma): *PES — Regências (Prática Letiva Autónoma)* › abra a regência ou
+**Add an entry**. Em **Aulas**, uma linha por aula no formato `AAAA-MM-DD · turma` (ex.: `2026-12-02 · 8.º D`);
+turma, data, duração, unidade, AE e supervisão são lidas da aplicação Gestão da PES (só aulas realizadas de
+prática autónoma regida). Preencha depois, pela ordem: plano de aula (PDF; na *Descrição* a justificação
+«Escolhi este … porque …»), materiais e referências, evidência da aprendizagem (1–2 fotografias sem nomes nem
+rostos, com texto alternativo e justificação na legenda), *O que aconteceu*, *Heteroavaliação*, *O que muda* e,
+se a mesma aula foi dada em várias turmas, *De turma para turma*. Campos vazios não aparecem no site.
+Regências realizadas que ainda não estejam em nenhuma entrada aparecem em «Outras regências registadas».
 
 ### 2.11 Criar um recurso digital
 *Recursos Digitais* › **Add an entry** › escolha a categoria (*Recursos educativos* ou *Ferramentas de gestão

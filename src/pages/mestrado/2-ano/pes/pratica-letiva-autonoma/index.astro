@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import PaginaInterna from '../../../../../layouts/PaginaInterna.astro';
+import Prosa from '../../../../../components/Prosa.astro';
+import ListaDocumentos from '../../../../../components/ListaDocumentos.astro';
+import EstadoVazio from '../../../../../components/EstadoVazio.astro';
+import Icone from '../../../../../components/Icone.astro';
+import { sequenciasRegencias, type Sequencia } from '../../../../../utils/regencias-pes';
+import { url } from '../../../../../utils/url';
+
+const p = (await getCollection('pesPratica'))[0];
+const d = p?.data;
+const titulo = d?.titulo ?? 'Prática Letiva Autónoma';
+const { sequencias, porAgrupar, total } = await sequenciasRegencias(true);
+
+const dataPT = (iso: string) => new Intl.DateTimeFormat('pt-PT', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
+const periodo = (s: Sequencia) => (s.de === s.ate ? dataPT(s.de) : `${dataPT(s.de)} – ${dataPT(s.ate)}`);
+const tema = (s: Sequencia) => s.entrada?.data.tema || s.unidades.join(' · ');
+const horas = (m: number) => `${m} min`;
+const pct = total.meta ? Math.min(100, Math.round((total.minutos / total.meta) * 100)) : null;
+---
+<PaginaInterna titulo={titulo} sobretitulo="PES · 4" introducao={d?.subtitulo} acento="lavanda" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: titulo }]}>
+  <section class="seccao">
+    <div class="contentor pilha">
+      <Prosa texto={p?.body} />
+      {total.aulas > 0 ? (
+        <div class="resumo cartao">
+          <div>
+            <p class="sobretitulo">Regências realizadas</p>
+            <p class="resumo__valor"><strong>{total.minutos}</strong>{total.meta ? <> / {total.meta} min</> : ' min'}</p>
+            <p class="meta">{total.aulas} aulas de prática autónoma regida · dados da aplicação Gestão da PES</p>
+          </div>
+          {pct !== null && (
+            <div class="resumo__barra" role="img" aria-label={`${pct}% da meta de ${total.meta} minutos de regência`}><span style={`width:${pct}%`}></span></div>
+          )}
+        </div>
+      ) : (
+        <EstadoVazio nivel={2} titulo="Informação em preparação">
+          <p>As regências serão apresentadas nesta página à medida que forem realizadas.</p>
+        </EstadoVazio>
+      )}
+
+      {sequencias.length > 0 && (
+        <section aria-labelledby="t-regencias">
+          <h2 id="t-regencias">Regências</h2>
+          <ol class="sequencias">
+            {sequencias.map((s) => (
+              <li>
+                <a class="cartao sequencia" href={url(`/mestrado/2-ano/pes/pratica-letiva-autonoma/${s.slug}/`)}>
+                  <span class="sequencia__topo">
+                    {s.turmas.map((t) => <span class="etiqueta etiqueta--escura">{t}</span>)}
+                    <span class="meta">{periodo(s)} · {s.aulas.length} {s.aulas.length === 1 ? 'aula' : 'aulas'} · {horas(s.minutos)}</span>
+                    {s.supervisionada && <span class="etiqueta etiqueta--amarelo">Aula supervisionada</span>}
+                  </span>
+                  <span class="sequencia__titulo">{s.titulo}</span>
+                  {tema(s) && <span class="sequencia__tema">{tema(s)}</span>}
+                  <span class="sequencia__seta" aria-hidden="true"><Icone nome="seta" /></span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {porAgrupar.length > 0 && (
+        <section aria-labelledby="t-outras">
+          <h2 id="t-outras">Outras regências registadas</h2>
+          <p class="meta">Regências realizadas que ainda não têm página própria.</p>
+          <ul class="outras">
+            {porAgrupar.map((s) => (
+              <li><strong>{s.turmas.join(', ')}</strong> · {periodo(s)} · {s.aulas.length} {s.aulas.length === 1 ? 'aula' : 'aulas'} · {horas(s.minutos)}{tema(s) && <> · {tema(s)}</>}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {d && d.documentos.length > 0 && (<section><h2>Documentos</h2><ListaDocumentos documentos={d.documentos} /></section>)}
+      {d?.reflexao && (<section><h2>Reflexão</h2><Prosa texto={d.reflexao} /></section>)}
+    </div>
+  </section>
+</PaginaInterna>
+<style>
+  section > h2 { font-size: var(--titulo-3); margin-bottom: var(--e-4); }
+  .resumo { display: grid; gap: var(--e-3); background: var(--cor-lavanda); }
+  .resumo__valor { font-family: var(--fonte-meta); font-size: var(--titulo-3); margin: var(--e-1) 0; }
+  .resumo__valor strong { font-size: var(--titulo-2); }
+  .resumo__barra { height: 10px; border-radius: 999px; background: rgb(0 0 0 / .1); overflow: hidden; }
+  .resumo__barra span { display: block; height: 100%; background: var(--cor-tinta); border-radius: inherit; }
+  .sequencias { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-4); }
+  .sequencia { position: relative; display: grid; gap: var(--e-2); padding-right: var(--e-8); color: inherit; text-decoration: none; }
+  .sequencia:hover .sequencia__titulo, .sequencia:focus-visible .sequencia__titulo { text-decoration: underline; }
+  .sequencia__topo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); }
+  .sequencia__titulo { font-family: var(--fonte-titulos); font-size: var(--titulo-4); font-weight: 700; }
+  .sequencia__tema { color: var(--cor-texto-suave); }
+  .sequencia__seta { position: absolute; right: var(--e-5); top: 50%; transform: translateY(-50%); }
+  .outras { margin: var(--e-3) 0 0; padding-left: var(--e-5); display: grid; gap: var(--e-2); }
+</style>

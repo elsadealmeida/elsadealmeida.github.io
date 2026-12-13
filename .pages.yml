@@ -245,22 +245,25 @@ content:
       - { name: reflexao, label: Reflexão, type: rich-text }
 
   - name: pes-regencias
-    label: "PES — Regências"
+    label: "PES — Regências (Prática Letiva Autónoma)"
     icon: chalkboard
     type: collection
     path: conteudos/mestrado/2-ano/pes/regencias
-    filename: "{year}-{month}-{day}-{primary}.md"
-    view: { fields: [titulo, turma, data, publicado], primary: titulo, default: { sort: data, order: desc } }
+    filename: "{primary}.md"
+    view: { fields: [titulo, publicado], primary: titulo, default: { sort: titulo } }
     fields:
-      - { name: titulo, label: Título da aula, type: string, required: true }
-      - { name: turma, label: Turma, type: string }
-      - { name: data, label: Data, type: date }
-      - { name: tema, label: Tema / domínio, type: string }
-      - { name: supervisionada, label: Aula supervisionada, type: boolean, default: false }
-      - { name: objetivo, label: Objetivo, type: text }
-      - { name: decisaoMelhoria, label: Decisão de melhoria, type: text }
-      - { name: body, label: Reflexão (sem dados de alunos), type: rich-text }
-      - { name: documentos, label: Documentos, type: documento, list: true }
+      - { name: titulo, label: Título da regência, type: string, required: true, description: "Ex.: 8.º D · Mercantilismo e ouro do Brasil." }
+      - { name: aulas, label: Aulas, type: string, list: true, description: "Uma linha por aula, no formato «AAAA-MM-DD · turma» (ex.: 2026-12-02 · 8.º D). A turma, a data, a duração, a unidade e as AE são lidas da aplicação Gestão da PES. Só contam aulas realizadas de prática autónoma regida (A-R). No 8.º ano, junte aqui as aulas das várias turmas." }
+      - { name: tema, label: Tema, type: string, description: "Opcional. Em branco, é usada a unidade registada na aplicação." }
+      - { name: subtema, label: Subtema, type: string }
+      - { name: plano, label: Plano de aula (PDF no modelo do MEH), type: documento, list: true, description: "Em «Descrição», escreva a justificação: «Escolhi este … porque mostra …; hoje faria …, porque …»." }
+      - { name: materiais, label: Materiais (apresentação, fichas, fontes), type: documento, list: true }
+      - { name: referencias, label: Referências dos materiais consultados, type: text }
+      - { name: evidencias, label: Evidência da aprendizagem (1 a 2 imagens anónimas), type: imagemComAlt, list: true, description: "Fotografias sem nomes nem rostos. Use a legenda para a justificação." }
+      - { name: aconteceu, label: O que aconteceu, type: text, description: "O que correu como previsto e o que não correu, com um episódio concreto da aula (1 parágrafo)." }
+      - { name: heteroavaliacao, label: Heteroavaliação, type: text, description: "O que disseram a orientadora cooperante, a supervisora ou os colegas (1 parágrafo)." }
+      - { name: muda, label: O que muda, type: text, description: "O que faria diferente e o que já mudou na aula seguinte (1 parágrafo)." }
+      - { name: notaTurmas, label: De turma para turma, type: text, description: "Quando a mesma aula foi dada em várias turmas: o que mudou de uma para outra." }
       - { name: publicado, label: Publicado, type: boolean, default: true }
 
   - name: pes-atividades

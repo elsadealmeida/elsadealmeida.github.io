@@ -40,7 +40,7 @@ mostra os dados da última cópia enviada.
 | Peça | Função |
 |---|---|
 | `aplicacoes/gestao-pes/original.html` | Cópia intacta da aplicação (referência; não é publicada) |
-| `ferramentas/preparar-app-pes.mjs` | Gera `public/aplicacoes/gestao-pes/index.html` a partir do original: bibliotecas e tipos de letra locais, modo só leitura, todos os botões de edição ocultos (criar, editar, remover, excluir semanas, gerar, restaurar…), formulários de Configurações, Turmas e Regências apresentados como texto, separador «Registo de aulas» oculto. Corre antes de `astro dev` e `astro build` |
+| `ferramentas/preparar-app-pes.mjs` | Gera `public/aplicacoes/gestao-pes/index.html` a partir do original: bibliotecas e tipos de letra locais, modo só leitura, todos os botões de edição ocultos (criar, editar, remover, excluir semanas, gerar, restaurar…), formulários de Configurações, Turmas e Regências apresentados como texto, separadores «Registo de aulas» e «Reflexões» ocultos. Corre antes de `astro dev` e `astro build` |
 | `public/aplicacoes/gestao-pes/consulta.js` | Substitui o armazenamento da aplicação: lê `dados.json`, recusa qualquer escrita, `canEdit()` devolve `false` |
 | `public/aplicacoes/gestao-pes/vendor/` | React, ReactDOM, htm, ExcelJS e tipos de letra IBM Plex (licenças em `LICENCAS.txt`) — sem pedidos a CDN |
 | `dados/gestao-pes/*.json` | Cópias de segurança exportadas pela aplicação. É publicada a mais recente (campo `criadoEm`) |
@@ -83,3 +83,13 @@ e, se falhar, a compilação para).
 
 Uma automatização futura (ex.: a aplicação a fazer *commit* do JSON via GitHub Actions) é possível, mas exigiria
 um token e não foi implementada, de acordo com o caderno de encargos.
+
+## 4. Regências da Prática Letiva Autónoma
+
+`src/utils/regencias-pes.ts` lê a mesma cópia de segurança e seleciona as aulas **realizadas** de prática
+**autónoma regida** (modalidade A, papel R). Cada entrada da coleção *PES — Regências* (pasta
+`conteudos/mestrado/2-ano/pes/regencias/`) agrupa aulas numa sequência (`aulas: ["2026-12-02 · 8.º D", …]`) e
+acrescenta plano, materiais, evidências e reflexão. Da aplicação só são usados data, hora, turma, duração,
+unidade, AE e supervisão; sumários, observações e reflexões nunca são lidos para estas páginas. Uma referência
+que não corresponda a nenhuma aula regida realizada é assinalada no registo da compilação.
+

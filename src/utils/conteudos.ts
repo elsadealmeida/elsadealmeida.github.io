@@ -123,8 +123,7 @@ export const urlRecurso = (r: Recurso) => `/recursos-digitais/${slugDe(r)}/`;
 /* ---------- PES ---------- */
 
 export async function regencias() {
-  const r = await getCollection('pesRegencias', (e) => e.data.publicado);
-  return r.sort((a, b) => b.data.data.getTime() - a.data.data.getTime());
+  return getCollection('pesRegencias', (e) => e.data.publicado);
 }
 
 export async function atividades() {
@@ -174,7 +173,7 @@ export async function biblioteca() {
   const pratica = (await getCollection('pesPratica'))[0];
   if (pratica) add(pratica.data.documentos, 'Mestrado · 2.º Ano · PES', pratica.data.titulo, '/mestrado/2-ano/pes/pratica-letiva-autonoma/');
   for (const r of await regencias()) {
-    add(r.data.documentos, 'Mestrado · 2.º Ano · PES', `Regência ${r.data.turma} · ${r.data.titulo}`, '/mestrado/2-ano/pes/gestao-e-registo/');
+    add([...r.data.plano, ...r.data.materiais], 'Mestrado · 2.º Ano · PES', `Regência ${r.data.titulo}`, `/mestrado/2-ano/pes/pratica-letiva-autonoma/${slugDe(r)}/`);
   }
   for (const a of await atividades()) {
     add(a.data.evidencias, 'Mestrado · 2.º Ano · PES', a.data.titulo, urlAtividade(a));
