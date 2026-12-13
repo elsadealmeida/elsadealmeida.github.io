@@ -1,0 +1,113 @@
+---
+import PaginaInterna from '../../layouts/PaginaInterna.astro';
+import Prosa from '../../components/Prosa.astro';
+import CartaoPublicacao from '../../components/CartaoPublicacao.astro';
+import EstadoVazio from '../../components/EstadoVazio.astro';
+import Icone from '../../components/Icone.astro';
+import { apresentacao, publicacoes, categoriasDiario } from '../../utils/conteudos';
+import { url } from '../../utils/url';
+
+const a = await apresentacao('diario-de-bordo');
+const lista = await publicacoes();
+const categorias = (await categoriasDiario()).filter((c) => lista.some((p) => p.data.categoria === c.nome));
+const etiquetas = [...new Set(lista.flatMap((p) => p.data.etiquetas))].sort((x, y) => x.localeCompare(y, 'pt'));
+const destaques = lista.filter((p) => p.data.destaque);
+// Os filtros só aparecem quando há publicações suficientes para serem úteis.
+const mostrarFiltros = lista.length >= 4 && (categorias.length > 1 || etiquetas.length > 1);
+---
+<PaginaInterna titulo={a?.data.titulo ?? 'Diário de Bordo'} sobretitulo={a?.data.subtitulo} acento="terracota" migalhas={[{ rotulo: 'Diário de Bordo' }]}>
+  <Fragment slot="cabecalho">
+    <div class="grupo-botoes cab-acoes">
+      <a class="botao botao--pequeno" href={url('/pesquisa/')}><Icone nome="pesquisa" />Pesquisar no portefólio</a>
+      <a class="botao botao--pequeno botao--fantasma" href={url('/diario-de-bordo/rss.xml')}><Icone nome="rss" />RSS</a>
+    </div>
+  </Fragment>
+  <section class="seccao">
+    <div class="contentor">
+      <Prosa texto={a?.body} class="intro-diario" />
+
+      {lista.length === 0 && (
+        <EstadoVazio nivel={2} titulo="Ainda não há publicações">
+          <p>As reflexões do Diário de Bordo serão publicadas nesta página.</p>
+        </EstadoVazio>
+      )}
+
+      {destaques.length > 0 && lista.length > 3 && (
+        <section class="destaques" aria-labelledby="t-dest">
+          <h2 id="t-dest">Em destaque</h2>
+          <ul class="grelha grelha--2">{destaques.slice(0, 2).map((p) => <li><CartaoPublicacao publicacao={p} /></li>)}</ul>
+        </section>
+      )}
+
+      {lista.length > 0 && (
+        <section aria-labelledby="t-todas">
+          <div class="seccao__cabecalho">
+            <h2 id="t-todas">Todas as publicações</h2>
+            <p class="meta sem-margem" id="contagem" aria-live="polite">{lista.length} {lista.length === 1 ? 'publicação' : 'publicações'}</p>
+          </div>
+          {mostrarFiltros && (
+            <div class="filtragem" data-filtros hidden>
+              {categorias.length > 1 && (
+                <div role="group" aria-label="Filtrar por categoria">
+                  <p class="meta">Categoria</p>
+                  <ul class="filtros">
+                    <li><button class="filtro" type="button" data-tipo="categoria" data-valor="" aria-pressed="true">Todas</button></li>
+                    {categorias.map((c) => <li><button class="filtro" type="button" data-tipo="categoria" data-valor={c.nome} aria-pressed="false">{c.nome}</button></li>)}
+                  </ul>
+                </div>
+              )}
+              {etiquetas.length > 1 && (
+                <div role="group" aria-label="Filtrar por etiqueta">
+                  <p class="meta">Etiqueta</p>
+                  <ul class="filtros">
+                    <li><button class="filtro" type="button" data-tipo="etiqueta" data-valor="" aria-pressed="true">Todas</button></li>
+                    {etiquetas.map((t) => <li><button class="filtro" type="button" data-tipo="etiqueta" data-valor={t} aria-pressed="false">#{t}</button></li>)}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+          <ul class="grelha" data-lista>{lista.map((p) => <li><CartaoPublicacao publicacao={p} /></li>)}</ul>
+          <p class="sem-resultados" hidden>Nenhuma publicação corresponde aos filtros selecionados.</p>
+        </section>
+      )}
+    </div>
+  </section>
+</PaginaInterna>
+
+<script>
+  const caixa = document.querySelector<HTMLElement>('[data-filtros]');
+  if (caixa) {
+    caixa.hidden = false; // os filtros só aparecem com JavaScript ativo
+    const estado: Record<string, string> = { categoria: '', etiqueta: '' };
+    const itens = [...document.querySelectorAll<HTMLElement>('[data-lista] > li')];
+    const contagem = document.getElementById('contagem');
+    const vazio = document.querySelector<HTMLElement>('.sem-resultados');
+    caixa.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('.filtro');
+      if (!b) return;
+      const tipo = b.dataset.tipo!;
+      estado[tipo] = b.dataset.valor ?? '';
+      caixa.querySelectorAll<HTMLButtonElement>(`.filtro[data-tipo="${tipo}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      let n = 0;
+      itens.forEach((li) => {
+        const art = li.querySelector<HTMLElement>('article')!;
+        const ok =
+          (!estado.categoria || art.dataset.categoria === estado.categoria) &&
+          (!estado.etiqueta || (art.dataset.etiquetas ?? '').split('|').includes(estado.etiqueta));
+        li.hidden = !ok;
+        if (ok) n++;
+      });
+      if (contagem) contagem.textContent = `${n} ${n === 1 ? 'publicação' : 'publicações'}`;
+      if (vazio) vazio.hidden = n > 0;
+    });
+  }
+</script>
+<style>
+  .cab-acoes { margin-top: var(--e-5); }
+  :global(.intro-diario) { margin-bottom: var(--e-7); }
+  .destaques { margin-bottom: var(--e-8); }
+  .filtragem { display: grid; gap: var(--e-4); margin-bottom: var(--e-6); padding: var(--e-5); border: var(--contorno); border-radius: var(--raio-l); background: var(--cor-superficie); box-shadow: var(--sombra-bloco-s); }
+  .filtragem .meta { margin-bottom: var(--e-2); }
+  .grelha > li[hidden] { display: none; }
+</style>

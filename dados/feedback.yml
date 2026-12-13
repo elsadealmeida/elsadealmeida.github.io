@@ -1,0 +1,25 @@
+# Integração do formulário de feedback (Google Forms).
+# Instruções completas: MANUAL-DE-UTILIZACAO.md, secção «Formulário de feedback».
+#
+# Enquanto «ativo» estiver em false, o site NÃO mostra qualquer formulário
+# nem botão de feedback (não são apresentadas funcionalidades fictícias).
+ativo: false
+
+# Endereço público do formulário (termina em /viewform).
+# Exemplo: https://docs.google.com/forms/d/e/1FAIpQL.../viewform
+urlFormulario: ""
+
+# Identificador do campo «Unidade curricular» na ligação pré-preenchida.
+# Exemplo: entry.123456789
+campoUnidadeCurricular: ""
+
+# (Opcional) Identificador do campo «Trabalho ou recurso em apreciação».
+campoTrabalho: ""
+
+# «botao»: botão que abre o formulário num novo separador (recomendado).
+# «incorporado»: formulário dentro da página, com ligação alternativa.
+modo: "botao"
+
+titulo: "A sua perspetiva é importante."
+texto: "Este portefólio constitui um espaço de aprendizagem, reflexão e desenvolvimento profissional em permanente construção. Agradeço os contributos, comentários e sugestões que possam enriquecer o meu percurso formativo e a minha prática pedagógica."
+alturaIncorporado: 1400

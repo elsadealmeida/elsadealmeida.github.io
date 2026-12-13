@@ -1,0 +1,32 @@
+---
+/** Páginas internas: migalhas, cabeçalho da página e conteúdo. */
+import Base from './Base.astro';
+import Migalhas, { type Migalha } from '../components/Migalhas.astro';
+
+interface Props {
+  titulo: string;
+  sobretitulo?: string;
+  introducao?: string;
+  descricao?: string;
+  migalhas: Migalha[];
+  /** Cor de acento do cabeçalho: salvia | ceu | terracota | lavanda | areia | amarelo */
+  acento?: string;
+  imagem?: string;
+  tipo?: 'website' | 'article' | 'profile';
+  publicadoEm?: Date;
+  indexar?: boolean;
+}
+const { titulo, sobretitulo, introducao, descricao, migalhas, acento = 'salvia', imagem, tipo, publicadoEm, indexar } = Astro.props;
+---
+<Base titulo={titulo} descricao={descricao ?? introducao} imagem={imagem} tipo={tipo} publicadoEm={publicadoEm} indexar={indexar}>
+  <header class="cabecalho-pagina" style={`--acento-pagina: var(--cor-${acento})`}>
+    <div class="contentor">
+      <Migalhas itens={migalhas} />
+      {sobretitulo && <p class="sobretitulo">{sobretitulo}</p>}
+      <h1 data-pagefind-meta="title">{titulo}</h1>
+      {introducao && <p class="destaque-texto">{introducao}</p>}
+      <slot name="cabecalho" />
+    </div>
+  </header>
+  <slot />
+</Base>

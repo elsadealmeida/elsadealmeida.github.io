@@ -1,0 +1,52 @@
+---
+import PaginaInterna from '../../../../layouts/PaginaInterna.astro';
+import Prosa from '../../../../components/Prosa.astro';
+import CartaoUC from '../../../../components/CartaoUC.astro';
+import { apresentacao, unidades, SEMESTRES } from '../../../../utils/conteudos';
+import { url } from '../../../../utils/url';
+
+export function getStaticPaths() {
+  return SEMESTRES.map((s) => ({ params: { semestre: s.id }, props: { semestre: s } }));
+}
+const { semestre } = Astro.props;
+const a = await apresentacao(`mestrado/1-ano/${semestre.id}`);
+const ucs = await unidades(semestre.id);
+const outro = SEMESTRES.find((s) => s.id !== semestre.id)!;
+---
+<PaginaInterna
+  titulo={a?.data.titulo ?? semestre.nome}
+  sobretitulo="Mestrado · 1.º Ano"
+  introducao={a?.data.subtitulo}
+  migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '1.º Ano', href: '/mestrado/1-ano/' }, { rotulo: semestre.nome }]}
+>
+  <section class="seccao">
+    <div class="contentor">
+      <Prosa texto={a?.body} />
+      <p class="dica texto-suave">
+        Passe o cursor ou navegue com a tecla Tab sobre cada cartão para ver a descrição resumida. Selecione o cartão para abrir a
+        página da unidade curricular.
+      </p>
+      <h2 class="sr-only">Unidades curriculares</h2>
+      <ul class="grelha">
+        {ucs.map((uc) => (
+          <li><CartaoUC uc={uc} /></li>
+        ))}
+      </ul>
+      <p class="mudar"><a class="ligacao-seta" href={url(`/mestrado/1-ano/${outro.id}/`)}>{outro.nome}</a></p>
+    </div>
+  </section>
+</PaginaInterna>
+<style>
+  .dica {
+    font-size: var(--texto-s);
+  }
+  @media (hover: none) {
+    .dica {
+      display: none;
+    }
+  }
+  .mudar {
+    margin-top: var(--e-7);
+    text-align: right;
+  }
+</style>

@@ -1,0 +1,15 @@
+# Configuração geral do site.
+# Pode ser editada no Pages CMS («Configurações › Site») ou diretamente aqui.
+nomeSite: "Elsa Almeida | Ensino de História"
+nome: "Elsa Almeida"
+identificacao: "Professora de História · Mestrado em Ensino de História (FLUP)"
+descricao: "Portefólio académico e profissional de Elsa Almeida: percurso no Mestrado em Ensino de História da Faculdade de Letras da Universidade do Porto, Prática de Ensino Supervisionada, reflexão pedagógica e recursos educativos digitais."
+localidade: "Porto"
+anoDireitos: "2026"
+direitos: "Os trabalhos, textos e materiais deste portefólio são da autoria de Elsa Almeida, salvo indicação em contrário (trabalhos em coautoria identificados). A sua reprodução requer autorização prévia e a indicação da autoria."
+# Endereço do repositório no GitHub (preencher depois de criado).
+repositorio: ""
+# Mostrar a ligação ao repositório no rodapé? (true/false)
+mostrarRepositorio: false
+# Imagem usada nas pré-visualizações de partilha (redes sociais).
+imagemPartilha: "/imagens/partilha.png"

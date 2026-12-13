@@ -1,0 +1,323 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Prosa from '../components/Prosa.astro';
+import Icone from '../components/Icone.astro';
+import CartaoPublicacao from '../components/CartaoPublicacao.astro';
+import CartaoRecurso from '../components/CartaoRecurso.astro';
+import { contactos, publicacoes, recursos } from '../utils/conteudos';
+import { url } from '../utils/url';
+
+const home = await getEntry('home', 'home');
+const sobre = await getEntry('sobre', 'sobre-mim');
+if (!home || !sobre) throw new Error('Faltam conteudos/home.md ou conteudos/sobre-mim.md');
+const h = home.data;
+const ctt = await contactos();
+
+const todas = await publicacoes();
+const recentes = [...todas.filter((p) => p.data.destaque), ...todas.filter((p) => !p.data.destaque)]
+  .slice(0, h.numeroPublicacoesRecentes)
+  .sort((a, b) => b.data.data.getTime() - a.data.data.getTime());
+const recursosDestaque = (await recursos()).filter((r) => r.data.destaque);
+
+const areas = [
+  { titulo: 'Mestrado', texto: 'Unidades curriculares, trabalhos, Seminário e Prática de Ensino Supervisionada.', href: '/mestrado/', cor: 'salvia', meta: '1.º e 2.º anos' },
+  { titulo: 'Diário de Bordo', texto: 'Registo reflexivo do percurso de formação e da prática pedagógica.', href: '/diario-de-bordo/', cor: 'terracota', meta: 'Reflexão' },
+  { titulo: 'Recursos Digitais', texto: 'Recursos educativos e ferramentas de gestão docente.', href: '/recursos-digitais/', cor: 'lavanda', meta: 'Projetos' },
+  { titulo: 'Sobre mim', texto: 'Percurso académico e profissional, filosofia de ensino e contactos.', href: '/sobre-mim/', cor: 'ceu', meta: 'Percurso' },
+];
+---
+<Base>
+  <section class="hero">
+    <div class="contentor hero__grelha">
+      <div class="hero__texto">
+        {h.saudacao && <p class="sobretitulo">{h.saudacao}</p>}
+        <h1 class="hero__titulo">{h.titulo}</h1>
+        {h.identificacao && <p class="hero__identificacao">{h.identificacao}</p>}
+        <div class="cronologia-decorativa" aria-hidden="true"><span></span><i></i><span></span><i></i><span></span><i></i><span></span></div>
+        <Prosa texto={home.body} class="hero__prosa" />
+        {
+          h.botoes.length > 0 && (
+            <div class="grupo-botoes hero__botoes">
+              {h.botoes.map((b, i) => (
+                <a class:list={['botao', i === 0 ? 'botao--primario' : '']} href={url(b.url)}>
+                  {b.texto}
+                  {i === 0 && <Icone nome="seta" />}
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </div>
+      {
+        h.fotografia && (
+          <figure class="hero__foto">
+            <img src={url(h.fotografia)} alt={h.fotografiaAlt ?? ''} width="786" height="1000" fetchpriority="high" />
+            <span class="hero__forma hero__forma--1" aria-hidden="true" />
+            <span class="hero__forma hero__forma--2" aria-hidden="true" />
+          </figure>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="seccao seccao--alternada" aria-labelledby="titulo-sobre">
+    <div class="contentor sobre-resumo">
+      <div>
+        <p class="sobretitulo">Apresentação</p>
+        <h2 id="titulo-sobre">{sobre.data.titulo}</h2>
+        {sobre.data.resumo && <p class="destaque-texto">{sobre.data.resumo}</p>}
+        <a class="ligacao-seta" href={url('/sobre-mim/')}>Conhecer o meu percurso</a>
+      </div>
+      <ul class="sobre-resumo__contactos" aria-label="Contactos">
+        {ctt.email && ctt.mostrarEmail && (
+          <li><a class="botao" href={`mailto:${ctt.email}`}><Icone nome="email" />{ctt.email}</a></li>
+        )}
+        {ctt.linkedin && (
+          <li><a class="botao" href={ctt.linkedin} target="_blank" rel="noopener noreferrer"><Icone nome="linkedin" />LinkedIn<span class="sr-only"> (abre num novo separador)</span></a></li>
+        )}
+        {ctt.curriculo && (
+          <li><a class="botao botao--acento" href={url(ctt.curriculo)}><Icone nome="documento" />Curriculum Vitae (PDF)</a></li>
+        )}
+      </ul>
+    </div>
+  </section>
+
+  <section class="seccao" aria-labelledby="titulo-areas">
+    <div class="contentor">
+      <div class="seccao__cabecalho">
+        <h2 id="titulo-areas">Explorar o portefólio</h2>
+      </div>
+      <ul class="grelha grelha--4 areas" role="list">
+        {areas.map((a) => (
+          <li class:list={['cartao cartao--interativo area', `cartao--${a.cor}`]}>
+            <p class="meta">{a.meta}</p>
+            <h3><a class="cartao__ligacao" href={url(a.href)}>{a.titulo}</a></h3>
+            <p>{a.texto}</p>
+            <span class="area__seta" aria-hidden="true"><Icone nome="seta" /></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {
+    (h.destaques.length > 0 || recursosDestaque.length > 0) && (
+      <section class="seccao seccao--compacta" aria-labelledby="titulo-destaques">
+        <div class="contentor">
+          <div class="seccao__cabecalho">
+            <h2 id="titulo-destaques">Em destaque</h2>
+          </div>
+          <ul class="grelha grelha--2" role="list">
+            {h.destaques.map((d) => (
+              <li class="cartao cartao--interativo cartao--amarelo">
+                {d.etiqueta && <p class="meta destaque__meta">{d.etiqueta}</p>}
+                <h3><a class="cartao__ligacao" href={url(d.ligacao)}>{d.titulo}</a></h3>
+                {d.descricao && <p>{d.descricao}</p>}
+              </li>
+            ))}
+            {recursosDestaque
+              .filter((r) => !h.destaques.some((d) => d.ligacao.includes(r.id)))
+              .map((r) => (
+                <li>
+                  <CartaoRecurso recurso={r} />
+                </li>
+              ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    recentes.length > 0 && (
+      <section class="seccao" aria-labelledby="titulo-recentes">
+        <div class="contentor">
+          <div class="seccao__cabecalho">
+            <h2 id="titulo-recentes">Diário de Bordo: publicações recentes</h2>
+            <a class="ligacao-seta" href={url('/diario-de-bordo/')}>Ver todas</a>
+          </div>
+          <ul class="grelha" role="list">
+            {recentes.map((p) => (
+              <li>
+                <CartaoPublicacao publicacao={p} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(var(--e-6), 6vw, var(--e-8)) clamp(var(--e-7), 8vw, var(--e-9));
+    overflow: hidden;
+  }
+  .hero__grelha {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: clamp(var(--e-6), 6vw, var(--e-8));
+    align-items: center;
+  }
+  .hero__titulo {
+    font-size: var(--titulo-display);
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    margin-bottom: var(--e-4);
+  }
+  .hero__identificacao {
+    font-family: var(--fonte-meta);
+    font-size: var(--texto-s);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--cor-tinta);
+    margin: 0;
+  }
+  .hero :global(.hero__prosa) {
+    font-size: var(--texto-l);
+    line-height: 1.6;
+  }
+  .hero__botoes {
+    margin-top: var(--e-6);
+  }
+  .hero__foto {
+    position: relative;
+    margin: 0;
+    justify-self: center;
+    width: min(100%, 440px);
+  }
+  .hero__foto img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border: var(--contorno);
+    border-radius: 220px 220px var(--raio-l) var(--raio-l);
+    box-shadow: 10px 10px 0 0 var(--cor-tinta);
+  }
+  .hero__forma {
+    position: absolute;
+    border: var(--contorno);
+    border-radius: 50%;
+  }
+  .hero__forma--1 {
+    width: 150px;
+    height: 150px;
+    background: var(--cor-terracota);
+    top: -34px;
+    right: -46px;
+  }
+  .hero__forma--2 {
+    width: 96px;
+    height: 96px;
+    background: var(--cor-ceu);
+    bottom: 40px;
+    left: -48px;
+    z-index: 2;
+  }
+  @media (max-width: 860px) {
+    .hero__grelha {
+      grid-template-columns: 1fr;
+    }
+    .hero__foto {
+      order: -1;
+      width: min(78%, 340px);
+      margin-top: var(--e-4);
+    }
+    .hero__forma--1 {
+      width: 100px;
+      height: 100px;
+      right: -30px;
+      top: -20px;
+    }
+    .hero__forma--2 {
+      width: 64px;
+      height: 64px;
+      left: -26px;
+    }
+  }
+
+  .sobre-resumo {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: var(--e-7);
+    align-items: center;
+  }
+  .sobre-resumo h2 {
+    margin-bottom: var(--e-4);
+  }
+  .sobre-resumo .destaque-texto {
+    max-width: 58ch;
+  }
+  .sobre-resumo__contactos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--e-3);
+  }
+  .sobre-resumo__contactos .botao {
+    width: 100%;
+    justify-content: flex-start;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 860px) {
+    .sobre-resumo {
+      grid-template-columns: 1fr;
+      gap: var(--e-5);
+    }
+  }
+
+  .areas {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .area {
+    min-height: 260px;
+  }
+  .area .meta {
+    color: var(--cor-tinta);
+    margin-bottom: auto;
+    padding-bottom: var(--e-6);
+  }
+  .area h3 {
+    font-size: var(--titulo-3);
+  }
+  .area__seta {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-top: var(--e-3);
+    border: var(--contorno);
+    border-radius: 50%;
+    background: var(--cor-superficie);
+    transition: transform var(--transicao);
+  }
+  .area__seta :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .area:hover .area__seta {
+    transform: rotate(-45deg);
+  }
+  .grelha[role='list'] {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .grelha > li {
+    display: flex;
+    flex-direction: column;
+  }
+  .grelha > li > :global(.cartao) {
+    flex: 1;
+  }
+  .destaque__meta {
+    color: var(--cor-tinta);
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+import PaginaInterna from '../../../../../layouts/PaginaInterna.astro';
+import Prosa from '../../../../../components/Prosa.astro';
+import EstadoVazio from '../../../../../components/EstadoVazio.astro';
+import { apresentacao, atividades, urlAtividade } from '../../../../../utils/conteudos';
+import { dataLonga, dataISO } from '../../../../../utils/datas';
+import { url } from '../../../../../utils/url';
+
+const a = await apresentacao('mestrado/2-ano/pes/atividades');
+const lista = await atividades();
+const titulo = a?.data.titulo ?? 'Atividades e projetos escolares';
+---
+<PaginaInterna titulo={titulo} sobretitulo="PES · 4" introducao={a?.data.subtitulo} acento="terracota" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: titulo }]}>
+  <section class="seccao">
+    <div class="contentor">
+      <Prosa texto={a?.body} />
+      {lista.length === 0 ? (
+        <EstadoVazio nivel={2} titulo="Ainda não há atividades publicadas"><p>As atividades e os projetos escolares serão publicados à medida que forem realizados.</p></EstadoVazio>
+      ) : (
+        <ol class="grelha">
+          {lista.map((x) => (
+            <li class="cartao cartao--interativo">
+              {x.data.fotografias[0] && <img class="atividade__imagem" src={url(x.data.fotografias[0].imagem)} alt="" loading="lazy" />}
+              <p class="meta"><time datetime={dataISO(x.data.data)}>{dataLonga(x.data.data)}</time>{x.data.contexto && <> · {x.data.contexto}</>}</p>
+              <h2 class="atividade__titulo"><a class="cartao__ligacao" href={url(urlAtividade(x))}>{x.data.titulo}</a></h2>
+              {x.data.descricao && <p>{x.data.descricao}</p>}
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  </section>
+</PaginaInterna>
+<style>
+  ol.grelha { list-style: none; padding: 0; margin: 0; }
+  .atividade__titulo { font-size: var(--titulo-4); }
+  .atividade__imagem { margin: calc(-1 * var(--e-5)) calc(-1 * var(--e-5)) var(--e-4); width: calc(100% + 2 * var(--e-5)); max-width: none; aspect-ratio: 16/10; object-fit: cover; border-bottom: var(--contorno); border-radius: var(--raio-l) var(--raio-l) 0 0; }
+</style>

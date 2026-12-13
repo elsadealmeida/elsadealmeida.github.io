@@ -1,0 +1,156 @@
+---
+import { getEntry } from 'astro:content';
+import PaginaInterna from '../layouts/PaginaInterna.astro';
+import Prosa from '../components/Prosa.astro';
+import Cronologia from '../components/Cronologia.astro';
+import Icone from '../components/Icone.astro';
+import { contactos } from '../utils/conteudos';
+import { url } from '../utils/url';
+
+const sobre = await getEntry('sobre', 'sobre-mim');
+if (!sobre) throw new Error('Falta conteudos/sobre-mim.md');
+const s = sobre.data;
+const ctt = await contactos();
+const cores = ['salvia', 'terracota', 'ceu', 'lavanda', 'amarelo', 'areia'];
+---
+<PaginaInterna titulo={s.titulo} sobretitulo="Percurso" descricao={s.resumo} migalhas={[{ rotulo: s.titulo }]} acento="ceu" tipo="profile">
+  <section class="seccao">
+    <div class="contentor apresentacao">
+      {
+        s.fotografia && (
+          <figure class="apresentacao__foto">
+            <img src={url(s.fotografia)} alt={s.fotografiaAlt ?? ''} width="750" height="1000" loading="lazy" />
+          </figure>
+        )
+      }
+      <div>
+        <h2 class="sr-only">Apresentação</h2>
+        <Prosa texto={sobre.body} class="destaque-texto" />
+        <ul class="apresentacao__contactos" aria-label="Contactos">
+          {ctt.email && ctt.mostrarEmail && <li><a class="botao" href={`mailto:${ctt.email}`}><Icone nome="email" />{ctt.email}</a></li>}
+          {ctt.linkedin && <li><a class="botao" href={ctt.linkedin} target="_blank" rel="noopener noreferrer"><Icone nome="linkedin" />LinkedIn<span class="sr-only"> (abre num novo separador)</span></a></li>}
+          {ctt.curriculo && (
+            <li><a class="botao botao--primario" href={url(ctt.curriculo)} target="_blank" rel="noopener"><Icone nome="olho" />Consultar CV<span class="sr-only"> (PDF, abre num novo separador)</span></a></li>
+          )}
+          {ctt.curriculo && <li><a class="botao" href={url(ctt.curriculo)} download><Icone nome="download" />Descarregar CV</a></li>}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {
+    (s.principios.length > 0 || s.filosofia) && (
+      <section class="seccao seccao--alternada" aria-labelledby="t-filosofia">
+        <div class="contentor">
+          <p class="sobretitulo">Filosofia de ensino</p>
+          <h2 id="t-filosofia">A minha filosofia de ensino</h2>
+          <Prosa texto={s.filosofia} class="destaque-texto filosofia" />
+          {s.principios.length > 0 && (
+            <ul class="grelha principios">
+              {s.principios.map((p, i) => (
+                <li class:list={['cartao', `cartao--${cores[i % cores.length]}`]}>
+                  <h3>{p.titulo}</h3>
+                  <p>{p.texto}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <div class="contentor">
+    {
+      s.formacao.length > 0 && (
+        <section class="seccao seccao--compacta" aria-labelledby="t-formacao">
+          <h2 id="t-formacao">Formação académica</h2>
+          <Cronologia itens={s.formacao} />
+        </section>
+      )
+    }
+    {
+      s.experiencia.length > 0 && (
+        <section class="seccao seccao--compacta" aria-labelledby="t-experiencia">
+          <h2 id="t-experiencia">Experiência profissional</h2>
+          <Cronologia itens={s.experiencia} />
+        </section>
+      )
+    }
+    {
+      s.envolvimento.length > 0 && (
+        <section class="seccao seccao--compacta" aria-labelledby="t-envolvimento">
+          <h2 id="t-envolvimento">Envolvimento institucional e projetos educativos</h2>
+          <ul class="grelha grelha--2">
+            {s.envolvimento.map((e) => (
+              <li class="cartao">
+                <h3>{e.titulo}</h3>
+                {e.descricao && <p>{e.descricao}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    {
+      s.competencias.length > 0 && (
+        <section class="seccao seccao--compacta" aria-labelledby="t-competencias">
+          <h2 id="t-competencias">Competências</h2>
+          <div class="grelha">
+            {s.competencias.map((c) => (
+              <div class="cartao">
+                <h3>{c.area}</h3>
+                <ul class="lista-etiquetas">{c.itens.map((i) => <li class="etiqueta">{i}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</PaginaInterna>
+
+<style>
+  .apresentacao {
+    display: grid;
+    grid-template-columns: minmax(220px, 360px) 1fr;
+    gap: clamp(var(--e-6), 5vw, var(--e-8));
+    align-items: start;
+  }
+  .apresentacao__foto {
+    margin: 0;
+    position: sticky;
+    top: 110px;
+  }
+  .apresentacao__foto img {
+    border: var(--contorno);
+    border-radius: var(--raio-l);
+    box-shadow: var(--sombra-bloco);
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    width: 100%;
+  }
+  .apresentacao__contactos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-3);
+    list-style: none;
+    padding: 0;
+    margin: var(--e-6) 0 0;
+  }
+  @media (max-width: 760px) {
+    .apresentacao {
+      grid-template-columns: 1fr;
+    }
+    .apresentacao__foto {
+      position: static;
+      max-width: 300px;
+    }
+  }
+  :global(.filosofia) {
+    margin-bottom: var(--e-6);
+  }
+  .principios h3 {
+    font-size: var(--titulo-5);
+  }
+</style>

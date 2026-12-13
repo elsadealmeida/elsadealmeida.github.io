@@ -1,0 +1,121 @@
+---
+/**
+ * Secção de feedback (Google Forms), configurada em dados/feedback.yml.
+ *
+ * - Enquanto o formulário não estiver ativo e configurado, NÃO é mostrado
+ *   nada no site publicado (sem botões ou formulários fictícios).
+ * - A unidade curricular é pré-preenchida através de uma ligação
+ *   pré-preenchida oficial do Google Forms. O visitante pode alterar esse
+ *   valor: não é um identificador autenticado.
+ * - Há sempre uma ligação direta para o formulário, caso a incorporação falhe.
+ */
+import Icone from './Icone.astro';
+import { configuracaoFeedback } from '../utils/conteudos';
+
+interface Props {
+  /** Valor a pré-preencher no campo «Unidade curricular». */
+  unidade: string;
+  /** (Opcional) Valor a pré-preencher no campo «Trabalho ou recurso». */
+  trabalho?: string;
+}
+const { unidade, trabalho } = Astro.props;
+const cfg = await configuracaoFeedback();
+const configurado = !!(cfg?.ativo && cfg.urlFormulario && /^https:\/\/docs\.google\.com\/forms\//.test(cfg.urlFormulario));
+
+let ligacao = '';
+let incorporar = '';
+if (configurado && cfg) {
+  const u = new URL(cfg.urlFormulario!);
+  if (cfg.campoUnidadeCurricular) {
+    u.searchParams.set('usp', 'pp_url');
+    u.searchParams.set(cfg.campoUnidadeCurricular, unidade);
+    if (cfg.campoTrabalho && trabalho) u.searchParams.set(cfg.campoTrabalho, trabalho);
+  }
+  ligacao = u.toString();
+  const e = new URL(ligacao);
+  e.searchParams.set('embedded', 'true');
+  incorporar = e.toString();
+}
+const emDesenvolvimento = import.meta.env.DEV;
+---
+{
+  configurado && cfg ? (
+    <section class="feedback" aria-labelledby="feedback-titulo" data-pagefind-ignore>
+      <div class="feedback__texto">
+        <p class="sobretitulo">Feedback</p>
+        <h2 id="feedback-titulo">{cfg.titulo}</h2>
+        {cfg.texto && <p>{cfg.texto}</p>}
+        <p class="feedback__nota texto-suave">
+          As respostas são recolhidas através do Google Forms e não são publicadas no site. Ao responder, aceita as condições
+          descritas na <a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/privacidade/`}>política de privacidade</a>. As
+          apreciações recebidas não constituem avaliações académicas oficiais.
+        </p>
+        <div class="grupo-botoes">
+          <a class="botao botao--primario" href={ligacao} target="_blank" rel="noopener noreferrer">
+            <Icone nome="externo" />
+            {cfg.modo === 'incorporado' ? 'Abrir o formulário num novo separador' : 'Dar feedback'}
+            <span class="sr-only"> sobre {unidade} (Google Forms, abre num novo separador)</span>
+          </a>
+        </div>
+      </div>
+      {cfg.modo === 'incorporado' && (
+        <details class="feedback__incorporado">
+          <summary>Responder nesta página</summary>
+          <iframe
+            src={incorporar}
+            title={`Formulário de feedback sobre ${unidade}`}
+            loading="lazy"
+            height={cfg.alturaIncorporado}
+          >
+            A carregar…
+          </iframe>
+        </details>
+      )}
+    </section>
+  ) : (
+    emDesenvolvimento && (
+      <aside class="aviso" data-pagefind-ignore>
+        <p>
+          <strong>Nota apenas visível em desenvolvimento:</strong> a secção de feedback aparecerá aqui quando o formulário Google
+          Forms for configurado em <code>dados/feedback.yml</code> (ativo: true).
+        </p>
+      </aside>
+    )
+  )
+}
+
+<style>
+  .feedback {
+    display: grid;
+    gap: var(--e-5);
+    padding: clamp(var(--e-5), 4vw, var(--e-7));
+    border: var(--contorno);
+    border-radius: var(--raio-l);
+    background: var(--cor-amarelo);
+    box-shadow: var(--sombra-bloco);
+  }
+  .feedback h2 {
+    font-size: var(--titulo-3);
+  }
+  .feedback__texto > p {
+    max-width: 62ch;
+  }
+  .feedback__nota {
+    font-size: var(--texto-s);
+    color: var(--cor-tinta);
+  }
+  .feedback__incorporado summary {
+    cursor: pointer;
+    font-weight: 700;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .feedback__incorporado iframe {
+    width: 100%;
+    border: var(--contorno);
+    border-radius: var(--raio-m);
+    background: var(--cor-superficie);
+    margin-top: var(--e-3);
+  }
+</style>

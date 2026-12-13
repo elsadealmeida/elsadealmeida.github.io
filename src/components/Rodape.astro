@@ -1,0 +1,143 @@
+---
+import Icone from './Icone.astro';
+import { configuracao, contactos } from '../utils/conteudos';
+import { url } from '../utils/url';
+
+const cfg = await configuracao();
+const ctt = await contactos();
+---
+<footer class="rodape-site">
+  <div class="contentor rodape-site__grelha">
+    <div class="rodape-site__identidade">
+      <p class="rodape-site__nome">{cfg.nome}</p>
+      <p class="rodape-site__papel">{cfg.identificacao}</p>
+      <div class="cronologia-decorativa" aria-hidden="true"><span></span><i></i><span></span><i></i><span></span><i></i><span></span></div>
+    </div>
+
+    <div>
+      <h2 class="rodape-site__titulo">Contactos</h2>
+      <ul class="rodape-site__lista">
+        {ctt.email && ctt.mostrarEmail && (
+          <li><a href={`mailto:${ctt.email}`}><Icone nome="email" />{ctt.email}</a></li>
+        )}
+        {ctt.linkedin && (
+          <li><a href={ctt.linkedin} target="_blank" rel="noopener noreferrer"><Icone nome="linkedin" />LinkedIn<span class="sr-only"> (abre num novo separador)</span></a></li>
+        )}
+        {ctt.curriculo && (
+          <li><a href={url(ctt.curriculo)}><Icone nome="documento" />Curriculum Vitae (PDF)</a></li>
+        )}
+        {ctt.localidade && <li class="rodape-site__local"><Icone nome="local" />{ctt.localidade}</li>}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="rodape-site__titulo">Portefólio</h2>
+      <ul class="rodape-site__lista">
+        <li><a href={url('/sobre-mim/')}>Sobre mim</a></li>
+        <li><a href={url('/biblioteca-documental/')}>Biblioteca documental</a></li>
+        <li><a href={url('/diario-de-bordo/rss.xml')}><Icone nome="rss" />RSS do Diário de Bordo</a></li>
+        <li><a href={url('/privacidade/')}>Política de privacidade</a></li>
+        {cfg.mostrarRepositorio && cfg.repositorio && (
+          <li><a href={cfg.repositorio} target="_blank" rel="noopener noreferrer">Código-fonte (GitHub)<span class="sr-only"> (abre num novo separador)</span></a></li>
+        )}
+      </ul>
+    </div>
+  </div>
+  <div class="contentor rodape-site__direitos">
+    <p>© {cfg.anoDireitos} {cfg.nome}. Todos os direitos reservados.</p>
+    {cfg.direitos && <p class="texto-suave">{cfg.direitos}</p>}
+  </div>
+</footer>
+
+<style>
+  .rodape-site {
+    margin-top: var(--e-8);
+    background: var(--cor-tinta);
+    color: var(--cor-papel);
+    border-radius: var(--raio-l) var(--raio-l) 0 0;
+    padding-block: var(--e-7) var(--e-5);
+  }
+  .rodape-site a {
+    color: var(--cor-papel);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: 32px;
+  }
+  .rodape-site a:hover {
+    text-decoration: underline;
+    color: var(--cor-salvia);
+  }
+  .rodape-site a:focus-visible {
+    outline-color: var(--cor-amarelo);
+  }
+  .rodape-site :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .rodape-site__grelha {
+    display: grid;
+    gap: var(--e-6);
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+  @media (max-width: 760px) {
+    .rodape-site__grelha {
+      grid-template-columns: 1fr;
+    }
+  }
+  .rodape-site__nome {
+    font-family: var(--fonte-titulos);
+    font-size: var(--titulo-3);
+    font-weight: 600;
+    margin: 0 0 var(--e-2);
+    line-height: 1.1;
+  }
+  .rodape-site__papel {
+    color: #d8d2c6;
+    margin: 0;
+  }
+  .rodape-site .cronologia-decorativa i {
+    background: var(--cor-papel);
+  }
+  .rodape-site .cronologia-decorativa span {
+    border-color: var(--cor-papel);
+  }
+  .rodape-site .cronologia-decorativa span:last-child {
+    background: var(--cor-papel);
+  }
+  .rodape-site__titulo {
+    font-family: var(--fonte-meta);
+    font-size: var(--texto-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cor-salvia);
+    margin-bottom: var(--e-3);
+  }
+  .rodape-site__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--e-1);
+  }
+  .rodape-site__local {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+  }
+  .rodape-site__direitos {
+    margin-top: var(--e-7);
+    padding-top: var(--e-4);
+    border-top: 1px solid #4a463f;
+    font-size: var(--texto-s);
+  }
+  .rodape-site__direitos p {
+    margin-bottom: var(--e-2);
+    max-width: 90ch;
+  }
+  .rodape-site__direitos .texto-suave {
+    color: #cfc8bb;
+  }
+</style>

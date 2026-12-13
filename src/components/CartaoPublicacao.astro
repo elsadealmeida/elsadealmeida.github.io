@@ -1,0 +1,45 @@
+---
+import type { Publicacao } from '../utils/conteudos';
+import { urlPublicacao, textoPublicacao } from '../utils/conteudos';
+import { dataLonga, dataISO } from '../utils/datas';
+import { primeiraFrase, tempoLeitura } from '../utils/markdown';
+import { url } from '../utils/url';
+
+interface Props {
+  publicacao: Publicacao;
+  nivel?: 2 | 3;
+}
+const { publicacao: p, nivel = 3 } = Astro.props;
+const d = p.data;
+const Titulo = `h${nivel}` as 'h2' | 'h3';
+const texto = textoPublicacao(p);
+const resumo = d.resumo || primeiraFrase(texto);
+---
+<article class="cartao cartao--interativo cartao-publicacao" data-categoria={d.categoria ?? ''} data-etiquetas={d.etiquetas.join('|')}>
+  {d.imagem && <img class="cartao-publicacao__imagem" src={url(d.imagem)} alt="" loading="lazy" decoding="async" />}
+  <p class="meta">
+    <time datetime={dataISO(d.data)}>{dataLonga(d.data)}</time> · {tempoLeitura(texto)} min de leitura
+  </p>
+  <Titulo><a class="cartao__ligacao" href={url(urlPublicacao(p))}>{d.titulo}</a></Titulo>
+  {resumo && <p>{resumo}</p>}
+  <div class="cartao__rodape">
+    {d.destaque && <span class="etiqueta etiqueta--amarelo">Em destaque</span>}
+    {d.categoria && <span class="etiqueta etiqueta--terracota">{d.categoria}</span>}
+    {d.etiquetas.slice(0, 3).map((t) => <span class="etiqueta">#{t}</span>)}
+  </div>
+</article>
+
+<style>
+  .cartao-publicacao .meta {
+    margin-bottom: var(--e-2);
+  }
+  .cartao-publicacao__imagem {
+    width: calc(100% + 2 * var(--e-5));
+    max-width: none;
+    margin: calc(-1 * var(--e-5)) calc(-1 * var(--e-5)) var(--e-4);
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-bottom: var(--contorno);
+    border-radius: var(--raio-l) var(--raio-l) 0 0;
+  }
+</style>

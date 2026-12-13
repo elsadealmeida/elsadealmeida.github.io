@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import PaginaInterna from '../../../../layouts/PaginaInterna.astro';
+import Prosa from '../../../../components/Prosa.astro';
+import ListaDocumentos from '../../../../components/ListaDocumentos.astro';
+import EstadoVazio from '../../../../components/EstadoVazio.astro';
+import { dataLonga } from '../../../../utils/datas';
+
+const p = (await getCollection('pesPlano'))[0];
+const d = p?.data;
+const titulo = d?.titulo ?? 'Plano de Formação';
+const blocos = [
+  { t: 'Objetivos formativos', v: d?.objetivos },
+  { t: 'Competências a desenvolver', v: d?.competencias },
+  { t: 'Estratégias previstas', v: d?.estrategias },
+].filter((b) => b.v);
+const vazio = !d || (!d.documento && blocos.length === 0 && d.evidencias.length === 0 && d.balancos.length === 0 && !p?.body?.trim());
+---
+<PaginaInterna titulo={titulo} sobretitulo="PES · 3" acento="amarelo" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: titulo }]}>
+  <section class="seccao">
+    <div class="contentor pilha">
+      {vazio && (
+        <EstadoVazio nivel={2} titulo="Plano de Formação em preparação">
+          <p>O Plano de Formação será disponibilizado nesta página, com o documento original, os objetivos formativos e os balanços reflexivos ao longo do estágio.</p>
+        </EstadoVazio>
+      )}
+      {d?.documento && <ListaDocumentos documentos={[{ titulo: 'Plano de Formação (documento original)', ficheiro: d.documento, etiquetas: [], coautoria: false } as any]} nivel={2} />}
+      <Prosa texto={p?.body} />
+      {blocos.map((b) => (<section><h2>{b.t}</h2><Prosa texto={b.v} /></section>))}
+      {d && d.evidencias.length > 0 && (<section><h2>Evidências</h2><ListaDocumentos documentos={d.evidencias} /></section>)}
+      {d && d.balancos.length > 0 && (
+        <section>
+          <h2>Balanços reflexivos</h2>
+          <ol class="balancos">
+            {d.balancos.map((b) => (
+              <li class="cartao">
+                {b.data && <p class="meta">{dataLonga(b.data)}</p>}
+                <h3>{b.titulo}</h3>
+                <Prosa texto={b.texto} />
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </div>
+  </section>
+</PaginaInterna>
+<style>
+  section > h2 { font-size: var(--titulo-3); }
+  .balancos { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--e-4); }
+</style>

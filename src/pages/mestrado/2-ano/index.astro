@@ -1,0 +1,37 @@
+---
+import PaginaInterna from '../../../layouts/PaginaInterna.astro';
+import Prosa from '../../../components/Prosa.astro';
+import { apresentacao } from '../../../utils/conteudos';
+import { url } from '../../../utils/url';
+
+const a = await apresentacao('mestrado/2-ano');
+const sem = await apresentacao('mestrado/2-ano/seminario');
+const pes = await apresentacao('mestrado/2-ano/pes');
+const areas = [
+  { titulo: 'Seminário', texto: sem?.data.subtitulo, href: '/mestrado/2-ano/seminario/', cor: 'lavanda', meta: 'Investigação e reflexão' },
+  { titulo: 'Prática de Ensino Supervisionada', texto: pes?.data.subtitulo, href: '/mestrado/2-ano/pes/', cor: 'ceu', meta: 'Estágio' },
+];
+---
+<PaginaInterna titulo={a?.data.titulo ?? '2.º Ano'} sobretitulo="Mestrado" introducao={a?.data.subtitulo} acento="ceu" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano' }]}>
+  <section class="seccao">
+    <div class="contentor">
+      <Prosa texto={a?.body} />
+      <ul class="grelha grelha--2">
+        {areas.map((ar) => (
+          <li class:list={['cartao cartao--interativo area2', `cartao--${ar.cor}`]}>
+            <p class="meta">{ar.meta}</p>
+            <h2><a class="cartao__ligacao" href={url(ar.href)}>{ar.titulo}</a></h2>
+            {ar.texto && <p>{ar.texto}</p>}
+            <span class="ligacao-seta" aria-hidden="true">Abrir</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</PaginaInterna>
+<style>
+  .area2 { min-height: 300px; }
+  .area2 .meta { color: var(--cor-tinta); margin-bottom: auto; padding-bottom: var(--e-6); }
+  .area2 h2 { font-size: var(--titulo-3); }
+  .area2 .ligacao-seta { align-self: flex-start; margin-top: var(--e-3); }
+</style>

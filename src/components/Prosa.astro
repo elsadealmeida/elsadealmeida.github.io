@@ -1,0 +1,10 @@
+---
+/** Mostra texto Markdown formatado. Não mostra nada se o texto estiver vazio. */
+import { md } from '../utils/markdown';
+interface Props {
+  texto?: string;
+  class?: string;
+}
+const html = md(Astro.props.texto);
+---
+{html && <div class:list={['prosa', Astro.props.class]} set:html={html} />}

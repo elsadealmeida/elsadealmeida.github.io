@@ -1,0 +1,67 @@
+---
+import { getCollection } from 'astro:content';
+import PaginaInterna from '../../../../layouts/PaginaInterna.astro';
+import Prosa from '../../../../components/Prosa.astro';
+import EstadoVazio from '../../../../components/EstadoVazio.astro';
+
+const c = (await getCollection('pesContextualizacao'))[0];
+const titulo = c?.data.titulo ?? 'Contextualização do estágio';
+---
+<PaginaInterna titulo={titulo} sobretitulo="PES · 1" acento="ceu" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: titulo }]}>
+  <section class="seccao">
+    <div class="contentor pilha">
+      <Prosa texto={c?.body} />
+      {
+        !c || c.data.nucleos.length === 0 ? (
+          <EstadoVazio nivel={2} titulo="Informação em preparação"><p>A contextualização do estágio será publicada brevemente.</p></EstadoVazio>
+        ) : (
+          c.data.nucleos.map((n) => (
+            <article class="nucleo">
+              <header class="nucleo__cabecalho">
+                <h2>{n.escola}</h2>
+                <ul class="lista-etiquetas">
+                  {n.localidade && <li class="etiqueta etiqueta--ceu">{n.localidade}</li>}
+                  {n.anoLetivo && <li class="etiqueta">Ano letivo {n.anoLetivo}</li>}
+                  {n.periodoIntervencao && <li class="etiqueta">{n.periodoIntervencao}</li>}
+                </ul>
+              </header>
+              <Prosa texto={n.contexto} />
+              {n.orientacao.length > 0 && (
+                <>
+                  <h3>Orientação e supervisão</h3>
+                  <ul>{n.orientacao.map((o) => <li>{o}</li>)}</ul>
+                </>
+              )}
+              {n.turmas.length > 0 && (
+                <>
+                  <h3>Turmas</h3>
+                  <ul class="grelha grelha--4 turmas">
+                    {n.turmas.map((t) => (
+                      <li class="cartao turma">
+                        <p class="turma__nome">{t.designacao}</p>
+                        {t.disciplina && <p class="meta">{t.disciplina}</p>}
+                        {t.caracterizacao && <Prosa texto={t.caracterizacao} />}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </article>
+          ))
+        )
+      }
+      {c?.data.enquadramento && (
+        <aside class="aviso aviso--info"><Prosa texto={c.data.enquadramento} /></aside>
+      )}
+    </div>
+  </section>
+</PaginaInterna>
+<style>
+  .nucleo { padding: var(--e-6); border: var(--contorno); border-radius: var(--raio-l); background: var(--cor-superficie); }
+  .nucleo__cabecalho { display: grid; gap: var(--e-3); margin-bottom: var(--e-5); }
+  .nucleo__cabecalho h2 { font-size: var(--titulo-3); margin: 0; }
+  .nucleo h3 { font-size: var(--titulo-5); margin-top: var(--e-6); }
+  .turma { padding: var(--e-4) var(--e-5); background: var(--cor-ceu); }
+  .turma__nome { font-family: var(--fonte-titulos); font-size: var(--titulo-3); color: var(--cor-tinta); margin: 0 0 var(--e-1); }
+  .turma .meta { color: var(--cor-tinta); }
+</style>

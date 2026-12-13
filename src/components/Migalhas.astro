@@ -1,0 +1,67 @@
+---
+/** Migalhas de navegação (breadcrumbs), com dados estruturados schema.org. */
+import { url, urlAbsoluto } from '../utils/url';
+
+export interface Migalha {
+  rotulo: string;
+  href?: string;
+}
+interface Props {
+  itens: Migalha[];
+}
+const itens: Migalha[] = [{ rotulo: 'Home', href: '/' }, ...Astro.props.itens];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: itens.map((m, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: m.rotulo,
+    ...(m.href ? { item: urlAbsoluto(m.href, Astro.site) } : {}),
+  })),
+};
+---
+<nav class="migalhas" aria-label="Localização na página">
+  <ol>
+    {
+      itens.map((m, i) =>
+        i === itens.length - 1 || !m.href ? (
+          <li><span aria-current="page">{m.rotulo}</span></li>
+        ) : (
+          <li><a href={url(m.href)}>{m.rotulo}</a></li>
+        ),
+      )
+    }
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+<style>
+  .migalhas ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-1) var(--e-2);
+    list-style: none;
+    margin: 0 0 var(--e-5);
+    padding: 0;
+    font-family: var(--fonte-meta);
+    font-size: var(--texto-xs);
+    letter-spacing: 0.03em;
+  }
+  .migalhas li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+  }
+  .migalhas li + li::before {
+    content: '/';
+    color: var(--cor-texto-suave);
+  }
+  .migalhas a {
+    color: var(--cor-tinta);
+    padding-block: 0.3em;
+  }
+  .migalhas [aria-current] {
+    color: var(--cor-texto-suave);
+  }
+</style>

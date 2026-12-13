@@ -1,0 +1,107 @@
+---
+/**
+ * Modelo individual dos recursos digitais.
+ * Integração das aplicações (campo «integracao.modo»):
+ *  - pendente: indica que a integração está em preparação (sem simular funcionalidades);
+ *  - ligacao: botão para abrir a aplicação/recurso;
+ *  - incorporada: a aplicação é apresentada dentro da página (iframe), com ligação alternativa.
+ */
+import PaginaInterna from '../../layouts/PaginaInterna.astro';
+import Prosa from '../../components/Prosa.astro';
+import ListaDocumentos from '../../components/ListaDocumentos.astro';
+import Icone from '../../components/Icone.astro';
+import { recursos, slugDe, type Recurso } from '../../utils/conteudos';
+import { url } from '../../utils/url';
+
+export async function getStaticPaths() {
+  return (await recursos()).map((r) => ({ params: { recurso: slugDe(r) }, props: { r } }));
+}
+const { r } = Astro.props as { r: Recurso };
+const d = r.data;
+const educativo = d.categoria === 'recurso-educativo';
+const ficha = [
+  { r: 'Categoria', v: educativo ? 'Recurso educativo' : 'Ferramenta de gestão docente' },
+  { r: 'Destinatários', v: d.destinatarios },
+  { r: 'Estado', v: d.estado },
+  { r: 'Versão', v: d.versao },
+].filter((f) => f.v);
+const blocos = [
+  { t: 'Finalidade', v: d.finalidade },
+  { t: 'Fundamentação pedagógica', v: d.fundamentacao },
+].filter((b) => b.v);
+const int = d.integracao;
+---
+<PaginaInterna titulo={d.nome} sobretitulo="Recursos Digitais" introducao={d.resumo} acento={educativo ? 'lavanda' : 'areia'} imagem={d.capa}
+  migalhas={[{ rotulo: 'Recursos Digitais', href: '/recursos-digitais/' }, { rotulo: d.nome }]}>
+  <Fragment slot="cabecalho">
+    <dl class="ficha-rec">{ficha.map((f) => (<div><dt class="meta">{f.r}</dt><dd>{f.v}</dd></div>))}</dl>
+  </Fragment>
+  <div class="contentor recurso">
+    <div class="recurso__principal pilha">
+      <Prosa texto={r.body} class="destaque-texto" />
+      {blocos.map((b) => (<section><h2>{b.t}</h2><Prosa texto={b.v} /></section>))}
+      {d.funcionalidades.length > 0 && (<section><h2>Funcionalidades</h2><ul class="prosa">{d.funcionalidades.map((f) => <li>{f}</li>)}</ul></section>)}
+
+      {int.modo === 'incorporada' && int.url && (
+        <section>
+          <h2>Utilizar {d.nome}</h2>
+          <div class="incorporado"><iframe src={int.url} title={d.nome} loading="lazy" style={`height:${int.altura ?? 720}px`} /></div>
+          <p><a href={int.url} target="_blank" rel="noopener noreferrer">Abrir {d.nome} num novo separador</a></p>
+        </section>
+      )}
+      {int.modo === 'pendente' && (
+        <div class="aviso aviso--info" role="note">
+          <p><strong>Integração em preparação.</strong> Esta aplicação já existe e será integrada no portefólio numa fase posterior.</p>
+        </div>
+      )}
+
+      {d.imagens.length > 0 && (
+        <section>
+          <h2>Imagens</h2>
+          <div class="galeria">{d.imagens.map((i) => (<figure><img src={url(i.imagem)} alt={i.alt} loading="lazy" />{i.legenda && <figcaption>{i.legenda}</figcaption>}</figure>))}</div>
+        </section>
+      )}
+      {d.documentacao.length > 0 && (<section><h2>Documentação</h2><ListaDocumentos documentos={d.documentacao} /></section>)}
+    </div>
+
+    <aside class="recurso__lateral">
+      {(d.ligacoes.length > 0 || (int.modo === 'ligacao' && int.url)) && (
+        <div class="cartao acesso">
+          <h2>Aceder</h2>
+          <ul class="acesso__lista">
+            {d.ligacoes.map((l) => (
+              <li><a class="botao botao--primario" href={url(l.url)} target="_blank" rel="noopener noreferrer"><Icone nome="externo" />{l.texto}<span class="sr-only"> (abre num novo separador)</span></a></li>
+            ))}
+            {d.ligacoes.length === 0 && int.url && (
+              <li><a class="botao botao--primario" href={int.url} target="_blank" rel="noopener noreferrer"><Icone nome="externo" />Abrir {d.nome}<span class="sr-only"> (abre num novo separador)</span></a></li>
+            )}
+          </ul>
+          {d.capa && (
+            <figure class="acesso__capa">
+              <img src={url(d.capa)} alt={d.capaAlt ?? ''} loading="lazy" />
+            </figure>
+          )}
+        </div>
+      )}
+    </aside>
+  </div>
+</PaginaInterna>
+<style>
+  .ficha-rec { display: flex; flex-wrap: wrap; gap: var(--e-5); margin: var(--e-5) 0 0; }
+  .ficha-rec dd { margin: 0; font-weight: 700; color: var(--cor-tinta); }
+  .recurso { display: grid; grid-template-columns: 1fr 320px; gap: var(--e-7); padding-block: var(--e-7); align-items: start; }
+  .recurso__principal { min-width: 0; }
+  .recurso__principal section > h2 { font-size: var(--titulo-3); }
+  .recurso__lateral { position: sticky; top: 100px; }
+  .acesso h2 { font-size: var(--titulo-4); }
+  .acesso__lista { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--e-3); }
+  .acesso__lista .botao { width: 100%; }
+  .acesso__capa { margin: var(--e-5) 0 0; }
+  .acesso__capa img { width: 180px; margin-inline: auto; border-radius: var(--raio-s); }
+  .incorporado { border: var(--contorno); border-radius: var(--raio-l); overflow: hidden; background: var(--cor-superficie); }
+  .incorporado iframe { width: 100%; border: 0; }
+  .galeria { display: grid; gap: var(--e-4); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .galeria figure { margin: 0; }
+  .galeria img { border: var(--contorno); border-radius: var(--raio-m); }
+  @media (max-width: 860px) { .recurso { grid-template-columns: 1fr; } .recurso__lateral { position: static; order: -1; } }
+</style>

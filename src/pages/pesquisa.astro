@@ -1,0 +1,57 @@
+---
+import PaginaInterna from '../layouts/PaginaInterna.astro';
+import { url } from '../utils/url';
+const pf = url('/pagefind/');
+---
+<PaginaInterna titulo="Pesquisar" sobretitulo="Pesquisa" introducao="Pesquise unidades curriculares, trabalhos, publicações, atividades, recursos digitais e documentos." acento="amarelo" migalhas={[{ rotulo: 'Pesquisar' }]} indexar={false}>
+  <section class="seccao">
+    <div class="contentor-pesquisa">
+      <div id="pesquisa" data-bundle={pf}></div>
+      <noscript><p class="aviso">A pesquisa necessita de JavaScript. Pode navegar pelo portefólio através do menu principal.</p></noscript>
+      <p class="aviso aviso--info pesquisa-indisponivel" hidden>A pesquisa fica disponível depois de o site ser compilado (npm run build). Em modo de desenvolvimento, o índice ainda não existe.</p>
+    </div>
+  </section>
+</PaginaInterna>
+<link rel="stylesheet" href={`${pf}pagefind-ui.css`} />
+<script is:inline define:vars={{ pf }}>
+  const s = document.createElement('script');
+  s.src = pf + 'pagefind-ui.js';
+  s.onload = () => {
+    // eslint-disable-next-line no-undef
+    new PagefindUI({
+      element: '#pesquisa',
+      bundlePath: pf,
+      showSubResults: true,
+      showImages: false,
+      resetStyles: false,
+      autofocus: true,
+      translations: { placeholder: 'Escreva o que procura…', zero_results: 'Sem resultados para [SEARCH_TERM]' },
+    });
+    // Rótulo acessível para o campo de pesquisa gerado pelo Pagefind
+    const rotular = () => {
+      const campo = document.querySelector('#pesquisa input[type="text"], #pesquisa input[type="search"]');
+      if (campo) campo.setAttribute('aria-label', 'Pesquisar no portefólio');
+      else requestAnimationFrame(rotular);
+    };
+    rotular();
+  };
+  s.onerror = () => { document.querySelector('.pesquisa-indisponivel').hidden = false; };
+  document.head.appendChild(s);
+</script>
+<style is:global>
+  .contentor-pesquisa { width: min(100% - 2 * var(--margem-pagina), 820px); margin-inline: auto; }
+  #pesquisa {
+    --pagefind-ui-scale: 1;
+    --pagefind-ui-primary: var(--cor-tinta);
+    --pagefind-ui-text: var(--cor-texto);
+    --pagefind-ui-background: var(--cor-superficie);
+    --pagefind-ui-border: var(--cor-tinta);
+    --pagefind-ui-tag: var(--cor-areia);
+    --pagefind-ui-border-width: 2px;
+    --pagefind-ui-border-radius: 22px;
+    --pagefind-ui-font: var(--fonte-texto);
+  }
+  #pesquisa .pagefind-ui__search-input { font-weight: 400; }
+  #pesquisa .pagefind-ui__result-link { color: var(--cor-salvia-forte); }
+  #pesquisa mark { background: var(--cor-amarelo); color: var(--cor-tinta); }
+</style>

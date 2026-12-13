@@ -1,0 +1,48 @@
+---
+import PaginaInterna from '../../../layouts/PaginaInterna.astro';
+import Prosa from '../../../components/Prosa.astro';
+import CartaoUC from '../../../components/CartaoUC.astro';
+import { apresentacao, unidades, SEMESTRES } from '../../../utils/conteudos';
+import { url } from '../../../utils/url';
+
+const a = await apresentacao('mestrado/1-ano');
+const grupos = await Promise.all(SEMESTRES.map(async (s) => ({ ...s, ucs: await unidades(s.id) })));
+---
+<PaginaInterna
+  titulo={a?.data.titulo ?? '1.º Ano'}
+  sobretitulo="Mestrado"
+  introducao={a?.data.subtitulo}
+  migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '1.º Ano' }]}
+>
+  <Fragment slot="cabecalho">
+    <nav class="saltos" aria-label="Semestres">
+      {grupos.map((g) => <a class="botao botao--pequeno" href={url(`/mestrado/1-ano/${g.id}/`)}>{g.nome}</a>)}
+    </nav>
+  </Fragment>
+  <div class="contentor">
+    <Prosa texto={a?.body} class="seccao--compacta" />
+    {
+      grupos.map((g) => (
+        <section class="seccao seccao--compacta" aria-labelledby={`t-${g.id}`}>
+          <div class="seccao__cabecalho">
+            <h2 id={`t-${g.id}`}>{g.nome}</h2>
+            <a class="ligacao-seta" href={url(`/mestrado/1-ano/${g.id}/`)}>Página do {g.nome}</a>
+          </div>
+          <ul class="grelha">
+            {g.ucs.map((uc) => (
+              <li><CartaoUC uc={uc} /></li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</PaginaInterna>
+<style>
+  .saltos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+    margin-top: var(--e-5);
+  }
+</style>

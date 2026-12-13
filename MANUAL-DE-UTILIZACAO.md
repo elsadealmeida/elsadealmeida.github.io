@@ -1,0 +1,165 @@
+# Manual de utilização
+
+Este manual explica como manter o portefólio **sem conhecimentos de programação**.
+Há três formas de editar, que podem ser usadas em alternância:
+
+| Forma | Quando usar |
+|---|---|
+| **Pages CMS** (recomendado) | Edição visual de textos, documentos e imagens |
+| **GitHub no navegador** | Pequenas correções, carregar ficheiros, recuperar versões |
+| **No computador** (`npm run dev`) | Ver as alterações antes de publicar; mudanças maiores |
+
+Qualquer alteração guardada no ramo `main` é publicada automaticamente em 1–2 minutos.
+
+---
+
+## Parte 1 — Gestão geral
+
+### 1.1 Executar o site localmente
+
+1. Instale o [Node.js 22](https://nodejs.org) e o [GitHub Desktop](https://desktop.github.com).
+2. No GitHub Desktop: *File › Clone repository* › escolha o repositório.
+3. Abra um terminal na pasta e execute `npm install` (só na primeira vez) e depois `npm run dev`.
+4. Abra http://localhost:4321. As alterações aos ficheiros aparecem de imediato.
+5. A pesquisa só funciona com `npm run build && npm run preview`.
+
+### 1.2 Utilizar o Pages CMS
+
+**Primeira vez:**
+1. Abra https://app.pagescms.org e entre com a conta GitHub.
+2. Autorize a aplicação Pages CMS e dê-lhe acesso ao repositório do portefólio.
+3. Escolha o repositório e o ramo `main`.
+
+**No dia a dia:** o menu lateral mostra *Diário de Bordo*, *Unidades curriculares*, *Seminário*, *PES*,
+*Recursos Digitais*, *Páginas*, *Configuração* e as bibliotecas *Imagens* e *Documentos*.
+Edite os campos e carregue em **Save**: o Pages CMS faz o *commit* e o site é publicado.
+
+O plano gratuito do Pages CMS é suficiente. Se deixar de estar disponível, edite pelo GitHub (1.3).
+
+### 1.3 Editar os conteúdos através do GitHub
+
+1. No repositório, abra a pasta `conteudos/` e o ficheiro pretendido.
+2. Clique no lápis (**Edit this file**).
+3. Altere o texto. Entre as linhas `---` estão os campos (ex.: `titulo: "…"`); abaixo está o texto principal.
+4. **Commit changes…** › escreva uma descrição curta › **Commit changes**.
+
+Regras do formato YAML (zona entre `---`): manter a indentação com espaços; texto com `:` deve ficar entre aspas;
+listas começam por `- `.
+
+### 1.4 Fazer *commit* e *push*
+
+- **GitHub no navegador / Pages CMS:** o *commit* é feito ao guardar.
+- **GitHub Desktop:** escreva o resumo em baixo à esquerda › **Commit to main** › **Push origin**.
+
+### 1.5 Verificar se a publicação foi concluída
+
+Separador **Actions** do repositório: o processo «Publicar portefólio» fica verde ✓ quando terminar.
+Se ficar vermelho ✗, abra-o para ver a mensagem (ver 1.7). Atualize o site com `Ctrl+Shift+R`.
+
+### 1.6 Recuperar uma versão anterior
+
+- **De um ficheiro:** abra-o no GitHub › **History** › escolha a versão › **…** › *View file* › copie o conteúdo
+  para a versão atual e faça *commit*.
+- **De uma alteração inteira:** separador *Commits* › abra o *commit* › no GitHub Desktop: botão direito ›
+  **Revert changes in commit** › *Push*.
+
+Nada se perde: todas as versões ficam no histórico.
+
+### 1.7 Erros frequentes
+
+| Mensagem / sintoma | Causa | Solução |
+|---|---|---|
+| `ficheiro referido não existe em public/…` | Caminho mal escrito ou ficheiro não carregado | Confirme o nome exato (maiúsculas, acentos) |
+| `ligação de EDIÇÃO do Google Forms` | Colou o endereço de edição | Use o endereço `…/viewform` |
+| `possível palavra-passe/token` | Texto parece uma credencial | Retire-o; nunca publique credenciais |
+| Erro de YAML (`bad indentation`, `unexpected`) | Indentação ou `:` sem aspas | Corrija a zona entre `---` |
+| `InvalidContentEntryDataError … data: Required` | Falta um campo obrigatório (ex.: `data`) | Acrescente o campo |
+| A publicação não aparece | Rascunho (`publicado: false`) ou cache | Confirme o campo; `Ctrl+Shift+R` |
+| Ficheiro recusado no GitHub | Mais de 100 MB | Comprima (PDF) ou publique noutro serviço com ligação |
+
+---
+
+## Parte 2 — Atualização de conteúdos
+
+> Os modelos em `modelos/` mostram todos os campos possíveis. Copie, preencha e apague o que não usar.
+
+### 2.1 Editar a Home
+Pages CMS › *Páginas › Home* (ou `conteudos/home.md`): saudação, título, fotografia, texto, até 3 botões e os
+destaques. As publicações recentes do Diário aparecem automaticamente.
+
+### 2.2 Atualizar a página Sobre mim
+*Páginas › Sobre mim* (`conteudos/sobre-mim.md`): apresentação, princípios, filosofia, formação, experiência,
+envolvimento e competências. Secções vazias não aparecem.
+
+### 2.3 Atualizar os contactos
+*Configuração › Contactos* (`dados/contactos.yml`). `mostrarEmail: false` oculta o email.
+
+### 2.4 Atualizar o currículo
+Carregue o PDF novo em *Documentos* (pasta `curriculo/`) com o **mesmo nome** `curriculo-elsa-almeida.pdf`
+para substituir, ou escolha o novo ficheiro em *Configuração › Contactos › Curriculum Vitae*.
+
+### 2.5 Adicionar uma unidade curricular
+*Unidades curriculares — 1.º/2.º semestre* › **Add an entry**. O nome do ficheiro define o endereço
+(ex.: `historia-moderna` → `/mestrado/1-ano/2-semestre/historia-moderna/`). Use `ordem` para a posição.
+A página, o cartão, a navegação e a biblioteca são criados automaticamente.
+
+### 2.6 Alterar uma classificação
+Na UC: campo **Classificação** (ex.: `17` ou `17 valores`) e ligue **Mostrar classificação no site**.
+Desligado, a classificação fica guardada mas não aparece.
+
+### 2.7 Carregar um PDF (ou outro documento)
+Pages CMS › *Documentos* › entre na pasta da UC (ex.: `mestrado/1-ano/problematicas-historicas`) › **Upload**.
+Nomes sem espaços nem acentos (ex.: `plano-de-aula-3.pdf`). Mantenha o formato original.
+
+### 2.8 Adicionar um trabalho
+Na UC › *Trabalhos e evidências* › **Add an item**: título, descrição, tipo, ficheiro (escolha na biblioteca),
+data. Para trabalhos de grupo, ligue *Coautoria* e indique a *Autoria*. Para um recurso online, preencha
+*Ligação externa* em vez do ficheiro. Fica disponível para consulta, descarga e (PDF) pré-visualização.
+
+### 2.9 Escrever uma reflexão
+- **Numa UC:** campo *Reflexão e autoavaliação*.
+- **No Diário de Bordo:** *Diário de Bordo* › **Add an entry** › título, data, categoria, etiquetas, resumo e texto.
+  Opcionalmente preencha o modelo reflexivo (Observar, Interpretar, Problematizar, Reformular).
+  A publicação fica como **rascunho** até ligar *Publicado*. Rascunhos não aparecem no site, na pesquisa,
+  no RSS nem no mapa do site.
+- Para criar uma categoria nova: *Categorias do Diário* › **Add an entry**.
+
+### 2.10 Adicionar uma atividade escolar
+*PES — Atividades e projetos escolares* › **Add an entry**. A página da atividade é criada automaticamente.
+Use apenas fotografias **sem alunos identificáveis** e com autorização da escola.
+
+Regências: *PES — Regências* › **Add an entry**.
+
+### 2.11 Criar um recurso digital
+*Recursos Digitais* › **Add an entry** › escolha a categoria (*Recursos educativos* ou *Ferramentas de gestão
+docente*), descrição, imagens com texto alternativo, documentação e ligações. Em *Integração*:
+`pendente`, `ligacao` ou `incorporada` (ver `docs/integracao-de-aplicacoes.md`).
+
+### 2.12 Atualizar os dados públicos da PES
+1. Na aplicação Gestão da PES, exporte os **dados agregados** (sem alunos).
+2. *Configuração › Indicadores da PES* (ou substitua `dados/pes.json`), no formato de `modelos/pes-exemplo.json`.
+3. Ligue **Publicar indicadores**. Enquanto desligado, a página mostra «Dados ainda não publicados».
+
+---
+
+## Parte 3 — Gestão do Google Forms
+
+Instruções completas, com o modelo dos campos, em **[docs/formulario-feedback.md](docs/formulario-feedback.md)**.
+Resumo:
+
+| Tarefa | Onde |
+|---|---|
+| Criar ou duplicar o formulário | Script `ferramentas/criar-formulario-feedback.gs` (§2) ou *⋮ › Fazer uma cópia* |
+| Configurar os campos | §1 (tabela) |
+| Criar ligações pré-preenchidas | Automático pelo site; identificadores `entry.…` obtidos no §2 |
+| Identificar as unidades curriculares | O site envia o nome da UC; filtre pela coluna «Unidade curricular» |
+| Associar ao Google Sheets | *Respostas › Ligar ao Sheets* (o script já o faz) |
+| Notificações por email | *Respostas › ⋮ › Receber notificações…* (§4) |
+| Permitir respostas externas | *Definições*: sem recolha de email, sem limite de 1 resposta, sem restrição à organização (§3) |
+| Alterar perguntas | Diretamente no Google Forms, sem mexer no site (§6) |
+| Consultar e filtrar | Folha de cálculo › *Dados › Criar um filtro* (§5) |
+| Exportar resultados | *Ficheiro › Transferir › .xlsx/.csv* (§5) |
+| Atualizar a ligação no site | *Configuração › Formulário de feedback* (ou `dados/feedback.yml`) |
+| Verificar permissões e privacidade | §3 e §8; a folha deve estar partilhada só consigo |
+
+**Nunca** coloque no site o endereço de edição do formulário nem o da folha de cálculo.

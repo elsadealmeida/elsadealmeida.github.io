@@ -1,0 +1,101 @@
+/*
+ * DESIGN TOKENS — Elsa Almeida | Ensino de História
+ * ------------------------------------------------------------
+ * Todas as cores, tipos de letra, tamanhos, espaçamentos e formas
+ * do site estão definidos aqui. Alterar um valor neste ficheiro
+ * altera-o em todas as páginas.
+ *
+ * Linguagem visual: papel claro, contornos a tinta (2px), cantos
+ * generosamente arredondados, sombras sólidas deslocadas e cores
+ * pastel usadas apenas como fundo (o texto é sempre escuro, para
+ * garantir contraste WCAG AA).
+ */
+
+:root {
+  /* ---------- Cores de base ---------- */
+  --cor-papel: #fbf8f1;          /* fundo geral */
+  --cor-papel-escuro: #f3eee2;   /* fundos alternados */
+  --cor-superficie: #ffffff;     /* cartões */
+  --cor-tinta: #1c1a17;          /* títulos, contornos, botões principais */
+  --cor-texto: #34312c;          /* texto corrido (contraste 12:1) */
+  --cor-texto-suave: #5c564d;    /* texto secundário (contraste 6.7:1) */
+  --cor-linha-suave: #d9d1c2;    /* separadores discretos */
+
+  /* ---------- Cores de acento (fundos) ---------- */
+  --cor-salvia: #c4dcc0;         /* 1.º ano, sucesso */
+  --cor-ceu: #c2dfeb;            /* 2.º ano, informação */
+  --cor-areia: #efe5d0;          /* neutro quente */
+  --cor-terracota: #f3c4a2;      /* Diário de Bordo */
+  --cor-lavanda: #dcd3f0;        /* Recursos Digitais */
+  --cor-amarelo: #f6e2a1;        /* destaques */
+
+  /* ---------- Cores de acento (texto e ícones sobre papel) ---------- */
+  --cor-salvia-forte: #2b6340;   /* ligações (contraste 6.9:1) */
+  --cor-ceu-forte: #1d5672;
+  --cor-terracota-forte: #8f4118;
+  --cor-lavanda-forte: #54408a;
+
+  /* ---------- Estados ---------- */
+  --cor-foco: #1d5672;
+  --cor-erro: #a1261b;
+  --cor-erro-fundo: #fbe3df;
+  --cor-sucesso: #2b6340;
+  --cor-sucesso-fundo: #e1f0de;
+  --cor-aviso-fundo: #fbf0cc;
+
+  /* ---------- Tipografia ---------- */
+  --fonte-titulos: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --fonte-texto: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fonte-meta: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --texto-xs: 0.8125rem;   /* 13px — metadados */
+  --texto-s: 0.9375rem;    /* 15px */
+  --texto-m: 1.0625rem;    /* 17px — texto corrido */
+  --texto-l: 1.25rem;      /* 20px — destaques */
+  --titulo-6: 1.125rem;
+  --titulo-5: 1.3rem;
+  --titulo-4: clamp(1.4rem, 1.2rem + 0.8vw, 1.65rem);
+  --titulo-3: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem);
+  --titulo-2: clamp(2rem, 1.5rem + 2vw, 2.9rem);
+  --titulo-1: clamp(2.5rem, 1.6rem + 4vw, 4.6rem);
+  --titulo-display: clamp(3rem, 1.6rem + 6.5vw, 6.5rem);
+
+  --altura-linha: 1.65;
+  --altura-linha-titulos: 1.08;
+  --largura-leitura: 68ch;
+
+  /* ---------- Espaçamento ---------- */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.5rem;
+  --e-6: 2rem;
+  --e-7: 3rem;
+  --e-8: 4.5rem;
+  --e-9: 7rem;
+  --margem-pagina: clamp(1.1rem, 4vw, 2.5rem);
+  --largura-max: 1200px;
+
+  /* ---------- Formas ---------- */
+  --contorno: 2px solid var(--cor-tinta);
+  --contorno-suave: 1px solid var(--cor-linha-suave);
+  --raio-s: 12px;
+  --raio-m: 20px;
+  --raio-l: 30px;
+  --raio-pilula: 999px;
+  --sombra-bloco: 6px 6px 0 0 var(--cor-tinta);
+  --sombra-bloco-s: 3px 3px 0 0 var(--cor-tinta);
+  --sombra-suave: 0 10px 30px -12px rgb(28 26 23 / 0.25);
+
+  /* ---------- Movimento ---------- */
+  --transicao: 0.25s cubic-bezier(0.2, 0.7, 0.3, 1);
+  --elevacao-hover: translate(-3px, -3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transicao: 0s;
+    --elevacao-hover: none;
+  }
+}

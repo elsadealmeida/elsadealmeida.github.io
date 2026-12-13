@@ -1,0 +1,91 @@
+---
+/** Linha cronológica (formação, experiência profissional…). */
+import { mdLinha } from '../utils/markdown';
+interface Props {
+  itens: { periodo: string; titulo: string; instituicao?: string; descricao?: string }[];
+}
+---
+<ol class="cronologia">
+  {
+    Astro.props.itens.map((i) => (
+      <li class="cronologia__item">
+        <p class="cronologia__periodo">{i.periodo}</p>
+        <div class="cronologia__conteudo">
+          <h3>{i.titulo}</h3>
+          {i.instituicao && <p class="cronologia__instituicao">{i.instituicao}</p>}
+          {i.descricao && <p set:html={mdLinha(i.descricao)} />}
+        </div>
+      </li>
+    ))
+  }
+</ol>
+<style>
+  .cronologia {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+  .cronologia::before {
+    content: '';
+    position: absolute;
+    left: 8.5rem;
+    top: 0.6rem;
+    bottom: 0.6rem;
+    width: 2px;
+    background: var(--cor-tinta);
+  }
+  .cronologia__item {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: var(--e-6);
+    padding-bottom: var(--e-6);
+    position: relative;
+  }
+  .cronologia__item::before {
+    content: '';
+    position: absolute;
+    left: calc(8.5rem - 7px);
+    top: 0.45rem;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: var(--contorno);
+    background: var(--cor-salvia);
+  }
+  .cronologia__item:nth-child(even)::before {
+    background: var(--cor-terracota);
+  }
+  .cronologia__periodo {
+    font-family: var(--fonte-meta);
+    font-weight: 500;
+    color: var(--cor-tinta);
+    margin: 0;
+    padding-top: 0.15rem;
+  }
+  .cronologia__conteudo h3 {
+    font-size: var(--titulo-5);
+    margin-bottom: var(--e-1);
+  }
+  .cronologia__instituicao {
+    font-weight: 700;
+    color: var(--cor-texto-suave);
+    margin-bottom: var(--e-2);
+  }
+  .cronologia__conteudo p:last-child {
+    margin-bottom: 0;
+  }
+  @media (max-width: 640px) {
+    .cronologia::before {
+      left: 7px;
+    }
+    .cronologia__item {
+      grid-template-columns: 1fr;
+      gap: var(--e-1);
+      padding-left: var(--e-6);
+    }
+    .cronologia__item::before {
+      left: 0;
+    }
+  }
+</style>

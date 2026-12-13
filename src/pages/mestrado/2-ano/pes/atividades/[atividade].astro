@@ -1,0 +1,57 @@
+---
+import PaginaInterna from '../../../../../layouts/PaginaInterna.astro';
+import Prosa from '../../../../../components/Prosa.astro';
+import ListaDocumentos from '../../../../../components/ListaDocumentos.astro';
+import { atividades, slugDe } from '../../../../../utils/conteudos';
+import { dataLonga } from '../../../../../utils/datas';
+import { url } from '../../../../../utils/url';
+import type { CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  return (await atividades()).map((a) => ({ params: { atividade: slugDe(a) }, props: { a } }));
+}
+const { a } = Astro.props as { a: CollectionEntry<'pesAtividades'> };
+const d = a.data;
+const ficha = [
+  { r: 'Data', v: dataLonga(d.data) },
+  { r: 'Contexto', v: d.contexto },
+  { r: 'Destinatários', v: d.destinatarios },
+].filter((f) => f.v);
+const blocos = [
+  { t: 'Objetivos pedagógicos', v: d.objetivos },
+  { t: 'Materiais', v: d.materiais },
+].filter((b) => b.v);
+---
+<PaginaInterna titulo={d.titulo} sobretitulo="PES · Atividades e projetos" introducao={d.descricao} acento="terracota"
+  migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: 'Atividades e projetos escolares', href: '/mestrado/2-ano/pes/atividades/' }, { rotulo: d.titulo }]}>
+  <Fragment slot="cabecalho">
+    <dl class="ficha-ativ">{ficha.map((f) => (<div><dt class="meta">{f.r}</dt><dd>{f.v}</dd></div>))}</dl>
+  </Fragment>
+  <section class="seccao">
+    <div class="contentor pilha">
+      <Prosa texto={a.body} />
+      {blocos.map((b) => (<section><h2>{b.t}</h2><Prosa texto={b.v} /></section>))}
+      {d.fotografias.length > 0 && (
+        <section>
+          <h2>Registo fotográfico</h2>
+          <div class="galeria">
+            {d.fotografias.map((f) => (
+              <figure><img src={url(f.imagem)} alt={f.alt} loading="lazy" />{f.legenda && <figcaption>{f.legenda}</figcaption>}</figure>
+            ))}
+          </div>
+        </section>
+      )}
+      {d.evidencias.length > 0 && (<section><h2>Evidências</h2><ListaDocumentos documentos={d.evidencias} /></section>)}
+      {d.reflexao && (<section class="aviso"><h2>Reflexão sobre a atividade</h2><Prosa texto={d.reflexao} /></section>)}
+    </div>
+  </section>
+</PaginaInterna>
+<style>
+  .ficha-ativ { display: flex; flex-wrap: wrap; gap: var(--e-5); margin: var(--e-5) 0 0; }
+  .ficha-ativ dd { margin: 0; font-weight: 700; color: var(--cor-tinta); }
+  section > h2 { font-size: var(--titulo-3); }
+  .galeria { display: grid; gap: var(--e-4); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .galeria figure { margin: 0; }
+  .galeria img { border: var(--contorno); border-radius: var(--raio-m); aspect-ratio: 4/3; object-fit: cover; width: 100%; }
+  figcaption { font-size: var(--texto-s); color: var(--cor-texto-suave); margin-top: var(--e-2); }
+</style>

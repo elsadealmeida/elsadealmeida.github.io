@@ -1,0 +1,49 @@
+---
+import PaginaInterna from '../../../../layouts/PaginaInterna.astro';
+import Prosa from '../../../../components/Prosa.astro';
+import { apresentacao } from '../../../../utils/conteudos';
+import { url } from '../../../../utils/url';
+
+const a = await apresentacao('mestrado/2-ano/pes');
+/* A PES tem exclusivamente estas quatro áreas principais. */
+const areas = [
+  { n: 1, titulo: 'Contextualização do estágio', texto: 'Escola, turmas, orientação e enquadramento da prática pedagógica.', href: '/mestrado/2-ano/pes/contextualizacao/', cor: 'ceu' },
+  { n: 2, titulo: 'Gestão e registo da PES', texto: 'Indicadores da prática e registo das regências.', href: '/mestrado/2-ano/pes/gestao-e-registo/', cor: 'salvia' },
+  { n: 3, titulo: 'Plano de Formação', texto: 'Objetivos formativos, competências, estratégias, evidências e balanços.', href: '/mestrado/2-ano/pes/plano-de-formacao/', cor: 'amarelo' },
+  { n: 4, titulo: 'Atividades e projetos escolares', texto: 'Atividades e projetos desenvolvidos na escola de estágio.', href: '/mestrado/2-ano/pes/atividades/', cor: 'terracota' },
+];
+---
+<PaginaInterna
+  titulo={a?.data.titulo ?? 'Prática de Ensino Supervisionada'}
+  sobretitulo="Mestrado · 2.º Ano"
+  introducao={a?.data.subtitulo}
+  acento="ceu"
+  migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES' }]}
+>
+  <Fragment slot="cabecalho">
+    {a?.data.instituicao && <p class="escola"><span class="meta">Escola</span> <strong>{a.data.instituicao}</strong></p>}
+  </Fragment>
+  <section class="seccao">
+    <div class="contentor">
+      <Prosa texto={a?.body} class="destaque-texto" />
+      <h2 class="sr-only">Áreas da PES</h2>
+      <ol class="grelha grelha--2 areas-pes">
+        {areas.map((ar) => (
+          <li class:list={['cartao cartao--interativo area-pes', `cartao--${ar.cor}`]}>
+            <span class="area-pes__n" aria-hidden="true">{String(ar.n).padStart(2, '0')}</span>
+            <h3><a class="cartao__ligacao" href={url(ar.href)}>{ar.titulo}</a></h3>
+            <p>{ar.texto}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</PaginaInterna>
+<style>
+  .escola { margin: var(--e-4) 0 0; display: flex; gap: var(--e-3); align-items: baseline; flex-wrap: wrap; }
+  .areas-pes { list-style: none; padding: 0; margin: var(--e-6) 0 0; }
+  .areas-pes > li { display: flex; flex-direction: column; }
+  .area-pes { min-height: 220px; }
+  .area-pes__n { font-family: var(--fonte-meta); font-weight: 500; font-size: var(--texto-l); color: var(--cor-tinta); margin-bottom: auto; padding-bottom: var(--e-5); }
+  .area-pes h3 { font-size: var(--titulo-3); }
+</style>

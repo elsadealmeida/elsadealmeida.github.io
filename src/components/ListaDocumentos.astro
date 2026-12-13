@@ -1,0 +1,251 @@
+---
+/**
+ * Lista de documentos (trabalhos, apresentações, evidências…).
+ * Para cada documento: formato, tamanho, consulta, pré-visualização (PDF),
+ * ecrã inteiro, abertura em novo separador e download.
+ */
+import Icone from './Icone.astro';
+import { formato, tamanho } from '../utils/documentos';
+import { url } from '../utils/url';
+import { dataCurta } from '../utils/datas';
+import { mdLinha } from '../utils/markdown';
+import type { Documento } from '../utils/conteudos';
+
+interface Props {
+  documentos: Documento[];
+  /** Nível do título de cada documento (3 por omissão). */
+  nivel?: 2 | 3 | 4;
+}
+const { documentos, nivel = 3 } = Astro.props;
+const Titulo = `h${nivel}` as 'h2' | 'h3' | 'h4';
+
+const iconeDe = (ext?: string) =>
+  !ext ? 'ligacao' : ['ppt', 'pptx', 'odp'].includes(ext) ? 'apresentacao' : ['xls', 'xlsx', 'ods', 'csv'].includes(ext) ? 'folha' : 'documento';
+
+const itens = documentos.map((d) => {
+  const f = formato(d.ficheiro);
+  return {
+    ...d,
+    formato: f,
+    tamanho: tamanho(d.ficheiro),
+    href: d.ficheiro ? url(d.ficheiro) : d.ligacao,
+    icone: iconeDe(f?.extensao),
+    nomeFicheiro: d.ficheiro?.split('/').pop(),
+  };
+});
+---
+{
+  itens.length > 0 && (
+    <ul class="documentos">
+      {itens.map((d) => (
+        <li class="documento">
+          <div class="documento__icone" aria-hidden="true">
+            <Icone nome={d.icone} />
+            {d.formato && <span>{d.formato.extensao}</span>}
+          </div>
+          <div class="documento__corpo">
+            <Titulo class="documento__titulo">{d.titulo}</Titulo>
+            {d.descricao && <p class="documento__descricao" set:html={mdLinha(d.descricao)} />}
+            <p class="documento__meta meta">
+              {d.tipo && <span>{d.tipo}</span>}
+              {d.formato && <span>{d.formato.rotulo}</span>}
+              {d.tamanho && <span>{d.tamanho}</span>}
+              {!d.ficheiro && d.ligacao && <span>Ligação externa</span>}
+              {d.data && <span>{dataCurta(d.data)}</span>}
+              {d.versao && <span>Versão {d.versao}</span>}
+            </p>
+            {(d.coautoria || d.autoria) && (
+              <p class="documento__autoria">
+                <Icone nome={d.coautoria ? 'grupo' : 'pessoa'} />
+                {d.autoria ?? 'Trabalho em coautoria'}
+              </p>
+            )}
+            {d.acesso && <p class="documento__acesso">{d.acesso}</p>}
+            {d.etiquetas.length > 0 && (
+              <ul class="lista-etiquetas">
+                {d.etiquetas.map((t) => <li class="etiqueta">{t}</li>)}
+              </ul>
+            )}
+            <div class="documento__acoes">
+              {d.ficheiro && (
+                <>
+                  <a class="botao botao--pequeno" href={d.href} target="_blank" rel="noopener">
+                    <Icone nome="externo" />
+                    {d.formato?.previsualizavel ? 'Consultar' : 'Abrir'}
+                    <span class="sr-only"> {d.titulo} (abre num novo separador)</span>
+                  </a>
+                  <a class="botao botao--pequeno botao--fantasma" href={d.href} download={d.nomeFicheiro}>
+                    <Icone nome="download" />
+                    Descarregar<span class="sr-only"> {d.titulo}{d.formato ? `, ${d.formato.rotulo}` : ''}{d.tamanho ? `, ${d.tamanho}` : ''}</span>
+                  </a>
+                </>
+              )}
+              {!d.ficheiro && d.ligacao && (
+                <a class="botao botao--pequeno" href={d.ligacao} target="_blank" rel="noopener noreferrer">
+                  <Icone nome="externo" />
+                  Abrir ligação<span class="sr-only"> {d.titulo} (abre num novo separador)</span>
+                </a>
+              )}
+            </div>
+            {d.formato?.extensao === 'pdf' && (
+              <details class="documento__previa" data-pdf={d.href} data-titulo={d.titulo}>
+                <summary>
+                  <Icone nome="olho" />
+                  Pré-visualizar aqui
+                </summary>
+                <div class="documento__visor" />
+                <button type="button" class="botao botao--pequeno documento__ecra">
+                  <Icone nome="ecra" />
+                  Ecrã inteiro
+                </button>
+              </details>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<script>
+  // A pré-visualização só carrega o PDF quando é aberta (poupa dados e tempo).
+  document.querySelectorAll<HTMLDetailsElement>('.documento__previa').forEach((det) => {
+    det.addEventListener('toggle', () => {
+      const visor = det.querySelector<HTMLElement>('.documento__visor');
+      if (det.open && visor && !visor.firstChild) {
+        const f = document.createElement('iframe');
+        f.src = det.dataset.pdf ?? '';
+        f.title = `Pré-visualização: ${det.dataset.titulo ?? 'documento'}`;
+        f.loading = 'lazy';
+        visor.appendChild(f);
+      }
+    });
+    det.querySelector('.documento__ecra')?.addEventListener('click', () => {
+      const visor = det.querySelector<HTMLElement>('.documento__visor');
+      if (visor?.requestFullscreen) visor.requestFullscreen().catch(() => window.open(det.dataset.pdf, '_blank'));
+      else window.open(det.dataset.pdf, '_blank');
+    });
+  });
+</script>
+
+<style>
+  .documentos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--e-4);
+  }
+  .documento {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--e-4);
+    padding: var(--e-5);
+    background: var(--cor-superficie);
+    border: var(--contorno);
+    border-radius: var(--raio-l);
+  }
+  .documento__icone {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    align-self: start;
+    aspect-ratio: 4 / 5;
+    gap: 2px;
+    width: 56px;
+    padding: var(--e-2) 0;
+    border: var(--contorno);
+    border-radius: var(--raio-s);
+    background: var(--cor-areia);
+    color: var(--cor-tinta);
+  }
+  .documento__icone :global(svg) {
+    width: 26px;
+    height: 26px;
+  }
+  .documento__icone span {
+    font-family: var(--fonte-meta);
+    font-size: 0.7rem;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+  .documento__titulo {
+    font-size: var(--titulo-5);
+    margin-bottom: var(--e-2);
+  }
+  .documento__descricao {
+    margin-bottom: var(--e-2);
+  }
+  .documento__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-1) var(--e-3);
+    margin-bottom: var(--e-3);
+  }
+  .documento__meta span + span::before {
+    content: '·';
+    margin-right: var(--e-3);
+  }
+  .documento__autoria,
+  .documento__acesso {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    font-size: var(--texto-s);
+    margin-bottom: var(--e-3);
+  }
+  .documento__autoria :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .documento__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+    margin-top: var(--e-3);
+  }
+  .documento__previa {
+    margin-top: var(--e-4);
+  }
+  .documento__previa summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--cor-tinta);
+    min-height: 40px;
+  }
+  .documento__previa summary :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .documento__visor {
+    margin-block: var(--e-3);
+    border: var(--contorno);
+    border-radius: var(--raio-m);
+    overflow: hidden;
+    background: var(--cor-papel-escuro);
+  }
+  .documento__visor :global(iframe) {
+    width: 100%;
+    height: min(80vh, 760px);
+    border: 0;
+  }
+  .documento__visor:fullscreen :global(iframe) {
+    height: 100vh;
+  }
+  @media (max-width: 560px) {
+    .documento {
+      grid-template-columns: 1fr;
+      padding: var(--e-4);
+    }
+    .documento__icone {
+      grid-auto-flow: column;
+      width: auto;
+      justify-self: start;
+      padding: var(--e-1) var(--e-3);
+      align-items: center;
+    }
+  }
+</style>

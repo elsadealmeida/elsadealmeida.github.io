@@ -1,0 +1,52 @@
+---
+/**
+ * Biblioteca documental: gerada automaticamente a partir de todos os
+ * documentos referidos nos conteúdos publicados. Não precisa de ser editada.
+ */
+import PaginaInterna from '../layouts/PaginaInterna.astro';
+import ListaDocumentos from '../components/ListaDocumentos.astro';
+import EstadoVazio from '../components/EstadoVazio.astro';
+import { apresentacao, biblioteca } from '../utils/conteudos';
+import { url } from '../utils/url';
+
+const a = await apresentacao('biblioteca-documental');
+const docs = await biblioteca();
+const areas = [...new Set(docs.map((d) => d.area))];
+const id = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-');
+---
+<PaginaInterna titulo={a?.data.titulo ?? 'Biblioteca documental'} sobretitulo="Documentos" introducao={a?.data.subtitulo} acento="areia" migalhas={[{ rotulo: 'Biblioteca documental' }]}>
+  <Fragment slot="cabecalho">
+    <p class="meta total">{docs.length} documentos e ligações</p>
+    {areas.length > 1 && (
+      <nav aria-label="Áreas" class="saltos">{areas.map((ar) => <a class="botao botao--pequeno" href={`#${id(ar)}`}>{ar}</a>)}</nav>
+    )}
+  </Fragment>
+  <div class="contentor">
+    {docs.length === 0 && <EstadoVazio nivel={2} titulo="Ainda não há documentos" />}
+    {areas.map((ar) => {
+      const daArea = docs.filter((d) => d.area === ar);
+      const origens = [...new Set(daArea.map((d) => d.usos[0].origem))];
+      return (
+        <section class="seccao seccao--compacta" id={id(ar)} aria-labelledby={`t-${id(ar)}`}>
+          <h2 id={`t-${id(ar)}`}>{ar}</h2>
+          {origens.map((o) => {
+            const grupo = daArea.filter((d) => d.usos[0].origem === o);
+            return (
+              <div class="grupo">
+                <h3 class="grupo__titulo"><a href={url(grupo[0].usos[0].origemUrl)}>{o}</a> <span class="meta">({grupo.length})</span></h3>
+                <ListaDocumentos documentos={grupo.map((g) => ({ ...g.documento, acesso: g.usos.length > 1 ? `Também utilizado em: ${g.usos.slice(1).map((u) => u.origem).join(', ')}` : g.documento.acesso }))} nivel={4} />
+              </div>
+            );
+          })}
+        </section>
+      );
+    })}
+  </div>
+</PaginaInterna>
+<style>
+  .total { margin-top: var(--e-4); }
+  .saltos { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-4); }
+  .grupo + .grupo { margin-top: var(--e-6); }
+  .grupo__titulo { font-size: var(--titulo-5); }
+  .grupo__titulo a { color: var(--cor-tinta); }
+</style>

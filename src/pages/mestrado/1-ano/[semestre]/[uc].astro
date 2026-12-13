@@ -1,0 +1,299 @@
+---
+/**
+ * Modelo único das páginas das unidades curriculares.
+ * Todas as páginas são geradas a partir dos ficheiros em
+ * conteudos/mestrado/1-ano/<semestre>/<unidade>.md.
+ * As secções sem conteúdo não são mostradas.
+ */
+import PaginaInterna from '../../../../layouts/PaginaInterna.astro';
+import Prosa from '../../../../components/Prosa.astro';
+import ListaDocumentos from '../../../../components/ListaDocumentos.astro';
+import Feedback from '../../../../components/Feedback.astro';
+import { unidades, semestreDe, slugDe, urlUC, type UC } from '../../../../utils/conteudos';
+import { primeiraFrase } from '../../../../utils/markdown';
+import { url } from '../../../../utils/url';
+
+export async function getStaticPaths() {
+  const todas = await unidades();
+  return todas.map((uc, i) => ({
+    params: { semestre: semestreDe(uc).id, uc: slugDe(uc) },
+    props: { uc, anterior: todas[i - 1], seguinte: todas[i + 1] },
+  }));
+}
+
+interface Props {
+  uc: UC;
+  anterior?: UC;
+  seguinte?: UC;
+}
+const { uc, anterior, seguinte } = Astro.props;
+const d = uc.data;
+const sem = semestreDe(uc);
+
+const ficha = [
+  { rotulo: 'Ano letivo', valor: d.anoLetivo },
+  { rotulo: 'Ano do mestrado', valor: '1.º Ano' },
+  { rotulo: 'Semestre', valor: sem.nome },
+  { rotulo: d.docentes.length > 1 ? 'Docentes' : 'Docente', valor: d.docentes.join(' · ') || undefined },
+  { rotulo: 'ECTS', valor: d.ects?.toString() },
+  { rotulo: 'Classificação', valor: d.mostrarClassificacao ? d.classificacao : undefined },
+].filter((f) => f.valor);
+
+const temEnquadramento = !!(uc.body?.trim() || d.objetivos || d.conteudos || d.competencias);
+const temReflexao = !!(d.reflexao || d.contributo);
+const seccoes = [
+  temEnquadramento && { id: 'enquadramento', rotulo: 'Enquadramento' },
+  d.trabalhos.length > 0 && { id: 'trabalhos', rotulo: 'Trabalhos e evidências' },
+  temReflexao && { id: 'reflexao', rotulo: 'Reflexão' },
+  d.referencias.length > 0 && { id: 'referencias', rotulo: 'Referências' },
+].filter(Boolean) as { id: string; rotulo: string }[];
+---
+<PaginaInterna
+  titulo={d.nome}
+  sobretitulo={`1.º Ano · ${sem.nome}`}
+  descricao={d.resumo || primeiraFrase(uc.body) || `Unidade curricular ${d.nome} — Mestrado em Ensino de História.`}
+  imagem={d.imagem}
+  migalhas={[
+    { rotulo: 'Mestrado', href: '/mestrado/' },
+    { rotulo: '1.º Ano', href: '/mestrado/1-ano/' },
+    { rotulo: sem.nome, href: `/mestrado/1-ano/${sem.id}/` },
+    { rotulo: d.nome },
+  ]}
+>
+  <Fragment slot="cabecalho">
+    {
+      ficha.length > 0 && (
+        <dl class="ficha">
+          {ficha.map((f) => (
+            <div>
+              <dt class="meta">{f.rotulo}</dt>
+              <dd>{f.valor}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+  </Fragment>
+
+  <div class="contentor uc">
+    <aside class="uc__lateral">
+      {
+        d.imagem && (
+          <figure class="uc__imagem">
+            <img src={url(d.imagem)} alt={d.imagemAlt ?? ''} loading="lazy" decoding="async" />
+            {d.legendaImagem && <figcaption>{d.legendaImagem}</figcaption>}
+          </figure>
+        )
+      }
+      {
+        seccoes.length > 1 && (
+          <nav class="uc__indice" aria-label="Nesta página">
+            <p class="meta">Nesta página</p>
+            <ol>
+              {seccoes.map((s) => (
+                <li><a href={`#${s.id}`}>{s.rotulo}</a></li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+    </aside>
+
+    <div class="uc__principal">
+      {
+        temEnquadramento && (
+          <section id="enquadramento" class="uc__seccao" aria-labelledby="t-enquadramento">
+            <h2 id="t-enquadramento">Enquadramento</h2>
+            <Prosa texto={uc.body} />
+            {d.objetivos && (<><h3>Objetivos</h3><Prosa texto={d.objetivos} /></>)}
+            {d.conteudos && (<><h3>Conteúdos</h3><Prosa texto={d.conteudos} /></>)}
+            {d.competencias && (<><h3>Competências desenvolvidas</h3><Prosa texto={d.competencias} /></>)}
+          </section>
+        )
+      }
+
+      {
+        d.trabalhos.length > 0 && (
+          <section id="trabalhos" class="uc__seccao" aria-labelledby="t-trabalhos">
+            <h2 id="t-trabalhos">Trabalhos e evidências</h2>
+            <ListaDocumentos documentos={d.trabalhos} />
+          </section>
+        )
+      }
+
+      {
+        temReflexao && (
+          <section id="reflexao" class="uc__seccao reflexao" aria-labelledby="t-reflexao">
+            <figure class="reflexao__imagem">
+              <img src={url('/imagens/unidades-curriculares/reflexao-o-pensador.webp')} alt="" loading="lazy" width="500" height="671" />
+              <figcaption>Auguste Rodin. O Pensador (Le Penseur), 1904. Escultura em bronze, 186 cm. Museu Rodin, Paris, França.</figcaption>
+            </figure>
+            <div>
+              <h2 id="t-reflexao">Reflexão e autoavaliação</h2>
+              <Prosa texto={d.reflexao} />
+              {d.contributo && (<><h3>Contributo para o desenvolvimento profissional</h3><Prosa texto={d.contributo} /></>)}
+            </div>
+          </section>
+        )
+      }
+
+      {
+        d.referencias.length > 0 && (
+          <section id="referencias" class="uc__seccao" aria-labelledby="t-referencias">
+            <h2 id="t-referencias">Referências</h2>
+            <ul class="referencias">
+              {d.referencias.map((r) => <li><Prosa texto={r} /></li>)}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        seccoes.length === 0 && (
+          <div class="estado-vazio">
+            <h2 class="sem-margem">Conteúdos em preparação</h2>
+            <p>Os conteúdos desta unidade curricular serão disponibilizados brevemente.</p>
+          </div>
+        )
+      }
+
+      {d.feedback && <div class="uc__seccao"><Feedback unidade={d.nome} /></div>}
+
+      <nav class="uc__vizinhas" aria-label="Outras unidades curriculares">
+        {anterior ? <a class="botao" href={url(urlUC(anterior))}><span aria-hidden="true">←</span> {anterior.data.nome}</a> : <span />}
+        {seguinte && <a class="botao" href={url(urlUC(seguinte))}>{seguinte.data.nome} <span aria-hidden="true">→</span></a>}
+      </nav>
+    </div>
+  </div>
+</PaginaInterna>
+
+<style>
+  .ficha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-3);
+    margin: var(--e-5) 0 0;
+  }
+  .ficha div {
+    padding: var(--e-2) var(--e-4);
+    border: var(--contorno);
+    border-radius: var(--raio-m);
+    background: var(--cor-superficie);
+  }
+  .ficha dd {
+    margin: 0;
+    font-weight: 700;
+    color: var(--cor-tinta);
+  }
+  .uc {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: clamp(var(--e-6), 5vw, var(--e-8));
+    padding-block: var(--e-7);
+    align-items: start;
+  }
+  .uc__lateral {
+    position: sticky;
+    top: 100px;
+    display: grid;
+    gap: var(--e-5);
+  }
+  .uc__imagem {
+    margin: 0;
+  }
+  .uc__imagem img {
+    width: 100%;
+    border: var(--contorno);
+    border-radius: var(--raio-m);
+    box-shadow: var(--sombra-bloco-s);
+  }
+  figcaption {
+    margin-top: var(--e-3);
+    font-size: var(--texto-xs);
+    line-height: 1.5;
+    color: var(--cor-texto-suave);
+  }
+  .uc__indice ol {
+    list-style: none;
+    padding: 0;
+    margin: var(--e-2) 0 0;
+    border-left: var(--contorno);
+  }
+  .uc__indice a {
+    display: block;
+    padding: 0.35em var(--e-4);
+    color: var(--cor-tinta);
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .uc__indice a:hover {
+    background: var(--cor-salvia);
+  }
+  .uc__principal {
+    min-width: 0;
+  }
+  .uc__seccao + .uc__seccao {
+    margin-top: var(--e-8);
+  }
+  .uc__seccao > h2 {
+    font-size: var(--titulo-3);
+    padding-bottom: var(--e-3);
+    border-bottom: var(--contorno);
+    margin-bottom: var(--e-5);
+  }
+  .uc__seccao h3 {
+    font-size: var(--titulo-5);
+    margin-top: var(--e-5);
+  }
+  .reflexao {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: var(--e-5);
+    padding: var(--e-6);
+    background: var(--cor-areia);
+    border: var(--contorno);
+    border-radius: var(--raio-l);
+  }
+  .reflexao h2 {
+    font-size: var(--titulo-3);
+  }
+  .reflexao__imagem {
+    margin: 0;
+  }
+  .reflexao__imagem img {
+    border-radius: var(--raio-s);
+    mix-blend-mode: multiply;
+  }
+  .referencias {
+    padding-left: 1.2em;
+  }
+  .uc__vizinhas {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--e-3);
+    margin-top: var(--e-8);
+    padding-top: var(--e-5);
+    border-top: 2px dashed var(--cor-linha-suave);
+  }
+  @media (max-width: 900px) {
+    .uc {
+      grid-template-columns: 1fr;
+    }
+    .uc__lateral {
+      position: static;
+    }
+    .uc__imagem {
+      max-width: 420px;
+    }
+  }
+  @media (max-width: 560px) {
+    .reflexao {
+      grid-template-columns: 1fr;
+      padding: var(--e-5);
+    }
+    .reflexao__imagem {
+      max-width: 120px;
+    }
+  }
+</style>

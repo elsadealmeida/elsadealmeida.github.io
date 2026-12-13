@@ -1,0 +1,69 @@
+---
+import PaginaInterna from '../../../../layouts/PaginaInterna.astro';
+import Prosa from '../../../../components/Prosa.astro';
+import ListaDocumentos from '../../../../components/ListaDocumentos.astro';
+import EstadoVazio from '../../../../components/EstadoVazio.astro';
+import Icone from '../../../../components/Icone.astro';
+import { apresentacao, trabalhosSeminario, slugDe } from '../../../../utils/conteudos';
+import { dataLonga, dataISO } from '../../../../utils/datas';
+
+const a = await apresentacao('mestrado/2-ano/seminario');
+const trabalhos = await trabalhosSeminario();
+---
+<PaginaInterna
+  titulo={a?.data.titulo ?? 'Seminário'}
+  sobretitulo="Mestrado · 2.º Ano"
+  introducao={a?.data.subtitulo}
+  acento="lavanda"
+  migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'Seminário' }]}
+>
+  <section class="seccao">
+    <div class="contentor">
+      <Prosa texto={a?.body} />
+      {
+        trabalhos.length === 0 ? (
+          <EstadoVazio nivel={2} titulo="Trabalhos em preparação">
+            <p>Os trabalhos do Seminário serão publicados nesta página à medida que forem concluídos.</p>
+          </EstadoVazio>
+        ) : (
+          <div class="trabalhos">
+            {trabalhos.map((t) => (
+              <article class="trabalho" id={slugDe(t)}>
+                <p class="meta">
+                  {t.data.tipo}
+                  {t.data.tipo && t.data.data && ' · '}
+                  {t.data.data && <time datetime={dataISO(t.data.data)}>{dataLonga(t.data.data)}</time>}
+                </p>
+                <h2>{t.data.titulo}</h2>
+                {t.data.autoria.length > 0 && (
+                  <p class="trabalho__autoria">
+                    <Icone nome={t.data.autoria.length > 1 ? 'grupo' : 'pessoa'} />
+                    {t.data.autoria.length > 1 ? 'Coautoria: ' : 'Autoria: '}
+                    {t.data.autoria.join(', ')}
+                  </p>
+                )}
+                <Prosa texto={t.data.descricao} />
+                <Prosa texto={t.body} />
+                {t.data.documentos.length > 0 && <ListaDocumentos documentos={t.data.documentos} />}
+                {t.data.referencias.length > 0 && (
+                  <>
+                    <h3>Referências</h3>
+                    <ul>{t.data.referencias.map((r) => <li><Prosa texto={r} /></li>)}</ul>
+                  </>
+                )}
+              </article>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</PaginaInterna>
+<style>
+  .trabalhos { display: grid; gap: var(--e-7); }
+  .trabalho { padding-top: var(--e-5); border-top: var(--contorno); }
+  .trabalho h2 { font-size: var(--titulo-3); }
+  .trabalho__autoria { display: flex; align-items: center; gap: var(--e-2); font-weight: 700; }
+  .trabalho__autoria :global(svg) { width: 20px; height: 20px; }
+  .trabalho :global(.prosa) { margin-bottom: var(--e-5); }
+</style>

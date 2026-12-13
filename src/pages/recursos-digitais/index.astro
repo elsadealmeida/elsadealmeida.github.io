@@ -1,0 +1,32 @@
+---
+import PaginaInterna from '../../layouts/PaginaInterna.astro';
+import Prosa from '../../components/Prosa.astro';
+import CartaoRecurso from '../../components/CartaoRecurso.astro';
+import EstadoVazio from '../../components/EstadoVazio.astro';
+import { apresentacao, recursos, CATEGORIAS_RECURSOS } from '../../utils/conteudos';
+
+const a = await apresentacao('recursos-digitais');
+const todos = await recursos();
+const grupos = CATEGORIAS_RECURSOS.map((c) => ({ ...c, itens: todos.filter((r) => r.data.categoria === c.id) }));
+---
+<PaginaInterna titulo={a?.data.titulo ?? 'Recursos Digitais'} sobretitulo={a?.data.subtitulo} acento="lavanda" migalhas={[{ rotulo: 'Recursos Digitais' }]}>
+  <Fragment slot="cabecalho"><Prosa texto={a?.body} class="destaque-texto intro-rec" /></Fragment>
+  <div class="contentor">
+    {grupos.map((g) => (
+      <section class="seccao seccao--compacta" aria-labelledby={`t-${g.id}`}>
+        <div class="seccao__cabecalho">
+          <div>
+            <h2 id={`t-${g.id}`}>{g.nome}</h2>
+            <p class="texto-suave sem-margem">{g.descricao}</p>
+          </div>
+        </div>
+        {g.itens.length === 0 ? (
+          <EstadoVazio titulo="Sem recursos nesta categoria" />
+        ) : (
+          <ul class="grelha grelha--2">{g.itens.map((r) => <li><CartaoRecurso recurso={r} /></li>)}</ul>
+        )}
+      </section>
+    ))}
+  </div>
+</PaginaInterna>
+<style>:global(.intro-rec) { margin-top: var(--e-4); max-width: 60ch; }</style>

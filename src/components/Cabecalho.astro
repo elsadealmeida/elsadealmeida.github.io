@@ -1,0 +1,435 @@
+---
+/**
+ * Cabeçalho do site: identidade, menu principal (4 elementos), pesquisa e
+ * menu móvel. O submenu do Mestrado abre com clique/Enter (não depende de
+ * hover) e fecha com Escape.
+ */
+import Icone from './Icone.astro';
+import { MENU, ativo } from '../utils/navegacao';
+import { url, semBase } from '../utils/url';
+
+interface Props {
+  nome: string;
+}
+const { nome } = Astro.props;
+const atual = semBase(Astro.url.pathname);
+---
+<header class="cabecalho-site">
+  <div class="contentor cabecalho-site__barra">
+    <a class="marca" href={url('/')}>
+      <span class="marca__monograma" aria-hidden="true">EA</span>
+      <span class="marca__texto">
+        <span class="marca__nome">{nome}</span>
+        <span class="marca__sub">Ensino de História</span>
+      </span>
+      <span class="sr-only">(página inicial)</span>
+    </a>
+
+    <button class="menu-movel" type="button" aria-expanded="false" aria-controls="navegacao-principal">
+      <Icone nome="menu" class="menu-movel__abrir" />
+      <Icone nome="fechar" class="menu-movel__fechar" />
+      <span class="menu-movel__texto">Menu</span>
+    </button>
+
+    <nav id="navegacao-principal" class="navegacao" aria-label="Navegação principal">
+      <ul class="navegacao__lista">
+        {
+          MENU.map((item, i) => {
+            const eAtual = atual === item.href;
+            const eAtivo = ativo(item.href, atual);
+            return (
+              <li class:list={['navegacao__item', { 'tem-submenu': item.filhos }]}>
+                <a
+                  class:list={['navegacao__ligacao', { ativo: eAtivo }]}
+                  href={url(item.href)}
+                  aria-current={eAtual ? 'page' : eAtivo ? 'true' : undefined}
+                >
+                  {item.rotulo}
+                </a>
+                {item.filhos && (
+                  <>
+                    <button
+                      class="navegacao__expandir"
+                      type="button"
+                      aria-expanded="false"
+                      aria-controls={`submenu-${i}`}
+                    >
+                      <Icone nome="seta-baixo" />
+                      <span class="sr-only">Mostrar páginas de {item.rotulo}</span>
+                    </button>
+                    <ul class="submenu" id={`submenu-${i}`}>
+                      {item.filhos.map((f) => (
+                        <li>
+                          <a
+                            href={url(f.href)}
+                            class:list={{ ativo: atual.startsWith(f.href) }}
+                            aria-current={atual === f.href ? 'page' : undefined}
+                          >
+                            {f.rotulo}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </li>
+            );
+          })
+        }
+      </ul>
+      <a class="navegacao__pesquisa" href={url('/pesquisa/')} aria-current={atual === '/pesquisa/' ? 'page' : undefined}>
+        <Icone nome="pesquisa" />
+        <span class="navegacao__pesquisa-texto">Pesquisar</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const cab = document.querySelector<HTMLElement>('.cabecalho-site');
+  const botaoMenu = cab?.querySelector<HTMLButtonElement>('.menu-movel');
+  const nav = cab?.querySelector<HTMLElement>('.navegacao');
+
+  botaoMenu?.addEventListener('click', () => {
+    const aberto = botaoMenu.getAttribute('aria-expanded') === 'true';
+    botaoMenu.setAttribute('aria-expanded', String(!aberto));
+    nav?.classList.toggle('aberta', !aberto);
+    document.body.classList.toggle('menu-aberto', !aberto);
+  });
+
+  const fecharSubmenus = (exceto?: Element) =>
+    cab?.querySelectorAll<HTMLButtonElement>('.navegacao__expandir').forEach((b) => {
+      if (b !== exceto) b.setAttribute('aria-expanded', 'false');
+    });
+
+  cab?.querySelectorAll<HTMLButtonElement>('.navegacao__expandir').forEach((b) => {
+    b.addEventListener('click', () => {
+      const aberto = b.getAttribute('aria-expanded') === 'true';
+      fecharSubmenus(b);
+      b.setAttribute('aria-expanded', String(!aberto));
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const aberto = cab?.querySelector<HTMLButtonElement>('.navegacao__expandir[aria-expanded="true"]');
+    if (aberto) {
+      aberto.setAttribute('aria-expanded', 'false');
+      aberto.focus();
+    } else if (botaoMenu?.getAttribute('aria-expanded') === 'true') {
+      botaoMenu.click();
+      botaoMenu.focus();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('.tem-submenu')) fecharSubmenus();
+  });
+
+  // Sombra discreta quando a página é percorrida.
+  const sentinela = () => cab?.classList.toggle('rolado', window.scrollY > 8);
+  window.addEventListener('scroll', sentinela, { passive: true });
+  sentinela();
+</script>
+
+<style>
+  .cabecalho-site {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(251 248 241 / 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid transparent;
+    transition: border-color var(--transicao);
+  }
+  .cabecalho-site.rolado {
+    border-bottom-color: var(--cor-tinta);
+  }
+  .cabecalho-site__barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-4);
+    min-height: 76px;
+  }
+
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-3);
+    color: var(--cor-tinta);
+    text-decoration: none;
+  }
+  .marca__monograma {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: var(--contorno);
+    background: var(--cor-salvia);
+    font-family: var(--fonte-titulos);
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+    transition: transform var(--transicao);
+  }
+  .marca:hover .marca__monograma {
+    transform: rotate(-8deg);
+  }
+  .marca__texto {
+    display: grid;
+    line-height: 1.15;
+  }
+  .marca__nome {
+    font-family: var(--fonte-titulos);
+    font-weight: 600;
+    font-size: 1.2rem;
+  }
+  .marca__sub {
+    font-family: var(--fonte-meta);
+    font-size: var(--texto-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cor-texto-suave);
+  }
+
+  .navegacao {
+    display: flex;
+    align-items: center;
+    gap: var(--e-3);
+  }
+  .navegacao__lista {
+    display: flex;
+    align-items: center;
+    gap: var(--e-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .navegacao__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .navegacao__ligacao {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.4em 0.85em;
+    border-radius: var(--raio-pilula);
+    border: 2px solid transparent;
+    color: var(--cor-tinta);
+    font-family: var(--fonte-meta);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .tem-submenu .navegacao__ligacao {
+    padding-right: 0.3em;
+  }
+  .navegacao__ligacao:hover {
+    border-color: var(--cor-tinta);
+    color: var(--cor-tinta);
+  }
+  .navegacao__ligacao.ativo {
+    background: var(--cor-tinta);
+    color: var(--cor-papel);
+  }
+  .navegacao__expandir {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--cor-tinta);
+    cursor: pointer;
+  }
+  .navegacao__expandir:hover {
+    background: var(--cor-areia);
+  }
+  .navegacao__expandir :global(svg) {
+    width: 18px;
+    height: 18px;
+    transition: transform var(--transicao);
+  }
+  .navegacao__expandir[aria-expanded='true'] :global(svg) {
+    transform: rotate(180deg);
+  }
+  .submenu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: 200px;
+    list-style: none;
+    margin: 0;
+    padding: var(--e-2);
+    background: var(--cor-superficie);
+    border: var(--contorno);
+    border-radius: var(--raio-m);
+    box-shadow: var(--sombra-bloco-s);
+  }
+  .navegacao__expandir[aria-expanded='true'] + .submenu {
+    display: block;
+  }
+  .submenu a {
+    display: block;
+    padding: 0.6em 0.9em;
+    border-radius: var(--raio-s);
+    color: var(--cor-tinta);
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .submenu a:hover,
+  .submenu a.ativo {
+    background: var(--cor-salvia);
+  }
+  .navegacao__pesquisa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--e-2);
+    min-width: 46px;
+    min-height: 46px;
+    border: var(--contorno);
+    border-radius: var(--raio-pilula);
+    color: var(--cor-tinta);
+    background: var(--cor-superficie);
+  }
+  .navegacao__pesquisa:hover,
+  .navegacao__pesquisa[aria-current='page'] {
+    background: var(--cor-amarelo);
+    color: var(--cor-tinta);
+  }
+  .navegacao__pesquisa :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .navegacao__pesquisa-texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .menu-movel {
+    display: none;
+  }
+
+  /* ---------- Ecrãs pequenos ---------- */
+  @media (max-width: 920px) {
+    .menu-movel {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--e-2);
+      min-height: 46px;
+      padding: 0 1em;
+      border: var(--contorno);
+      border-radius: var(--raio-pilula);
+      background: var(--cor-superficie);
+      color: var(--cor-tinta);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .menu-movel :global(svg) {
+      width: 20px;
+      height: 20px;
+    }
+    .menu-movel :global(.menu-movel__fechar),
+    .menu-movel[aria-expanded='true'] :global(.menu-movel__abrir) {
+      display: none;
+    }
+    .menu-movel[aria-expanded='true'] :global(.menu-movel__fechar) {
+      display: block;
+    }
+    .navegacao {
+      display: none;
+      position: fixed;
+      inset: 76px 0 0 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--e-5);
+      padding: var(--e-5) var(--margem-pagina) var(--e-7);
+      background: var(--cor-papel);
+      border-top: var(--contorno);
+      overflow-y: auto;
+    }
+    .navegacao.aberta {
+      display: flex;
+    }
+    .navegacao__lista {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--e-2);
+    }
+    .navegacao__item {
+      flex-wrap: wrap;
+    }
+    .navegacao__ligacao {
+      flex: 1;
+      font-size: 1.1rem;
+      min-height: 54px;
+      border-color: var(--cor-tinta);
+      padding-inline: 1.1em;
+    }
+    .tem-submenu .navegacao__ligacao {
+      padding-right: 1.1em;
+    }
+    .navegacao__expandir {
+      display: none;
+    }
+    .submenu {
+      display: flex;
+      position: static;
+      flex-basis: 100%;
+      gap: var(--e-2);
+      border: 0;
+      box-shadow: none;
+      background: transparent;
+      padding: var(--e-2) 0 0 var(--e-5);
+    }
+    .submenu li {
+      flex: 1;
+    }
+    .submenu a {
+      border: var(--contorno);
+      border-radius: var(--raio-pilula);
+      text-align: center;
+    }
+    .navegacao__pesquisa {
+      min-height: 54px;
+    }
+    .navegacao__pesquisa-texto {
+      position: static;
+      width: auto;
+      height: auto;
+      clip: auto;
+      font-weight: 700;
+    }
+  }
+  @media (max-width: 420px) {
+    .marca__sub {
+      display: none;
+    }
+    .menu-movel__texto {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  :global(body.menu-aberto) {
+    overflow: hidden;
+  }
+</style>

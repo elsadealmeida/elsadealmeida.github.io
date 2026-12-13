@@ -1,0 +1,30 @@
+---
+import type { Recurso } from '../utils/conteudos';
+import { urlRecurso } from '../utils/conteudos';
+import { url } from '../utils/url';
+
+interface Props {
+  recurso: Recurso;
+  nivel?: 2 | 3;
+}
+const { recurso: r, nivel = 3 } = Astro.props;
+const d = r.data;
+const Titulo = `h${nivel}` as 'h2' | 'h3';
+const educativo = d.categoria === 'recurso-educativo';
+---
+<article class:list={['cartao cartao--interativo cartao-recurso', educativo ? 'cartao--lavanda' : 'cartao--areia']}>
+  <p class="meta">{educativo ? 'Recurso educativo' : 'Ferramenta de gestão docente'}</p>
+  <Titulo><a class="cartao__ligacao" href={url(urlRecurso(r))}>{d.nome}</a></Titulo>
+  <p>{d.resumo}</p>
+  <div class="cartao__rodape">
+    {d.estado && <span class="etiqueta">{d.estado}</span>}
+    {d.versao && <span class="etiqueta">v{d.versao}</span>}
+    <span class="ligacao-seta" aria-hidden="true">Ver recurso</span>
+  </div>
+</article>
+<style>
+  .cartao-recurso .meta {
+    color: var(--cor-tinta);
+    margin-bottom: var(--e-2);
+  }
+</style>

@@ -1,0 +1,497 @@
+# Configuração do Pages CMS (https://pagescms.org)
+# Permite editar os conteúdos do portefólio através de uma interface visual.
+# O site continua a funcionar sem o Pages CMS: tudo o que aqui se edita são
+# ficheiros Markdown/YAML/JSON guardados no repositório.
+
+media:
+  - name: imagens
+    label: Imagens
+    input: public/imagens
+    output: /imagens
+    categories: [image]
+  - name: documentos
+    label: Documentos
+    input: public/documentos
+    output: /documentos
+    categories: [document, image]
+    extensions: [pdf, docx, doc, pptx, ppt, xlsx, xls, odt, odp, ods, png, jpg, jpeg, webp]
+
+settings:
+  content:
+    merge: true
+
+components:
+  documento:
+    label: Documento
+    type: object
+    fields:
+      - { name: titulo, label: Título, type: string, required: true }
+      - { name: descricao, label: Descrição, type: text }
+      - { name: ficheiro, label: Ficheiro, type: file, options: { media: documentos }, description: "Carregue o documento no formato original (PDF, DOCX, PPTX, ...)." }
+      - { name: ligacao, label: Ligação externa, type: string, description: "Em alternativa ao ficheiro (ex.: Google Sites, Canva em modo de visualização)." }
+      - { name: tipo, label: Tipo, type: string, description: "Ex.: Trabalho escrito, Planificação, Apresentação, Guião de atividade." }
+      - { name: data, label: Data, type: date }
+      - { name: autoria, label: Autoria, type: string }
+      - { name: coautoria, label: Trabalho em coautoria, type: boolean, default: false }
+      - { name: etiquetas, label: Etiquetas, type: string, list: true }
+      - { name: versao, label: Versão, type: string }
+      - { name: acesso, label: Nota de acesso, type: string }
+  ligacao:
+    label: Ligação
+    type: object
+    fields:
+      - { name: texto, label: Texto, type: string, required: true }
+      - { name: url, label: Endereço, type: string, required: true }
+  imagemComAlt:
+    label: Imagem
+    type: object
+    fields:
+      - { name: imagem, label: Imagem, type: image, options: { media: imagens } }
+      - { name: alt, label: Texto alternativo, type: string, required: true, description: "Descreva a imagem para quem não a vê. Obrigatório." }
+      - { name: legenda, label: Legenda, type: string }
+  periodo:
+    label: Período
+    type: object
+    fields:
+      - { name: periodo, label: Período, type: string }
+      - { name: titulo, label: Título, type: string, required: true }
+      - { name: instituicao, label: Instituição, type: string }
+      - { name: descricao, label: Descrição, type: text }
+  apresentacao:
+    label: Apresentação da página
+    type: object
+    fields:
+      - { name: titulo, label: Título, type: string, required: true }
+      - { name: subtitulo, label: Subtítulo, type: string }
+      - { name: instituicao, label: Instituição, type: string }
+      - { name: body, label: Texto de apresentação, type: rich-text }
+
+content:
+  # ---------------------------------------------------------------- Diário
+  - name: diario
+    label: Diário de Bordo
+    icon: notebook-pen
+    type: collection
+    path: conteudos/diario-de-bordo
+    filename: "{year}-{month}-{day}-{primary}.md"
+    exclude: [_apresentacao.md]
+    view:
+      fields: [titulo, data, categoria, publicado]
+      primary: titulo
+      sort: [data, titulo]
+      default: { sort: data, order: desc }
+    fields:
+      - { name: titulo, label: Título, type: string, required: true }
+      - { name: data, label: Data, type: date, required: true }
+      - { name: publicado, label: Publicado, type: boolean, default: false, description: "Enquanto estiver desligado, a publicação é um rascunho: não aparece no site, na pesquisa, no RSS nem no mapa do site." }
+      - { name: destaque, label: Destacar na Home, type: boolean, default: false }
+      - name: categoria
+        label: Categoria
+        type: reference
+        options: { collection: categorias, value: "{nome}", label: "{nome}" }
+        description: "Escolha a categoria."
+      - { name: etiquetas, label: Etiquetas, type: string, list: true }
+      - { name: resumo, label: Resumo, type: text, description: "Uma ou duas frases para as listagens e partilhas." }
+      - { name: imagem, label: Imagem de capa, type: image, options: { media: imagens } }
+      - { name: imagemAlt, label: Texto alternativo da imagem, type: string }
+      - { name: body, label: Texto, type: rich-text }
+      - { name: observar, label: "Modelo reflexivo — Observar", type: text }
+      - { name: interpretar, label: "Modelo reflexivo — Interpretar", type: text }
+      - { name: problematizar, label: "Modelo reflexivo — Problematizar", type: text }
+      - { name: reformular, label: "Modelo reflexivo — Reformular", type: text }
+      - { name: documentos, label: Documentos, type: documento, list: true }
+      - { name: referencias, label: Referências, type: string, list: true }
+
+  - name: categorias
+    label: Categorias do Diário
+    icon: tags
+    type: collection
+    path: dados/categorias-diario
+    format: yaml
+    filename: "{primary}.yml"
+    view: { fields: [nome, ordem], primary: nome, default: { sort: ordem, order: asc } }
+    fields:
+      - { name: nome, label: Nome, type: string, required: true }
+      - { name: descricao, label: Descrição, type: text }
+      - { name: ordem, label: Ordem, type: number }
+
+  # --------------------------------------------------------------- Mestrado
+  - name: uc-1-semestre
+    label: "Unidades curriculares — 1.º semestre"
+    icon: book-open
+    type: collection
+    path: conteudos/mestrado/1-ano/1-semestre
+    filename: "{primary}.md"
+    exclude: [_apresentacao.md]
+    view: { fields: [nome, ordem, publicado], primary: nome, default: { sort: ordem, order: asc } }
+    fields: &uc
+      - { name: nome, label: Nome da unidade curricular, type: string, required: true }
+      - { name: ordem, label: Ordem, type: number }
+      - { name: publicado, label: Publicada, type: boolean, default: true }
+      - { name: anoLetivo, label: Ano letivo, type: string }
+      - { name: docentes, label: Docentes, type: string, list: true }
+      - { name: ects, label: ECTS, type: number }
+      - { name: classificacao, label: Classificação, type: string }
+      - { name: mostrarClassificacao, label: Mostrar classificação no site, type: boolean, default: false, description: "A classificação só é apresentada se esta opção estiver ligada." }
+      - { name: resumo, label: Resumo (cartão), type: text, description: "Aparece ao passar o cursor sobre o cartão da UC." }
+      - { name: imagem, label: Imagem, type: image, options: { media: imagens } }
+      - { name: imagemAlt, label: Texto alternativo da imagem, type: string }
+      - { name: legendaImagem, label: Legenda da imagem, type: string }
+      - { name: body, label: Enquadramento, type: rich-text }
+      - { name: objetivos, label: Objetivos, type: rich-text }
+      - { name: conteudos, label: Conteúdos, type: rich-text }
+      - { name: competencias, label: Competências desenvolvidas, type: rich-text }
+      - { name: trabalhos, label: Trabalhos e evidências, type: documento, list: true }
+      - { name: reflexao, label: Reflexão e autoavaliação, type: rich-text }
+      - { name: contributo, label: Contributo para a prática docente, type: rich-text }
+      - { name: referencias, label: Referências, type: string, list: true }
+      - { name: feedback, label: Mostrar formulário de feedback, type: boolean, default: true }
+  - name: uc-2-semestre
+    label: "Unidades curriculares — 2.º semestre"
+    icon: book-open
+    type: collection
+    path: conteudos/mestrado/1-ano/2-semestre
+    filename: "{primary}.md"
+    exclude: [_apresentacao.md]
+    view: { fields: [nome, ordem, publicado], primary: nome, default: { sort: ordem, order: asc } }
+    fields: *uc
+
+  - name: seminario
+    label: Seminário (2.º ano)
+    icon: presentation
+    type: collection
+    path: conteudos/mestrado/2-ano/seminario
+    filename: "{year}-{month}-{day}-{primary}.md"
+    exclude: [_apresentacao.md]
+    view: { fields: [titulo, data, publicado], primary: titulo, default: { sort: data, order: desc } }
+    fields:
+      - { name: titulo, label: Título, type: string, required: true }
+      - { name: data, label: Data, type: date }
+      - { name: tipo, label: Tipo, type: string }
+      - { name: descricao, label: Descrição, type: text }
+      - { name: autoria, label: Autoria, type: string, list: true }
+      - { name: body, label: Texto, type: rich-text }
+      - { name: documentos, label: Documentos, type: documento, list: true }
+      - { name: referencias, label: Referências, type: string, list: true }
+      - { name: publicado, label: Publicado, type: boolean, default: true }
+
+  - name: pes-contextualizacao
+    label: "PES — Contextualização do estágio"
+    icon: school
+    type: file
+    path: conteudos/mestrado/2-ano/pes/contextualizacao.md
+    fields:
+      - { name: titulo, label: Título, type: string }
+      - name: nucleos
+        label: Núcleos de estágio
+        type: object
+        list: true
+        fields:
+          - { name: escola, label: Escola, type: string }
+          - { name: localidade, label: Localidade, type: string }
+          - { name: anoLetivo, label: Ano letivo, type: string }
+          - { name: periodoIntervencao, label: Período de intervenção, type: string }
+          - { name: orientacao, label: Orientação, type: string, list: true, description: "Indique apenas nomes autorizados." }
+          - { name: contexto, label: Contexto da escola, type: rich-text }
+          - name: turmas
+            label: Turmas (sem dados pessoais de alunos)
+            type: object
+            list: true
+            fields:
+              - { name: designacao, label: Turma, type: string }
+              - { name: disciplina, label: Disciplina, type: string }
+              - { name: caracterizacao, label: Caracterização geral e anónima, type: text }
+      - { name: enquadramento, label: Enquadramento, type: rich-text }
+      - { name: body, label: Texto adicional, type: rich-text }
+
+  - name: pes-plano
+    label: "PES — Plano de Formação"
+    icon: list-checks
+    type: file
+    path: conteudos/mestrado/2-ano/pes/plano-de-formacao.md
+    fields:
+      - { name: titulo, label: Título, type: string }
+      - { name: documento, label: Documento do Plano de Formação, type: documento }
+      - { name: body, label: Apresentação, type: rich-text }
+      - { name: objetivos, label: Objetivos de formação, type: rich-text }
+      - { name: competencias, label: Competências a desenvolver, type: rich-text }
+      - { name: estrategias, label: Estratégias, type: rich-text }
+      - { name: evidencias, label: Evidências, type: documento, list: true }
+      - name: balancos
+        label: Balanços intermédios
+        type: object
+        list: true
+        fields:
+          - { name: data, label: Data, type: date }
+          - { name: titulo, label: Título, type: string }
+          - { name: texto, label: Texto, type: rich-text }
+
+  - name: pes-regencias
+    label: "PES — Regências"
+    icon: chalkboard
+    type: collection
+    path: conteudos/mestrado/2-ano/pes/regencias
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view: { fields: [titulo, turma, data, publicado], primary: titulo, default: { sort: data, order: desc } }
+    fields:
+      - { name: titulo, label: Título da aula, type: string, required: true }
+      - { name: turma, label: Turma, type: string }
+      - { name: data, label: Data, type: date }
+      - { name: tema, label: Tema / domínio, type: string }
+      - { name: supervisionada, label: Aula supervisionada, type: boolean, default: false }
+      - { name: objetivo, label: Objetivo, type: text }
+      - { name: decisaoMelhoria, label: Decisão de melhoria, type: text }
+      - { name: body, label: Reflexão (sem dados de alunos), type: rich-text }
+      - { name: documentos, label: Documentos, type: documento, list: true }
+      - { name: publicado, label: Publicado, type: boolean, default: true }
+
+  - name: pes-atividades
+    label: "PES — Atividades e projetos escolares"
+    icon: calendar-star
+    type: collection
+    path: conteudos/mestrado/2-ano/pes/atividades
+    filename: "{year}-{month}-{day}-{primary}.md"
+    exclude: [_apresentacao.md]
+    view: { fields: [titulo, data, publicado], primary: titulo, default: { sort: data, order: desc } }
+    fields:
+      - { name: titulo, label: Título, type: string, required: true }
+      - { name: data, label: Data, type: date, required: true }
+      - { name: contexto, label: Contexto, type: string }
+      - { name: descricao, label: Descrição, type: text }
+      - { name: body, label: Texto, type: rich-text }
+      - { name: objetivos, label: Objetivos, type: rich-text }
+      - { name: destinatarios, label: Destinatários, type: string }
+      - { name: materiais, label: Materiais e recursos, type: rich-text }
+      - { name: fotografias, label: "Fotografias (sem alunos identificáveis)", type: imagemComAlt, list: true }
+      - { name: evidencias, label: Evidências, type: documento, list: true }
+      - { name: reflexao, label: Reflexão, type: rich-text }
+      - { name: publicado, label: Publicado, type: boolean, default: true }
+
+  # ------------------------------------------------------- Recursos digitais
+  - name: recursos
+    label: Recursos Digitais
+    icon: device-laptop
+    type: collection
+    path: conteudos/recursos-digitais
+    filename: "{primary}.md"
+    exclude: [_apresentacao.md]
+    view: { fields: [nome, categoria, publicado], primary: nome, default: { sort: ordem, order: asc } }
+    fields:
+      - { name: nome, label: Nome, type: string, required: true }
+      - name: categoria
+        label: Categoria
+        type: select
+        required: true
+        options:
+          values:
+            - { value: recurso-educativo, label: Recursos educativos }
+            - { value: ferramenta-gestao, label: Ferramentas de gestão docente }
+      - { name: resumo, label: Resumo, type: text }
+      - { name: ordem, label: Ordem, type: number }
+      - { name: publicado, label: Publicado, type: boolean, default: true }
+      - { name: destaque, label: Destacar, type: boolean, default: false }
+      - { name: capa, label: Imagem de capa, type: image, options: { media: imagens } }
+      - { name: capaAlt, label: Texto alternativo da capa, type: string }
+      - { name: body, label: Descrição, type: rich-text }
+      - { name: finalidade, label: Finalidade pedagógica, type: rich-text }
+      - { name: fundamentacao, label: Fundamentação, type: rich-text }
+      - { name: destinatarios, label: Destinatários, type: string }
+      - { name: funcionalidades, label: Funcionalidades, type: string, list: true }
+      - { name: imagens, label: Imagens, type: imagemComAlt, list: true }
+      - { name: documentacao, label: Documentação, type: documento, list: true }
+      - { name: ligacoes, label: Ligações, type: ligacao, list: true }
+      - { name: estado, label: Estado, type: string }
+      - { name: versao, label: Versão, type: string }
+      - name: integracao
+        label: Integração da aplicação
+        type: object
+        fields:
+          - name: modo
+            label: Modo
+            type: select
+            options:
+              values:
+                - { value: pendente, label: "Pendente (só apresentação)" }
+                - { value: ligacao, label: "Ligação para a aplicação" }
+                - { value: incorporada, label: "Incorporada na página (iframe)" }
+          - { name: url, label: Endereço da aplicação, type: string }
+          - { name: altura, label: Altura do iframe (px), type: number }
+
+  # ------------------------------------------------------------- Páginas
+  - name: paginas
+    label: Páginas
+    icon: file-text
+    type: group
+    items:
+      - name: home
+        label: Home
+        type: file
+        path: conteudos/home.md
+        fields:
+          - { name: saudacao, label: Saudação, type: string }
+          - { name: titulo, label: Título, type: string }
+          - { name: identificacao, label: Identificação, type: string }
+          - { name: fotografia, label: Fotografia, type: image, options: { media: imagens } }
+          - { name: fotografiaAlt, label: Texto alternativo da fotografia, type: string }
+          - { name: body, label: Apresentação, type: rich-text }
+          - { name: botoes, label: Botões, type: ligacao, list: { max: 3 } }
+          - name: destaques
+            label: Destaques
+            type: object
+            list: true
+            fields:
+              - { name: titulo, label: Título, type: string }
+              - { name: descricao, label: Descrição, type: text }
+              - { name: etiqueta, label: Etiqueta, type: string }
+              - { name: ligacao, label: Ligação, type: string }
+          - { name: numeroPublicacoesRecentes, label: N.º de publicações recentes na Home, type: number, default: 3 }
+      - name: sobre
+        label: Sobre mim
+        type: file
+        path: conteudos/sobre-mim.md
+        fields:
+          - { name: titulo, label: Título, type: string }
+          - { name: resumo, label: Resumo (Home), type: text }
+          - { name: fotografia, label: Fotografia, type: image, options: { media: imagens } }
+          - { name: fotografiaAlt, label: Texto alternativo da fotografia, type: string }
+          - { name: body, label: Apresentação, type: rich-text }
+          - name: principios
+            label: Princípios
+            type: object
+            list: true
+            fields:
+              - { name: titulo, label: Título, type: string }
+              - { name: texto, label: Texto, type: text }
+          - { name: filosofia, label: Filosofia de ensino, type: rich-text }
+          - { name: formacao, label: Formação académica, type: periodo, list: true }
+          - { name: experiencia, label: Experiência profissional, type: periodo, list: true }
+          - name: envolvimento
+            label: Envolvimento académico e associativo
+            type: object
+            list: true
+            fields:
+              - { name: titulo, label: Título, type: string }
+              - { name: descricao, label: Descrição, type: text }
+          - name: competencias
+            label: Competências
+            type: object
+            list: true
+            fields:
+              - { name: area, label: Área, type: string }
+              - { name: itens, label: Itens, type: string, list: true }
+      - { name: ap-mestrado, label: "Apresentação — Mestrado", type: file, path: conteudos/mestrado/_apresentacao.md, fields: [{ name: titulo, label: Título, type: string }, { name: subtitulo, label: Subtítulo, type: string }, { name: instituicao, label: Instituição, type: string }, { name: body, label: Texto, type: rich-text }] }
+      - { name: ap-1-ano, label: "Apresentação — 1.º Ano", type: file, path: conteudos/mestrado/1-ano/_apresentacao.md, fields: [{ name: titulo, label: Título, type: string }, { name: subtitulo, label: Subtítulo, type: string }, { name: body, label: Texto, type: rich-text }] }
+      - { name: ap-1-semestre, label: "Apresentação — 1.º Semestre", type: file, path: conteudos/mestrado/1-ano/1-semestre/_apresentacao.md, fields: [{ name: titulo, label: Título, type: string }, { name: subtitulo, label: Subtítulo, type: string }, { name: body, label: Texto, type: rich-text }] }
+      - { name: ap-2-semestre, label: "Apresentação — 2.º Semestre", type: file, path: conteudos/mestrado/1-ano/2-semestre/_apresentacao.md, fields: [{ name: titulo, label: Título, type: string }, { name: subtitulo, label: Subtítulo, type: string }, { name: body, label: Texto, type: rich-text }] }
+      - { name: ap-2-ano, label: "Apresentação — 2.º Ano", type: file, path: conteudos/mestrado/2-ano/_apresentacao.md, fields: [{ name: titulo, label: Título, type: string }, { name: subtitulo, label: Subtítulo, type: string }, { name: body, label: Texto, type: rich-text }] }
+      - { name: ap-seminario, label: "Apresentação — Seminário", type: file, path: conteudos/mestrado/2-ano/seminario/_apresentacao.md, fields: [{ name: titulo, label: Título, type: string }, { name: subtitulo, label: Subtítulo, type: string }, { name: body, label: Texto, type: rich-text }] }
+      - { name: ap-pes, label: "Apresentação — PES", type: file, path: conteudos/mestrado/2-ano/pes/_apresentacao.md, fields: [{ name: titulo, label: Título, type: string }, { name: subtitulo, label: Subtítulo, type: string }, { name: instituicao, label: Escola, type: string }, { name: body, label: Texto, type: rich-text }] }
+      - { name: ap-gestao, label: "Apresentação — Gestão e registo da PES", type: file, path: conteudos/mestrado/2-ano/pes/gestao-e-registo/_apresentacao.md, fields: [{ name: titulo, label: Título, type: string }, { name: subtitulo, label: Subtítulo, type: string }, { name: body, label: Texto, type: rich-text }] }
+      - { name: ap-atividades, label: "Apresentação — Atividades e projetos", type: file, path: conteudos/mestrado/2-ano/pes/atividades/_apresentacao.md, fields: [{ name: titulo, label: Título, type: string }, { name: subtitulo, label: Subtítulo, type: string }, { name: body, label: Texto, type: rich-text }] }
+      - { name: ap-diario, label: "Apresentação — Diário de Bordo", type: file, path: conteudos/diario-de-bordo/_apresentacao.md, fields: [{ name: titulo, label: Título, type: string }, { name: subtitulo, label: Subtítulo, type: string }, { name: body, label: Texto, type: rich-text }] }
+      - { name: ap-recursos, label: "Apresentação — Recursos Digitais", type: file, path: conteudos/recursos-digitais/_apresentacao.md, fields: [{ name: titulo, label: Título, type: string }, { name: subtitulo, label: Subtítulo, type: string }, { name: body, label: Texto, type: rich-text }] }
+      - { name: ap-biblioteca, label: "Apresentação — Biblioteca documental", type: file, path: conteudos/biblioteca-documental/_apresentacao.md, fields: [{ name: titulo, label: Título, type: string }, { name: subtitulo, label: Subtítulo, type: string }, { name: body, label: Texto, type: rich-text }] }
+
+  # ----------------------------------------------------------- Configuração
+  - name: configuracao
+    label: Configuração
+    icon: settings
+    type: group
+    items:
+      - name: configuracao-site
+        label: Dados gerais do site
+        type: file
+        path: dados/configuracao-site.yml
+        format: yaml
+        fields:
+          - { name: nomeSite, label: Nome do site, type: string }
+          - { name: nome, label: Nome, type: string }
+          - { name: identificacao, label: Identificação, type: string }
+          - { name: descricao, label: Descrição (motores de pesquisa), type: text }
+          - { name: localidade, label: Localidade, type: string }
+          - { name: anoDireitos, label: Ano dos direitos, type: number }
+          - { name: direitos, label: Nota de direitos de autor, type: text }
+          - { name: repositorio, label: Endereço do repositório, type: string }
+          - { name: mostrarRepositorio, label: Mostrar ligação ao repositório, type: boolean, default: false }
+          - { name: imagemPartilha, label: Imagem de partilha (1200×630), type: image, options: { media: imagens } }
+      - name: contactos
+        label: Contactos
+        type: file
+        path: dados/contactos.yml
+        format: yaml
+        fields:
+          - { name: email, label: Email, type: string }
+          - { name: mostrarEmail, label: Mostrar email, type: boolean, default: true }
+          - { name: linkedin, label: LinkedIn, type: string }
+          - { name: curriculo, label: Curriculum Vitae (PDF), type: file, options: { media: documentos } }
+          - { name: localidade, label: Localidade, type: string }
+      - name: feedback
+        label: Formulário de feedback (Google Forms)
+        type: file
+        path: dados/feedback.yml
+        format: yaml
+        fields:
+          - { name: ativo, label: Ativar feedback, type: boolean, default: false, description: "Só ative depois de colar o endereço do formulário e os identificadores dos campos (ver MANUAL-DE-UTILIZACAO.md)." }
+          - { name: urlFormulario, label: Endereço público do formulário, type: string, pattern: { regex: "^(https://docs\\.google\\.com/forms/.*)?$", message: "Use o endereço público do Google Forms (https://docs.google.com/forms/...), nunca o endereço de edição." } }
+          - { name: campoUnidadeCurricular, label: "Identificador do campo «Unidade curricular» (entry.…)", type: string }
+          - { name: campoTrabalho, label: "Identificador do campo «Trabalho» (entry.…)", type: string }
+          - name: modo
+            label: Apresentação
+            type: select
+            options:
+              values:
+                - { value: botao, label: Botão que abre o formulário }
+                - { value: incorporado, label: Formulário incorporado na página }
+          - { name: titulo, label: Título, type: string }
+          - { name: texto, label: Texto introdutório, type: text }
+          - { name: alturaIncorporado, label: Altura do formulário incorporado (px), type: number }
+      - name: pes
+        label: Indicadores da PES (exportação)
+        type: file
+        path: dados/pes.json
+        format: json
+        fields:
+          - { name: publicar, label: Publicar indicadores, type: boolean, default: false, description: "Só publique dados agregados e verificados. Nunca dados de alunos." }
+          - { name: fonte, label: Fonte, type: string }
+          - { name: atualizadoEm, label: Atualizado em, type: date }
+          - name: indicadores
+            label: Indicadores
+            type: object
+            list: true
+            fields:
+              - { name: rotulo, label: Rótulo, type: string, required: true }
+              - { name: valor, label: Valor, type: number, required: true }
+              - { name: unidade, label: Unidade, type: string }
+              - name: formato
+                label: Formato
+                type: select
+                options: { values: [{ value: numero, label: Número }, { value: minutos, label: "Minutos (mostra horas e minutos)" }, { value: percentagem, label: Percentagem }] }
+              - { name: descricao, label: Descrição, type: string }
+          - name: progresso
+            label: Progresso face às metas
+            type: object
+            list: true
+            fields:
+              - { name: rotulo, label: Rótulo, type: string, required: true }
+              - { name: valor, label: Valor atual, type: number, required: true }
+              - { name: meta, label: Meta, type: number, required: true }
+              - { name: unidade, label: Unidade, type: string }
+              - name: formato
+                label: Formato
+                type: select
+                options: { values: [{ value: numero, label: Número }, { value: minutos, label: "Minutos (mostra horas e minutos)" }, { value: percentagem, label: Percentagem }] }
+              - { name: descricao, label: Descrição, type: string }
+          - name: distribuicao
+            label: Distribuição temporal (gráfico)
+            type: object
+            fields:
+              - { name: titulo, label: Título, type: string }
+              - { name: unidade, label: Unidade, type: string }
+              - name: series
+                label: Valores
+                type: object
+                list: true
+                fields:
+                  - { name: rotulo, label: Rótulo (ex. mês), type: string }
+                  - { name: valor, label: Valor, type: number }
+          - { name: notas, label: Notas, type: text }

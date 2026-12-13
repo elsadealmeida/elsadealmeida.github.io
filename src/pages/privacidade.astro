@@ -1,0 +1,48 @@
+---
+import PaginaInterna from '../layouts/PaginaInterna.astro';
+import { configuracao, contactos } from '../utils/conteudos';
+import { url } from '../utils/url';
+const cfg = await configuracao();
+const ctt = await contactos();
+---
+<PaginaInterna titulo="Política de privacidade" sobretitulo="Informação legal" acento="areia" migalhas={[{ rotulo: 'Política de privacidade' }]}>
+  <section class="seccao">
+    <div class="contentor-estreito prosa">
+      <p><em>Última atualização: dezembro de 2026.</em></p>
+
+      <h2>1. Responsável</h2>
+      <p>Este portefólio é mantido por {cfg.nome}{ctt.email && ctt.mostrarEmail ? <> (<a href={`mailto:${ctt.email}`}>{ctt.email}</a>)</> : null}, a quem pode dirigir qualquer questão sobre esta política ou pedidos relativos aos seus dados pessoais.</p>
+
+      <h2>2. Alojamento do site (GitHub Pages)</h2>
+      <p>O site é publicado através do GitHub Pages, um serviço da GitHub, Inc. Ao visitar o site, o servidor do GitHub regista dados técnicos de acesso (como o endereço IP) para fins de segurança e funcionamento do serviço, de acordo com a declaração de privacidade da GitHub. A responsável pelo portefólio não tem acesso a esses registos.</p>
+      <p>Este site <strong>não utiliza cookies</strong>, ferramentas de estatística, publicidade ou rastreamento. Os tipos de letra são servidos pelo próprio site, sem pedidos a serviços externos.</p>
+
+      <h2>3. Formulário de feedback (Google Forms)</h2>
+      <p>As páginas das unidades curriculares podem incluir uma ligação para um formulário de feedback alojado no Google Forms, um serviço da Google. O preenchimento é voluntário.</p>
+      <ul>
+        <li><strong>Finalidade:</strong> recolher comentários, apreciações e sugestões sobre os trabalhos apresentados, para apoio à reflexão e ao desenvolvimento profissional da autora.</li>
+        <li><strong>Dados recolhidos:</strong> a unidade curricular, o comentário e a confirmação de leitura desta informação (obrigatórios) e, apenas se o visitante os indicar, o trabalho em apreciação, nome, email, perfil, tipo de contributo, apreciação global e sugestões. O formulário não recolhe automaticamente o endereço de email nem exige uma conta Google.</li>
+        <li><strong>Acesso:</strong> as respostas são guardadas numa folha de cálculo privada do Google Sheets, acessível apenas à autora. Não são publicadas no site nem partilhadas com terceiros.</li>
+        <li><strong>Conservação:</strong> as respostas são conservadas enquanto forem úteis à finalidade indicada e, no máximo, até dois anos após a conclusão do mestrado, sendo depois eliminadas ou anonimizadas.</li>
+        <li><strong>Direitos:</strong> pode pedir o acesso, a retificação ou a eliminação da sua resposta através do contacto indicado acima.</li>
+      </ul>
+      <p>As apreciações recebidas não constituem classificações nem avaliações académicas oficiais. Ao abrir o formulário, aplica-se também a política de privacidade da Google.</p>
+
+      <h2>4. Ligações e conteúdos externos</h2>
+      <p>Alguns recursos encontram-se alojados em serviços externos (por exemplo, Google Sites ou Canva). Ao seguir essas ligações, aplicam-se as políticas de privacidade desses serviços.</p>
+
+      <h2>5. Alunos e contextos escolares</h2>
+      <p>Os materiais relativos à Prática de Ensino Supervisionada são publicados apenas de forma anonimizada e agregada. O portefólio não publica nomes, imagens identificáveis, avaliações individuais ou quaisquer outros dados pessoais de alunos.</p>
+
+      <h2>6. Direitos de autor</h2>
+      <p>{cfg.direitos}</p>
+      <p>As reproduções de obras de arte utilizadas como ilustração são identificadas com a respetiva autoria e localização.</p>
+
+      <p><a href={url('/')}>Voltar à página inicial</a></p>
+    </div>
+  </section>
+</PaginaInterna>
+<style>
+  .contentor-estreito { width: min(100% - 2 * var(--margem-pagina), 760px); margin-inline: auto; }
+  .prosa h2 { font-size: var(--titulo-4); }
+</style>

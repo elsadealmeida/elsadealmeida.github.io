@@ -1,0 +1,162 @@
+---
+/**
+ * Cartão de unidade curricular.
+ * A classificação e a descrição resumida aparecem ao passar o rato ou ao
+ * navegar com o teclado (foco). Em ecrãs táteis estão sempre visíveis.
+ * Leitores de ecrã leem sempre toda a informação.
+ */
+import type { UC } from '../utils/conteudos';
+import { semestreDe, urlUC } from '../utils/conteudos';
+import { primeiraFrase } from '../utils/markdown';
+import { url } from '../utils/url';
+
+interface Props {
+  uc: UC;
+  nivel?: 2 | 3;
+}
+const { uc, nivel = 3 } = Astro.props;
+const d = uc.data;
+const Titulo = `h${nivel}` as 'h2' | 'h3';
+const resumo = d.resumo || primeiraFrase(uc.body);
+const mostrarNota = d.mostrarClassificacao && d.classificacao;
+const nTrabalhos = d.trabalhos.length;
+const sem = semestreDe(uc);
+---
+<article class="cartao cartao--interativo cartao-uc">
+  <div class="cartao-uc__media">
+    {
+      d.imagem ? (
+        <img src={url(d.imagem)} alt="" loading="lazy" decoding="async" width="480" height="320" />
+      ) : (
+        <div class="cartao-uc__sem-imagem" aria-hidden="true">{d.nome.slice(0, 1)}</div>
+      )
+    }
+    <div class="cartao-uc__info">
+      {
+        mostrarNota && (
+          <p class="cartao-uc__nota">
+            <span class="meta">Classificação</span>
+            <strong>{d.classificacao}</strong>
+          </p>
+        )
+      }
+      {resumo && <p class="cartao-uc__resumo">{resumo}</p>}
+      {!mostrarNota && !resumo && <p class="cartao-uc__resumo">Informação a disponibilizar.</p>}
+    </div>
+  </div>
+  <div class="cartao-uc__corpo">
+    <p class="meta">{sem.nome}{d.ects ? ` · ${d.ects} ECTS` : ''}</p>
+    <Titulo class="cartao-uc__titulo">
+      <a class="cartao__ligacao" href={url(urlUC(uc))}>{d.nome}</a>
+    </Titulo>
+    <div class="cartao__rodape">
+      <span class="etiqueta etiqueta--salvia">{nTrabalhos === 0 ? 'Sem trabalhos publicados' : nTrabalhos === 1 ? '1 trabalho' : `${nTrabalhos} trabalhos`}</span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .cartao-uc {
+    padding: 0;
+    overflow: hidden;
+  }
+  .cartao-uc__media {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    border-bottom: var(--contorno);
+    background: var(--cor-areia);
+    overflow: hidden;
+  }
+  .cartao-uc__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+  .cartao-uc__sem-imagem {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-family: var(--fonte-titulos);
+    font-size: 5rem;
+    color: var(--cor-tinta);
+    background: var(--cor-salvia);
+  }
+  .cartao-uc__info {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--e-2);
+    padding: var(--e-5);
+    background: var(--cor-salvia);
+    color: var(--cor-tinta);
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity var(--transicao),
+      transform var(--transicao);
+  }
+  .cartao-uc:hover .cartao-uc__info,
+  .cartao-uc:focus-within .cartao-uc__info {
+    opacity: 1;
+    transform: none;
+  }
+  .cartao-uc:hover img {
+    transform: scale(1.04);
+  }
+  .cartao-uc__nota {
+    display: flex;
+    align-items: baseline;
+    gap: var(--e-3);
+    margin: 0;
+  }
+  .cartao-uc__nota strong {
+    font-family: var(--fonte-titulos);
+    font-size: var(--titulo-3);
+    line-height: 1;
+  }
+  .cartao-uc__resumo {
+    margin: 0;
+    font-size: var(--texto-s);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .cartao-uc__corpo {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: var(--e-4) var(--e-5) var(--e-5);
+  }
+  .cartao-uc__corpo .meta {
+    margin-bottom: var(--e-2);
+  }
+  .cartao-uc__titulo {
+    font-size: var(--titulo-5);
+    margin: 0;
+  }
+
+  /* Dispositivos táteis (sem hover): informação sempre visível, por baixo da imagem. */
+  @media (hover: none) {
+    .cartao-uc__media {
+      aspect-ratio: auto;
+      overflow: visible;
+    }
+    .cartao-uc__media img,
+    .cartao-uc__sem-imagem {
+      aspect-ratio: 3 / 2;
+      height: auto;
+    }
+    .cartao-uc__info {
+      position: static;
+      opacity: 1;
+      transform: none;
+      border-top: var(--contorno);
+      padding: var(--e-4) var(--e-5);
+    }
+  }
+</style>

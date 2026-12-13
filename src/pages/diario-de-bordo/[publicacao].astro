@@ -1,0 +1,100 @@
+---
+import PaginaInterna from '../../layouts/PaginaInterna.astro';
+import Prosa from '../../components/Prosa.astro';
+import ListaDocumentos from '../../components/ListaDocumentos.astro';
+import CartaoPublicacao from '../../components/CartaoPublicacao.astro';
+import { publicacoes, slugDe, relacionadas, textoPublicacao, urlPublicacao, type Publicacao } from '../../utils/conteudos';
+import { dataLonga, dataISO } from '../../utils/datas';
+import { primeiraFrase, tempoLeitura } from '../../utils/markdown';
+import { url } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const todas = await publicacoes();
+  return todas.map((p, i) => ({
+    params: { publicacao: slugDe(p) },
+    props: { p, rel: relacionadas(p, todas), mais_recente: todas[i - 1], mais_antiga: todas[i + 1] },
+  }));
+}
+interface Props { p: Publicacao; rel: Publicacao[]; mais_recente?: Publicacao; mais_antiga?: Publicacao }
+const { p, rel, mais_recente, mais_antiga } = Astro.props;
+const d = p.data;
+const texto = textoPublicacao(p);
+const reflexivo = [
+  { id: 'observar', t: 'Observar', q: 'O que aconteceu? Que evidências foram recolhidas?', v: d.observar },
+  { id: 'interpretar', t: 'Interpretar', q: 'Que fatores permitem compreender a situação?', v: d.interpretar },
+  { id: 'problematizar', t: 'Problematizar', q: 'Que questões pedagógicas, didáticas ou profissionais emergem?', v: d.problematizar },
+  { id: 'reformular', t: 'Reformular', q: 'O que poderá ser alterado ou melhorado numa intervenção futura?', v: d.reformular },
+].filter((s) => s.v);
+---
+<PaginaInterna
+  titulo={d.titulo}
+  sobretitulo={d.categoria ?? 'Diário de Bordo'}
+  introducao={d.resumo}
+  descricao={d.resumo || primeiraFrase(texto)}
+  imagem={d.imagem}
+  tipo="article"
+  publicadoEm={d.data}
+  acento="terracota"
+  migalhas={[{ rotulo: 'Diário de Bordo', href: '/diario-de-bordo/' }, { rotulo: d.titulo }]}
+>
+  <Fragment slot="cabecalho">
+    <p class="meta pub-meta">
+      <time datetime={dataISO(d.data)} data-pagefind-meta="date">{dataLonga(d.data)}</time> · {tempoLeitura(texto)} min de leitura
+    </p>
+    {d.etiquetas.length > 0 && <ul class="lista-etiquetas">{d.etiquetas.map((t) => <li class="etiqueta">#{t}</li>)}</ul>}
+  </Fragment>
+
+  <article class="contentor-estreito publicacao">
+    {d.imagem && <img class="publicacao__imagem" src={url(d.imagem)} alt={d.imagemAlt ?? ''} />}
+    <Prosa texto={p.body} />
+    {reflexivo.length > 0 && (
+      <ol class="reflexivo" aria-label="Escrita reflexiva">
+        {reflexivo.map((s, i) => (
+          <li class:list={['reflexivo__passo', `reflexivo__passo--${s.id}`]}>
+            <p class="reflexivo__n" aria-hidden="true">{i + 1}</p>
+            <div>
+              <h2>{s.t}</h2>
+              <p class="reflexivo__q">{s.q}</p>
+              <Prosa texto={s.v} />
+            </div>
+          </li>
+        ))}
+      </ol>
+    )}
+    {d.documentos.length > 0 && (<section><h2>Documentos</h2><ListaDocumentos documentos={d.documentos} /></section>)}
+    {d.referencias.length > 0 && (
+      <section class="referencias"><h2>Referências bibliográficas</h2><ul>{d.referencias.map((r) => <li><Prosa texto={r} /></li>)}</ul></section>
+    )}
+    <nav class="vizinhas" aria-label="Outras publicações">
+      {mais_antiga ? <a class="botao" href={url(urlPublicacao(mais_antiga))}><span aria-hidden="true">←</span> Anterior<span class="sr-only">: {mais_antiga.data.titulo}</span></a> : <span />}
+      {mais_recente && <a class="botao" href={url(urlPublicacao(mais_recente))}>Seguinte<span class="sr-only">: {mais_recente.data.titulo}</span> <span aria-hidden="true">→</span></a>}
+    </nav>
+  </article>
+
+  {rel.length > 0 && (
+    <section class="seccao seccao--alternada" aria-labelledby="t-rel" data-pagefind-ignore>
+      <div class="contentor">
+        <h2 id="t-rel">Publicações relacionadas</h2>
+        <ul class="grelha">{rel.map((r) => <li><CartaoPublicacao publicacao={r} /></li>)}</ul>
+      </div>
+    </section>
+  )}
+</PaginaInterna>
+<style>
+  .contentor-estreito { width: min(100% - 2 * var(--margem-pagina), 780px); margin-inline: auto; padding-block: var(--e-7); }
+  .pub-meta { margin: var(--e-4) 0 var(--e-3); }
+  .publicacao__imagem { width: 100%; border: var(--contorno); border-radius: var(--raio-l); margin-bottom: var(--e-6); }
+  .publicacao :global(.prosa) { font-size: 1.125rem; }
+  .publicacao section { margin-top: var(--e-7); }
+  .publicacao section > h2 { font-size: var(--titulo-3); }
+  .reflexivo { list-style: none; padding: 0; margin: var(--e-7) 0 0; display: grid; gap: var(--e-4); }
+  .reflexivo__passo { display: grid; grid-template-columns: auto 1fr; gap: var(--e-4); padding: var(--e-5); border: var(--contorno); border-radius: var(--raio-l); background: var(--cor-superficie); }
+  .reflexivo__passo--observar { background: var(--cor-ceu); }
+  .reflexivo__passo--interpretar { background: var(--cor-salvia); }
+  .reflexivo__passo--problematizar { background: var(--cor-amarelo); }
+  .reflexivo__passo--reformular { background: var(--cor-terracota); }
+  .reflexivo__n { display: grid; place-items: center; width: 44px; height: 44px; border: var(--contorno); border-radius: 50%; background: var(--cor-superficie); font-family: var(--fonte-titulos); font-size: 1.3rem; margin: 0; }
+  .reflexivo h2 { font-size: var(--titulo-4); margin-bottom: var(--e-1); }
+  .reflexivo__q { font-style: italic; color: var(--cor-tinta); }
+  .vizinhas { display: flex; justify-content: space-between; gap: var(--e-3); margin-top: var(--e-8); padding-top: var(--e-5); border-top: 2px dashed var(--cor-linha-suave); }
+</style>

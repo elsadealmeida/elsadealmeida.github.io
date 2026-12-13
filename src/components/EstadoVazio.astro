@@ -1,0 +1,14 @@
+---
+/** Mensagem informativa quando ainda não existem conteúdos numa secção. */
+interface Props {
+  titulo: string;
+  /** Nível do título: 2 quando a mensagem surge logo abaixo do título da página. */
+  nivel?: 2 | 3 | 4;
+}
+const { titulo, nivel = 3 } = Astro.props;
+const Titulo = `h${nivel}` as 'h2' | 'h3' | 'h4';
+---
+<div class="estado-vazio">
+  <Titulo class="estado-vazio__titulo">{titulo}</Titulo>
+  <slot />
+</div>

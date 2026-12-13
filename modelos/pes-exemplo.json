@@ -1,0 +1,26 @@
+{
+  "_aviso": "EXEMPLO COM VALORES FICTÍCIOS, apenas para mostrar o formato. Não copiar os valores para dados/pes.json.",
+  "publicar": true,
+  "fonte": "Aplicação Gestão da PES",
+  "atualizadoEm": "2027-01-10",
+  "indicadores": [
+    { "rotulo": "Prática letiva autónoma", "valor": 750, "formato": "minutos" },
+    { "rotulo": "Regências realizadas", "valor": 8, "unidade": "aulas" },
+    { "rotulo": "Aulas supervisionadas", "valor": 2, "unidade": "aulas" },
+    { "rotulo": "Aulas observadas", "valor": 14, "unidade": "aulas" }
+  ],
+  "progresso": [
+    { "rotulo": "Regências", "valor": 8, "meta": 12, "unidade": "aulas" },
+    { "rotulo": "Horas de prática letiva", "valor": 750, "meta": 1200, "formato": "minutos" }
+  ],
+  "distribuicao": {
+    "titulo": "Prática letiva por mês",
+    "unidade": "h",
+    "series": [
+      { "rotulo": "out.", "valor": 4 },
+      { "rotulo": "nov.", "valor": 6.5 },
+      { "rotulo": "dez.", "valor": 2 }
+    ]
+  },
+  "notas": "Dados agregados; não incluem informação de alunos."
+}

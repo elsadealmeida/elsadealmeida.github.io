@@ -1,0 +1,18 @@
+# Dependências e compilação
+node_modules/
+dist/
+.astro/
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Segredos e dados privados — NUNCA colocar no repositório público
+.env
+.env.*
+*.pem
+respostas-feedback*
+privado/

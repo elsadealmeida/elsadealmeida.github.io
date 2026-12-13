@@ -1,0 +1,108 @@
+---
+import PaginaInterna from '../../layouts/PaginaInterna.astro';
+import Prosa from '../../components/Prosa.astro';
+import { apresentacao, unidades, SEMESTRES } from '../../utils/conteudos';
+import { url } from '../../utils/url';
+
+const a = await apresentacao('mestrado');
+const ucs = await unidades();
+const anos = [
+  {
+    titulo: '1.º Ano',
+    href: '/mestrado/1-ano/',
+    cor: 'salvia',
+    texto: `${ucs.length} unidades curriculares, organizadas em dois semestres.`,
+    filhos: SEMESTRES.map((s) => ({ rotulo: s.nome, href: `/mestrado/1-ano/${s.id}/` })),
+  },
+  {
+    titulo: '2.º Ano',
+    href: '/mestrado/2-ano/',
+    cor: 'ceu',
+    texto: 'Seminário e Prática de Ensino Supervisionada.',
+    filhos: [
+      { rotulo: 'Seminário', href: '/mestrado/2-ano/seminario/' },
+      { rotulo: 'Prática de Ensino Supervisionada', href: '/mestrado/2-ano/pes/' },
+    ],
+  },
+];
+---
+<PaginaInterna titulo={a?.data.titulo ?? 'Mestrado'} sobretitulo="Mestrado" introducao={a?.data.subtitulo} migalhas={[{ rotulo: 'Mestrado' }]}>
+  <section class="seccao">
+    <div class="contentor">
+      <div class="enquadramento">
+        {a?.data.instituicao && (
+          <p class="enquadramento__instituicao"><span class="meta">Instituição</span><strong>{a.data.instituicao}</strong></p>
+        )}
+        <Prosa texto={a?.body} class="destaque-texto" />
+      </div>
+      <h2 class="sr-only">Anos do mestrado</h2>
+      <ul class="grelha grelha--2 anos">
+        {anos.map((ano, i) => (
+          <li class:list={['cartao cartao--interativo ano', `cartao--${ano.cor}`]}>
+            <p class="ano__numero" aria-hidden="true">{i + 1}</p>
+            <h3><a class="cartao__ligacao" href={url(ano.href)}>{ano.titulo}</a></h3>
+            <p>{ano.texto}</p>
+            <ul class="ano__filhos">
+              {ano.filhos.map((f) => (
+                <li><a href={url(f.href)}>{f.rotulo}</a></li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</PaginaInterna>
+<style>
+  .enquadramento {
+    display: grid;
+    gap: var(--e-4);
+    margin-bottom: var(--e-7);
+  }
+  .enquadramento__instituicao {
+    display: grid;
+    gap: var(--e-1);
+    margin: 0;
+  }
+  .ano {
+    min-height: 320px;
+  }
+  .ano h3 {
+    font-size: var(--titulo-2);
+  }
+  .ano__numero {
+    font-family: var(--fonte-titulos);
+    font-size: 7rem;
+    line-height: 0.8;
+    margin: 0 0 var(--e-4);
+    color: var(--cor-tinta);
+    opacity: 0.18;
+  }
+  .ano__filhos {
+    list-style: none;
+    padding: 0;
+    margin: auto 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+  }
+  /* As ligações secundárias ficam acima da área clicável do cartão. */
+  .ano__filhos a {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    padding: 0.3em 1em;
+    border: var(--contorno);
+    border-radius: var(--raio-pilula);
+    background: var(--cor-superficie);
+    color: var(--cor-tinta);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .ano__filhos a:hover {
+    background: var(--cor-tinta);
+    color: var(--cor-papel);
+  }
+</style>
