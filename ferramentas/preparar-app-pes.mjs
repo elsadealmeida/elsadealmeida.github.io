@@ -10,7 +10,7 @@
  *  - carrega consulta.js, que lê os dados de ./dados.json em vez da base de dados do Claude;
  *  - formulários abrem só para consulta (campos desativados, sem botões de gravar);
  *  - qualquer gravação é recusada com uma mensagem;
- *  - o separador «Registo de aulas» é ocultado (o endereço #aulas abre o Dashboard).
+ *  - os separadores «Registo de aulas» e «Reflexões» são ocultados (os endereços abrem o Dashboard).
  *
  * Para atualizar a aplicação: substitua original.html pela nova versão e volte a compilar.
  * Se alguma alteração deixar de encaixar numa versão futura, é mostrado um aviso; os dados
@@ -126,6 +126,11 @@ for (const [nome, abertura] of [
 substituir('sem indicador de gravação',
   "function Gravacao() { const d = Store.d; if (Store.modo !== 'db') return null;",
   "function Gravacao() { const d = Store.d; if (Store.modo !== 'db' || !Store.podeEscrever) return null;");
+
+substituir('ocultar o separador «Reflexões»',
+  ", { k: 'reflexoes', l: 'Reflexões', i: 'refl', C: Reflexoes }", '', { obrigatorio: true });
+substituir('ocultar o campo de reflexão nas janelas',
+  /<fieldset><legend>Reflexão<\/legend>/g, '<fieldset hidden=${!Store.podeEscrever}><legend>Reflexão</legend>');
 
 // 7. Faixa informativa com a data dos dados
 substituir('ocultar o separador «Registo de aulas»',

@@ -55,23 +55,23 @@ mostra os dados da última cópia enviada.
 
 ### Privacidade
 
-A versão de consulta mostra a aplicação tal como está, **exceto o separador «Registo de aulas»**, que está
-oculto (o endereço `#aulas` abre o Dashboard). Durante a compilação, `dados.json.ts` retira dos dados publicados:
+A versão de consulta mostra a aplicação tal como está, **exceto os separadores «Registo de aulas» e
+«Reflexões»**, que estão ocultos (os endereços `#aulas` e `#reflexoes` abrem o Dashboard). Durante a compilação, `dados.json.ts` retira dos dados publicados:
 
 | Registos | Campos não publicados |
 |---|---|
-| Aulas | sumário, observações, estratégias, evidências, ligação da supervisão |
-| Atividades extracurriculares | observações, evidências |
+| Aulas | sumário, observações, estratégias, evidências, reflexões, ligação da supervisão |
+| Atividades extracurriculares | observações, evidências, reflexões |
 | Histórico de alterações | as alterações a esses mesmos campos |
 
 Aulas realizadas sem unidade mas com sumário ficam com «Sumário não publicado», para os totais e os alertas do
-Dashboard continuarem iguais aos da aplicação. Mantêm-se a unidade, as aprendizagens essenciais, as reflexões,
-os títulos e as descrições das atividades.
+Dashboard continuarem iguais aos da aplicação. Mantêm-se a unidade, as aprendizagens essenciais, os títulos e as
+descrições das atividades.
 
 Além disso, nomes próprios a seguir a «aluno(s)/aluna(s)/estudante(s)/mãe/pai/encarregado de educação» são
 substituídos por «[nome omitido]» em todos os textos, e o número de omissões aparece no registo da compilação.
-Esta omissão é uma rede de segurança: nomes escritos noutro formato não são detetados, por isso as reflexões e
-as descrições de atividades não devem conter nomes de alunos.
+Esta omissão é uma rede de segurança: nomes escritos noutro formato não são detetados, por isso as descrições
+de atividades não devem conter nomes de alunos.
 
 O modo só leitura protege a **interface**, não os dados: quem abrir `dados.json` vê o conteúdo publicado.
 

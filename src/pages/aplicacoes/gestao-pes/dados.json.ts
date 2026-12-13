@@ -20,13 +20,13 @@ let omitidos = 0;
 
 /**
  * Campos que não são publicados, por poderem identificar alunos ou famílias:
- * - aulas: sumário, observações, estratégias e evidências (conteúdo do separador «Registo de aulas»,
- *   que está oculto na versão de consulta);
- * - atividades extracurriculares: observações e evidências (notas internas e nomes de ficheiros).
+ * - aulas: sumário, observações, estratégias, evidências e reflexões (separadores «Registo de aulas»
+ *   e «Reflexões», ocultos na versão de consulta);
+ * - atividades extracurriculares: observações, evidências e reflexões.
  * As mesmas chaves são retiradas do histórico de alterações.
  */
-const OCULTOS_AULA = ['sumario', 'observacoes', 'estrategias', 'evidencias'];
-const OCULTOS_EXTRA = ['observacoes', 'evidencias'];
+const OCULTOS_AULA = ['sumario', 'observacoes', 'estrategias', 'evidencias', 'reflexao', 'reflexaoDitado', 'reflexaoRedigida'];
+const OCULTOS_EXTRA = ['observacoes', 'evidencias', 'reflexao', 'reflexaoDitado', 'reflexaoRedigida'];
 const SEM_SUMARIO = 'Sumário não publicado';
 
 function limparAula(a: any) {
