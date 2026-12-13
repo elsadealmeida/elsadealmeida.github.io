@@ -27,4 +27,7 @@ const educativo = d.categoria === 'recurso-educativo';
     color: var(--cor-tinta);
     margin-bottom: var(--e-2);
   }
+  /* Etiquetas longas (ex.: estado) partem linha em vez de sair do cartão. */
+  .cartao-recurso .cartao__rodape { min-width: 0; }
+  .cartao-recurso .etiqueta { max-width: 100%; white-space: normal; text-align: left; line-height: 1.35; }
 </style>

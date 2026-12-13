@@ -93,3 +93,12 @@ acrescenta plano, materiais, evidências e reflexão. Da aplicação só são us
 unidade, AE e supervisão; sumários, observações e reflexões nunca são lidos para estas páginas. Uma referência
 que não corresponda a nenhuma aula regida realizada é assinalada no registo da compilação.
 
+
+## 5. Dashboard do Professor (demonstração com dados fictícios)
+
+- **Origem:** `aplicacoes/dashboard-professor/original.html` (cópia da aplicação, tal como existe no Claude).
+- **Geração:** `ferramentas/preparar-app-dashboard.mjs` (corre antes de cada compilação) cria `public/aplicacoes/dashboard-professor/index.html`, com bibliotecas e tipos de letra locais (sem CDN nem Google Fonts).
+- **Dados:** `public/aplicacoes/dashboard-professor/dados.json` contém **apenas dados fictícios** (turmas «8.º X (fictícia)» e «11.º Y (fictícia)», alunos «Aluno/Aluna Fictício/a NN»). Nunca colocar aqui dados reais de alunos.
+- **Funcionamento:** `demonstracao.js` substitui o armazenamento do Claude por uma base de dados em memória. O visitante pode experimentar a aplicação, mas nada é guardado; ao recarregar, a demonstração recomeça.
+- **Atualizar a aplicação:** substituir `original.html` pela nova versão e publicar.
+- **Página:** Recursos Digitais › Dashboard do Professor (botão «Abrir Dashboard do Professor»).

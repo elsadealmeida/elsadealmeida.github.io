@@ -19,3 +19,6 @@ privado/
 
 # Gerado por ferramentas/preparar-app-pes.mjs
 public/aplicacoes/gestao-pes/index.html
+
+# Gerado por ferramentas/preparar-app-dashboard.mjs
+public/aplicacoes/dashboard-professor/index.html

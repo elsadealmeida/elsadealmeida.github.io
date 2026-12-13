@@ -32,13 +32,17 @@ const blocos = [
 const int = d.integracao;
 const intExterna = !!int.url && ehExterna(int.url);
 const intHref = int.url ? (intExterna ? int.url : url(int.url)) : '';
+const temAcesso = d.ligacoes.length > 0 || (int.modo === 'ligacao' && !!int.url);
+// Com cartão «Aceder», as imagens passam a ser mostradas dentro dele (em tamanho maior).
+const imagensAcesso = temAcesso ? d.imagens : [];
+const imagensGaleria = temAcesso ? [] : d.imagens;
 ---
 <PaginaInterna titulo={d.nome} sobretitulo="Recursos Digitais" introducao={d.resumo} acento={educativo ? 'lavanda' : 'areia'} imagem={d.capa}
   migalhas={[{ rotulo: 'Recursos Digitais', href: '/recursos-digitais/' }, { rotulo: d.nome }]}>
   <Fragment slot="cabecalho">
     <dl class="ficha-rec">{ficha.map((f) => (<div><dt class="meta">{f.r}</dt><dd>{f.v}</dd></div>))}</dl>
   </Fragment>
-  <div class="contentor recurso">
+  <div class:list={["contentor recurso", { "recurso--com-imagem": imagensAcesso.length > 0 }]}>
     <div class="recurso__principal pilha">
       <Prosa texto={r.body} class="destaque-texto" />
       {blocos.map((b) => (<section><h2>{b.t}</h2><Prosa texto={b.v} /></section>))}
@@ -57,19 +61,25 @@ const intHref = int.url ? (intExterna ? int.url : url(int.url)) : '';
         </div>
       )}
 
-      {d.imagens.length > 0 && (
+      {imagensGaleria.length > 0 && (
         <section>
           <h2>Imagens</h2>
-          <div class="galeria">{d.imagens.map((i) => (<figure><img src={url(i.imagem)} alt={i.alt} loading="lazy" />{i.legenda && <figcaption>{i.legenda}</figcaption>}</figure>))}</div>
+          <div class="galeria">{imagensGaleria.map((i) => (<figure><img src={url(i.imagem)} alt={i.alt} loading="lazy" />{i.legenda && <figcaption>{i.legenda}</figcaption>}</figure>))}</div>
         </section>
       )}
       {d.documentacao.length > 0 && (<section><h2>Documentação</h2><ListaDocumentos documentos={d.documentacao} /></section>)}
     </div>
 
     <aside class="recurso__lateral">
-      {(d.ligacoes.length > 0 || (int.modo === 'ligacao' && int.url)) && (
+      {temAcesso && (
         <div class="cartao acesso">
           <h2>Aceder</h2>
+          {imagensAcesso.map((i) => (
+            <figure class="acesso__imagem">
+              <img src={url(i.imagem)} alt={i.alt} loading="lazy" />
+              {i.legenda && <figcaption>{i.legenda}</figcaption>}
+            </figure>
+          ))}
           <ul class="acesso__lista">
             {d.ligacoes.map((l) => (
               <li><a class="botao botao--primario" href={url(l.url)} target="_blank" rel="noopener noreferrer"><Icone nome="externo" />{l.texto}<span class="sr-only"> (abre num novo separador)</span></a></li>
@@ -98,6 +108,10 @@ const intHref = int.url ? (intExterna ? int.url : url(int.url)) : '';
   .acesso h2 { font-size: var(--titulo-4); }
   .acesso__lista { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--e-3); }
   .acesso__lista .botao { width: 100%; }
+  .recurso--com-imagem { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); }
+  .acesso__imagem { margin: 0 0 var(--e-4); }
+  .acesso__imagem img { width: 100%; height: auto; border: var(--contorno); border-radius: var(--raio-m); display: block; }
+  .acesso__imagem figcaption { margin-top: var(--e-2); font-size: var(--texto-s, .95rem); color: var(--cor-texto-suave); }
   .acesso__capa { margin: var(--e-5) 0 0; }
   .acesso__capa img { width: 180px; margin-inline: auto; border-radius: var(--raio-s); }
   .incorporado { border: var(--contorno); border-radius: var(--raio-l); overflow: hidden; background: var(--cor-superficie); }
@@ -105,5 +119,5 @@ const intHref = int.url ? (intExterna ? int.url : url(int.url)) : '';
   .galeria { display: grid; gap: var(--e-4); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
   .galeria figure { margin: 0; }
   .galeria img { border: var(--contorno); border-radius: var(--raio-m); }
-  @media (max-width: 860px) { .recurso { grid-template-columns: 1fr; } .recurso__lateral { position: static; order: -1; } }
+  @media (max-width: 860px) { .recurso, .recurso--com-imagem { grid-template-columns: 1fr; } .recurso__lateral { position: static; order: -1; } }
 </style>
