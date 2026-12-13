@@ -104,7 +104,7 @@ content:
       - { name: interpretar, label: "Modelo reflexivo — Interpretar", type: text }
       - { name: problematizar, label: "Modelo reflexivo — Problematizar", type: text }
       - { name: reformular, label: "Modelo reflexivo — Reformular", type: text }
-      - { name: documentos, label: Documentos, type: documento, list: true }
+      - { name: documentos, label: Documentos, component: documento, list: true }
       - { name: referencias, label: Referências, type: string, list: true }
 
   - name: categorias
@@ -146,8 +146,8 @@ content:
       - { name: objetivos, label: Objetivos, type: rich-text }
       - { name: conteudos, label: Conteúdos, type: rich-text }
       - { name: competencias, label: Competências desenvolvidas, type: rich-text }
-      - { name: ligacoes, label: "Recursos digitais (botões com ligação)", type: ligacao, list: true }
-      - { name: trabalhos, label: Trabalhos e evidências, type: documento, list: true }
+      - { name: ligacoes, label: "Recursos digitais (botões com ligação)", component: ligacao, list: true }
+      - { name: trabalhos, label: Trabalhos e evidências, component: documento, list: true }
       - { name: reflexao, label: Reflexão e autoavaliação, type: rich-text }
       - { name: contributo, label: Contributo para a prática docente, type: rich-text }
       - { name: referencias, label: Referências, type: string, list: true }
@@ -177,7 +177,7 @@ content:
       - { name: descricao, label: Descrição, type: text }
       - { name: autoria, label: Autoria, type: string, list: true }
       - { name: body, label: Texto, type: rich-text }
-      - { name: documentos, label: Documentos, type: documento, list: true }
+      - { name: documentos, label: Documentos, component: documento, list: true }
       - { name: referencias, label: Referências, type: string, list: true }
       - { name: publicado, label: Publicado, type: boolean, default: true }
 
@@ -217,12 +217,12 @@ content:
     path: conteudos/mestrado/2-ano/pes/plano-de-formacao.md
     fields:
       - { name: titulo, label: Título, type: string }
-      - { name: documento, label: Documento do Plano de Formação, type: documento }
+      - { name: documento, label: Documento do Plano de Formação, component: documento }
       - { name: body, label: Apresentação, type: rich-text }
       - { name: objetivos, label: Objetivos de formação, type: rich-text }
       - { name: competencias, label: Competências a desenvolver, type: rich-text }
       - { name: estrategias, label: Estratégias, type: rich-text }
-      - { name: evidencias, label: Evidências, type: documento, list: true }
+      - { name: evidencias, label: Evidências, component: documento, list: true }
       - name: balancos
         label: Balanços intermédios
         type: object
@@ -234,19 +234,19 @@ content:
 
   - name: pes-pratica
     label: "PES — Prática Letiva Autónoma"
-    icon: chalkboard
+    icon: teacher
     type: file
     path: conteudos/mestrado/2-ano/pes/pratica-letiva-autonoma.md
     fields:
       - { name: titulo, label: Título, type: string }
       - { name: subtitulo, label: Subtítulo, type: string }
       - { name: body, label: Texto (sem dados de alunos), type: rich-text }
-      - { name: documentos, label: Documentos, type: documento, list: true }
+      - { name: documentos, label: Documentos, component: documento, list: true }
       - { name: reflexao, label: Reflexão, type: rich-text }
 
   - name: pes-regencias
     label: "PES — Regências (Prática Letiva Autónoma)"
-    icon: chalkboard
+    icon: teacher
     type: collection
     path: conteudos/mestrado/2-ano/pes/regencias
     filename: "{primary}.md"
@@ -256,10 +256,10 @@ content:
       - { name: aulas, label: Aulas, type: string, list: true, description: "Uma linha por aula, no formato «AAAA-MM-DD · turma» (ex.: 2026-12-02 · 8.º D). A turma, a data, a duração, a unidade e as AE são lidas da aplicação Gestão da PES. Só contam aulas realizadas de prática autónoma regida (A-R). No 8.º ano, junte aqui as aulas das várias turmas." }
       - { name: tema, label: Tema, type: string, description: "Opcional. Em branco, é usada a unidade registada na aplicação." }
       - { name: subtema, label: Subtema, type: string }
-      - { name: plano, label: Plano de aula (PDF no modelo do MEH), type: documento, list: true, description: "Em «Descrição», escreva a justificação: «Escolhi este … porque mostra …; hoje faria …, porque …»." }
-      - { name: materiais, label: Materiais (apresentação, fichas, fontes), type: documento, list: true }
+      - { name: plano, label: Plano de aula (PDF no modelo do MEH), component: documento, list: true, description: "Em «Descrição», escreva a justificação: «Escolhi este … porque mostra …; hoje faria …, porque …»." }
+      - { name: materiais, label: "Materiais (apresentação, fichas, fontes)", component: documento, list: true }
       - { name: referencias, label: Referências dos materiais consultados, type: text }
-      - { name: evidencias, label: Evidência da aprendizagem (1 a 2 imagens anónimas), type: imagemComAlt, list: true, description: "Fotografias sem nomes nem rostos. Use a legenda para a justificação." }
+      - { name: evidencias, label: Evidência da aprendizagem (1 a 2 imagens anónimas), component: imagemComAlt, list: true, description: "Fotografias sem nomes nem rostos. Use a legenda para a justificação." }
       - { name: aconteceu, label: O que aconteceu, type: text, description: "O que correu como previsto e o que não correu, com um episódio concreto da aula (1 parágrafo)." }
       - { name: heteroavaliacao, label: Heteroavaliação, type: text, description: "O que disseram a orientadora cooperante, a supervisora ou os colegas (1 parágrafo)." }
       - { name: muda, label: O que muda, type: text, description: "O que faria diferente e o que já mudou na aula seguinte (1 parágrafo)." }
@@ -268,7 +268,7 @@ content:
 
   - name: pes-atividades
     label: "PES — Atividades e projetos escolares"
-    icon: calendar-star
+    icon: calendar-03
     type: collection
     path: conteudos/mestrado/2-ano/pes/atividades
     filename: "{year}-{month}-{day}-{primary}.md"
@@ -283,15 +283,15 @@ content:
       - { name: objetivos, label: Objetivos, type: rich-text }
       - { name: destinatarios, label: Destinatários, type: string }
       - { name: materiais, label: Materiais e recursos, type: rich-text }
-      - { name: fotografias, label: "Fotografias (sem alunos identificáveis)", type: imagemComAlt, list: true }
-      - { name: evidencias, label: Evidências, type: documento, list: true }
+      - { name: fotografias, label: "Fotografias (sem alunos identificáveis)", component: imagemComAlt, list: true }
+      - { name: evidencias, label: Evidências, component: documento, list: true }
       - { name: reflexao, label: Reflexão, type: rich-text }
       - { name: publicado, label: Publicado, type: boolean, default: true }
 
   # ------------------------------------------------------- Recursos digitais
   - name: recursos
     label: Recursos Digitais
-    icon: device-laptop
+    icon: laptop
     type: collection
     path: conteudos/recursos-digitais
     filename: "{primary}.md"
@@ -318,9 +318,9 @@ content:
       - { name: fundamentacao, label: Fundamentação, type: rich-text }
       - { name: destinatarios, label: Destinatários, type: string }
       - { name: funcionalidades, label: Funcionalidades, type: string, list: true }
-      - { name: imagens, label: Imagens, type: imagemComAlt, list: true }
-      - { name: documentacao, label: Documentação, type: documento, list: true }
-      - { name: ligacoes, label: Ligações, type: ligacao, list: true }
+      - { name: imagens, label: Imagens, component: imagemComAlt, list: true }
+      - { name: documentacao, label: Documentação, component: documento, list: true }
+      - { name: ligacoes, label: Ligações, component: ligacao, list: true }
       - { name: estado, label: Estado, type: string }
       - { name: versao, label: Versão, type: string }
       - name: integracao
@@ -341,7 +341,6 @@ content:
   # ------------------------------------------------------------- Páginas
   - name: paginas
     label: Páginas
-    icon: file-text
     type: group
     items:
       - name: home
@@ -355,7 +354,7 @@ content:
           - { name: fotografia, label: Fotografia, type: image, options: { media: imagens } }
           - { name: fotografiaAlt, label: Texto alternativo da fotografia, type: string }
           - { name: body, label: Apresentação, type: rich-text }
-          - { name: botoes, label: Botões, type: ligacao, list: { max: 3 } }
+          - { name: botoes, label: Botões, component: ligacao, list: { max: 3 } }
           - name: destaques
             label: Destaques
             type: object
@@ -384,8 +383,8 @@ content:
               - { name: titulo, label: Título, type: string }
               - { name: texto, label: Texto, type: text }
           - { name: filosofia, label: Filosofia de ensino, type: rich-text }
-          - { name: formacao, label: Formação académica, type: periodo, list: true }
-          - { name: experiencia, label: Experiência profissional, type: periodo, list: true }
+          - { name: formacao, label: Formação académica, component: periodo, list: true }
+          - { name: experiencia, label: Experiência profissional, component: periodo, list: true }
           - name: envolvimento
             label: Envolvimento académico e associativo
             type: object
@@ -416,7 +415,6 @@ content:
   # ----------------------------------------------------------- Configuração
   - name: configuracao
     label: Configuração
-    icon: settings
     type: group
     items:
       - name: configuracao-site
