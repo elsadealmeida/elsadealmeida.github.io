@@ -141,6 +141,7 @@ content:
       - { name: objetivos, label: Objetivos, type: rich-text }
       - { name: conteudos, label: Conteúdos, type: rich-text }
       - { name: competencias, label: Competências desenvolvidas, type: rich-text }
+      - { name: ligacoes, label: "Recursos digitais (botões com ligação)", type: ligacao, list: true }
       - { name: trabalhos, label: Trabalhos e evidências, type: documento, list: true }
       - { name: reflexao, label: Reflexão e autoavaliação, type: rich-text }
       - { name: contributo, label: Contributo para a prática docente, type: rich-text }
@@ -225,6 +226,18 @@ content:
           - { name: data, label: Data, type: date }
           - { name: titulo, label: Título, type: string }
           - { name: texto, label: Texto, type: rich-text }
+
+  - name: pes-pratica
+    label: "PES — Prática Letiva Autónoma"
+    icon: chalkboard
+    type: file
+    path: conteudos/mestrado/2-ano/pes/pratica-letiva-autonoma.md
+    fields:
+      - { name: titulo, label: Título, type: string }
+      - { name: subtitulo, label: Subtítulo, type: string }
+      - { name: body, label: Texto (sem dados de alunos), type: rich-text }
+      - { name: documentos, label: Documentos, type: documento, list: true }
+      - { name: reflexao, label: Reflexão, type: rich-text }
 
   - name: pes-regencias
     label: "PES — Regências"

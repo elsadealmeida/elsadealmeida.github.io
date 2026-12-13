@@ -15,6 +15,11 @@ legendaImagem: "Bearden, R. (2022). Romare Bearden: Colagem/Em Contexto [Exposi�
 objetivos: ""
 conteudos: ""
 competencias: ""
+ligacoes:
+  - texto: "História em Clipes (Google Sites)"
+    url: "https://sites.google.com/view/historiaemclips/p%C3%A1gina-inicial"
+  - texto: "Banda Desenhada Digital (Canva)"
+    url: "https://www.canva.com/design/DAG-se3x-Ms/xNIXKa6BOgpQu-XQsINcEg/edit"
 trabalhos:
   - titulo: "Relatório - Recursos digitais: BD interativa & Historia em Clipes"
     tipo: "Relatório"

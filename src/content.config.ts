@@ -153,6 +153,7 @@ const unidades = defineCollection({
     conteudos: textoOpcional,
     competencias: textoOpcional,
     trabalhos: lista(documento),
+    ligacoes: lista(ligacao),
     reflexao: textoOpcional,
     contributo: textoOpcional,
     referencias: lista(z.string()),
@@ -209,6 +210,16 @@ const pesPlano = defineCollection({
     estrategias: textoOpcional,
     evidencias: lista(documento),
     balancos: lista(z.object({ data: dataOpcional, titulo: z.string(), texto: z.string() })),
+  }),
+});
+
+const pesPratica = defineCollection({
+  loader: glob({ pattern: 'pratica-letiva-autonoma.md', base: './conteudos/mestrado/2-ano/pes' }),
+  schema: z.object({
+    titulo: z.string(),
+    subtitulo: textoOpcional,
+    documentos: lista(documento),
+    reflexao: textoOpcional,
   }),
 });
 
@@ -361,6 +372,7 @@ export const collections = {
   seminario,
   pesContextualizacao,
   pesPlano,
+  pesPratica,
   pesAtividades,
   pesRegencias,
   diario,

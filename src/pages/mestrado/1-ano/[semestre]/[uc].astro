@@ -11,7 +11,8 @@ import ListaDocumentos from '../../../../components/ListaDocumentos.astro';
 import Feedback from '../../../../components/Feedback.astro';
 import { unidades, semestreDe, slugDe, urlUC, type UC } from '../../../../utils/conteudos';
 import { primeiraFrase } from '../../../../utils/markdown';
-import { url } from '../../../../utils/url';
+import { url, ehExterna } from '../../../../utils/url';
+import Icone from '../../../../components/Icone.astro';
 
 export async function getStaticPaths() {
   const todas = await unidades();
@@ -43,6 +44,7 @@ const temEnquadramento = !!(uc.body?.trim() || d.objetivos || d.conteudos || d.c
 const temReflexao = !!(d.reflexao || d.contributo);
 const seccoes = [
   temEnquadramento && { id: 'enquadramento', rotulo: 'Enquadramento' },
+  d.ligacoes.length > 0 && { id: 'recursos', rotulo: 'Recursos digitais' },
   d.trabalhos.length > 0 && { id: 'trabalhos', rotulo: 'Trabalhos e evidências' },
   temReflexao && { id: 'reflexao', rotulo: 'Reflexão' },
   d.referencias.length > 0 && { id: 'referencias', rotulo: 'Referências' },
@@ -108,6 +110,28 @@ const seccoes = [
             {d.objetivos && (<><h3>Objetivos</h3><Prosa texto={d.objetivos} /></>)}
             {d.conteudos && (<><h3>Conteúdos</h3><Prosa texto={d.conteudos} /></>)}
             {d.competencias && (<><h3>Competências desenvolvidas</h3><Prosa texto={d.competencias} /></>)}
+          </section>
+        )
+      }
+
+      {
+        d.ligacoes.length > 0 && (
+          <section id="recursos" class="uc__seccao" aria-labelledby="t-recursos">
+            <h2 id="t-recursos">Recursos digitais</h2>
+            <ul class="uc__ligacoes">
+              {d.ligacoes.map((l) => {
+                const externa = ehExterna(l.url);
+                return (
+                  <li>
+                    <a class="botao botao--acento" href={externa ? l.url : url(l.url)} {...(externa ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                      {l.texto}
+                      {externa && <Icone nome="externo" />}
+                      {externa && <span class="sr-only"> (abre num novo separador)</span>}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </section>
         )
       }
@@ -296,4 +320,5 @@ const seccoes = [
       max-width: 120px;
     }
   }
+  .uc__ligacoes { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--e-3); }
 </style>

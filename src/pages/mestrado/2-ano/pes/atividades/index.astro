@@ -10,7 +10,7 @@ const a = await apresentacao('mestrado/2-ano/pes/atividades');
 const lista = await atividades();
 const titulo = a?.data.titulo ?? 'Atividades e projetos escolares';
 ---
-<PaginaInterna titulo={titulo} sobretitulo="PES · 4" introducao={a?.data.subtitulo} acento="terracota" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: titulo }]}>
+<PaginaInterna titulo={titulo} sobretitulo="PES · 5" introducao={a?.data.subtitulo} acento="terracota" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: titulo }]}>
   <section class="seccao">
     <div class="contentor">
       <Prosa texto={a?.body} />

@@ -171,6 +171,8 @@ export async function biblioteca() {
     if (plano.data.documento) docs.unshift({ titulo: 'Plano de Formação', ficheiro: plano.data.documento } as Documento);
     add(docs, 'Mestrado · 2.º Ano · PES', 'Plano de Formação', '/mestrado/2-ano/pes/plano-de-formacao/');
   }
+  const pratica = (await getCollection('pesPratica'))[0];
+  if (pratica) add(pratica.data.documentos, 'Mestrado · 2.º Ano · PES', pratica.data.titulo, '/mestrado/2-ano/pes/pratica-letiva-autonoma/');
   for (const r of await regencias()) {
     add(r.data.documentos, 'Mestrado · 2.º Ano · PES', `Regência ${r.data.turma} · ${r.data.titulo}`, '/mestrado/2-ano/pes/gestao-e-registo/');
   }
