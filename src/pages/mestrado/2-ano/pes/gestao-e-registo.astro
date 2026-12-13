@@ -16,13 +16,12 @@ const copia = copiaMaisRecente();
 const atualizado = copia?.criadoEm ? new Date(copia.criadoEm) : null;
 ---
 <PaginaInterna titulo={titulo} sobretitulo="PES · 2" introducao={a?.data.subtitulo} acento="salvia" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: titulo }]}>
-  <section class="seccao">
+  <section class="seccao" aria-labelledby="t-painel">
     <div class="contentor pilha">
-      <div class="cartao painel-app">
+      <div class="painel-cabecalho">
         <div>
-          <p class="sobretitulo">Aplicação Gestão da PES</p>
-          <h2>Painel de acompanhamento da PES</h2>
-          <p>Horas de prática letiva, regências, aulas supervisionadas, calendário, registo de aulas, atividades e reflexões, tal como registados na aplicação de gestão da PES. Versão de consulta, só de leitura.</p>
+          <h2 id="t-painel">Painel de acompanhamento da PES</h2>
+          <p>Horas de prática letiva, regências, aulas supervisionadas, calendário, atividades extracurriculares, reflexões e turmas, tal como registados na aplicação de gestão da PES. Versão de consulta, só de leitura.</p>
           {atualizado ? (
             <p class="meta">Dados atualizados a <time datetime={atualizado.toISOString()}>{atualizado.toLocaleString('pt-PT', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Lisbon' })}</time></p>
           ) : (
@@ -30,21 +29,27 @@ const atualizado = copia?.criadoEm ? new Date(copia.criadoEm) : null;
           )}
         </div>
         {copia && (
-          <a class="botao botao--primario" href={url('/aplicacoes/gestao-pes/')}>
-            <Icone nome="ecra" />Abrir o painel
+          <a class="botao" href={url('/aplicacoes/gestao-pes/')}>
+            <Icone nome="ecra" />Abrir em ecrã inteiro
           </a>
         )}
       </div>
+      {copia ? (
+        <div class="painel-app">
+          <iframe src={url('/aplicacoes/gestao-pes/')} title="Aplicação Gestão da PES (versão de consulta)" loading="lazy"></iframe>
+        </div>
+      ) : (
+        <EstadoVazio titulo="Dados ainda não publicados" nivel={3}><p>O painel da Gestão da PES será apresentado aqui depois de publicada a primeira cópia dos dados.</p></EstadoVazio>
+      )}
     </div>
   </section>
+  {regs.length > 0 && (
   <section class="seccao seccao--alternada" aria-labelledby="t-regencias">
     <div class="contentor">
       <h2 id="t-regencias">Registo das regências</h2>
       <Prosa texto={a?.body} class="registo-intro" />
       {
-        regs.length === 0 ? (
-          <EstadoVazio titulo="Ainda não há regências registadas" />
-        ) : (
+        (
           <ol class="regencias">
             {regs.map((r) => (
               <li class="cartao regencia" id={slugDe(r)}>
@@ -66,10 +71,14 @@ const atualizado = copia?.criadoEm ? new Date(copia.criadoEm) : null;
       }
     </div>
   </section>
+  )}
 </PaginaInterna>
 <style>
-  .painel-app { display: flex; flex-wrap: wrap; gap: var(--e-5); align-items: flex-end; justify-content: space-between; background: var(--cor-salvia); }
-  .painel-app > div { max-width: 62ch; }
+  .painel-cabecalho { display: flex; flex-wrap: wrap; gap: var(--e-4); align-items: flex-end; justify-content: space-between; }
+  .painel-cabecalho > div { max-width: 68ch; }
+  .painel-cabecalho h2 { font-size: var(--titulo-3); margin-bottom: var(--e-2); }
+  .painel-app { border: 1px solid var(--cor-linha-suave); border-radius: var(--raio-s); overflow: hidden; background: #f3f5f8; box-shadow: 0 8px 24px rgb(0 0 0 / .06); }
+  .painel-app iframe { display: block; width: 100%; height: min(88vh, 960px); min-height: 640px; border: 0; }
   .painel-app h2 { font-size: var(--titulo-3); margin-top: var(--e-2); }
   :global(.registo-intro) { margin-bottom: var(--e-6); }
   .regencias { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-5); }
