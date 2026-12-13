@@ -4,6 +4,11 @@
 # ficheiros Markdown/YAML/JSON guardados no repositório.
 
 media:
+  - name: gestao-pes
+    label: "Gestão da PES (cópias de segurança)"
+    input: dados/gestao-pes
+    output: /dados/gestao-pes
+    extensions: [json]
   - name: imagens
     label: Imagens
     input: public/imagens
@@ -458,53 +463,3 @@ content:
           - { name: titulo, label: Título, type: string }
           - { name: texto, label: Texto introdutório, type: text }
           - { name: alturaIncorporado, label: Altura do formulário incorporado (px), type: number }
-      - name: pes
-        label: Indicadores da PES (exportação)
-        type: file
-        path: dados/pes.json
-        format: json
-        fields:
-          - { name: publicar, label: Publicar indicadores, type: boolean, default: false, description: "Só publique dados agregados e verificados. Nunca dados de alunos." }
-          - { name: fonte, label: Fonte, type: string }
-          - { name: atualizadoEm, label: Atualizado em, type: date }
-          - name: indicadores
-            label: Indicadores
-            type: object
-            list: true
-            fields:
-              - { name: rotulo, label: Rótulo, type: string, required: true }
-              - { name: valor, label: Valor, type: number, required: true }
-              - { name: unidade, label: Unidade, type: string }
-              - name: formato
-                label: Formato
-                type: select
-                options: { values: [{ value: numero, label: Número }, { value: minutos, label: "Minutos (mostra horas e minutos)" }, { value: percentagem, label: Percentagem }] }
-              - { name: descricao, label: Descrição, type: string }
-          - name: progresso
-            label: Progresso face às metas
-            type: object
-            list: true
-            fields:
-              - { name: rotulo, label: Rótulo, type: string, required: true }
-              - { name: valor, label: Valor atual, type: number, required: true }
-              - { name: meta, label: Meta, type: number, required: true }
-              - { name: unidade, label: Unidade, type: string }
-              - name: formato
-                label: Formato
-                type: select
-                options: { values: [{ value: numero, label: Número }, { value: minutos, label: "Minutos (mostra horas e minutos)" }, { value: percentagem, label: Percentagem }] }
-              - { name: descricao, label: Descrição, type: string }
-          - name: distribuicao
-            label: Distribuição temporal (gráfico)
-            type: object
-            fields:
-              - { name: titulo, label: Título, type: string }
-              - { name: unidade, label: Unidade, type: string }
-              - name: series
-                label: Valores
-                type: object
-                list: true
-                fields:
-                  - { name: rotulo, label: Rótulo (ex. mês), type: string }
-                  - { name: valor, label: Valor, type: number }
-          - { name: notas, label: Notas, type: text }

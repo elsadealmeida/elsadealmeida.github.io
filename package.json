@@ -5,8 +5,8 @@
   "private": true,
   "description": "Portefólio académico e profissional de Elsa Almeida — Ensino de História",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "dev": "node ferramentas/preparar-app-pes.mjs && astro dev",
+    "build": "node ferramentas/preparar-app-pes.mjs && astro build && pagefind --site dist",
     "preview": "astro preview",
     "verificar": "astro check && node ferramentas/verificar-conteudos.mjs",
     "astro": "astro"

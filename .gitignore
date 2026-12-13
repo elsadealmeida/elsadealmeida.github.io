@@ -16,3 +16,6 @@ Thumbs.db
 *.pem
 respostas-feedback*
 privado/
+
+# Gerado por ferramentas/preparar-app-pes.mjs
+public/aplicacoes/gestao-pes/index.html

@@ -1,20 +1,40 @@
 ---
 import PaginaInterna from '../../../../layouts/PaginaInterna.astro';
 import Prosa from '../../../../components/Prosa.astro';
-import PainelPES from '../../../../components/PainelPES.astro';
+import Icone from '../../../../components/Icone.astro';
 import ListaDocumentos from '../../../../components/ListaDocumentos.astro';
 import EstadoVazio from '../../../../components/EstadoVazio.astro';
 import { apresentacao, regencias, slugDe } from '../../../../utils/conteudos';
 import { dataCurta, dataISO } from '../../../../utils/datas';
+import { copiaMaisRecente } from '../../../../utils/gestao-pes';
+import { url } from '../../../../utils/url';
 
 const a = await apresentacao('mestrado/2-ano/pes/gestao-e-registo');
 const regs = await regencias();
 const titulo = a?.data.titulo ?? 'Gestão e registo da PES';
+const copia = copiaMaisRecente();
+const atualizado = copia?.criadoEm ? new Date(copia.criadoEm) : null;
 ---
 <PaginaInterna titulo={titulo} sobretitulo="PES · 2" introducao={a?.data.subtitulo} acento="salvia" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: titulo }]}>
   <section class="seccao">
     <div class="contentor pilha">
-      <PainelPES />
+      <div class="cartao painel-app">
+        <div>
+          <p class="sobretitulo">Aplicação Gestão da PES</p>
+          <h2>Painel de acompanhamento da PES</h2>
+          <p>Horas de prática letiva, regências, aulas supervisionadas, calendário, registo de aulas, atividades e reflexões, tal como registados na aplicação de gestão da PES. Versão de consulta, só de leitura.</p>
+          {atualizado ? (
+            <p class="meta">Dados atualizados a <time datetime={atualizado.toISOString()}>{atualizado.toLocaleString('pt-PT', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Lisbon' })}</time></p>
+          ) : (
+            <p class="meta">Dados ainda não publicados</p>
+          )}
+        </div>
+        {copia && (
+          <a class="botao botao--primario" href={url('/aplicacoes/gestao-pes/')}>
+            <Icone nome="ecra" />Abrir o painel
+          </a>
+        )}
+      </div>
     </div>
   </section>
   <section class="seccao seccao--alternada" aria-labelledby="t-regencias">
@@ -48,6 +68,9 @@ const titulo = a?.data.titulo ?? 'Gestão e registo da PES';
   </section>
 </PaginaInterna>
 <style>
+  .painel-app { display: flex; flex-wrap: wrap; gap: var(--e-5); align-items: flex-end; justify-content: space-between; background: var(--cor-salvia); }
+  .painel-app > div { max-width: 62ch; }
+  .painel-app h2 { font-size: var(--titulo-3); margin-top: var(--e-2); }
   :global(.registo-intro) { margin-bottom: var(--e-6); }
   .regencias { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-5); }
   .regencia__topo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); margin-bottom: var(--e-3); }

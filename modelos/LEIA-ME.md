@@ -19,4 +19,3 @@ Para criar um conteúdo novo sem o Pages CMS:
 | `regencia-pes.md` | `conteudos/mestrado/2-ano/pes/regencias/` |
 | `recurso-digital.md` | `conteudos/recursos-digitais/` |
 | `categoria-diario.yml` | `dados/categorias-diario/` |
-| `pes-exemplo.json` | (apenas referência do formato de `dados/pes.json`; os valores são fictícios) |

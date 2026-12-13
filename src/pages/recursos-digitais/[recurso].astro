@@ -11,7 +11,7 @@ import Prosa from '../../components/Prosa.astro';
 import ListaDocumentos from '../../components/ListaDocumentos.astro';
 import Icone from '../../components/Icone.astro';
 import { recursos, slugDe, type Recurso } from '../../utils/conteudos';
-import { url } from '../../utils/url';
+import { url, ehExterna } from '../../utils/url';
 
 export async function getStaticPaths() {
   return (await recursos()).map((r) => ({ params: { recurso: slugDe(r) }, props: { r } }));
@@ -30,6 +30,8 @@ const blocos = [
   { t: 'Fundamentação pedagógica', v: d.fundamentacao },
 ].filter((b) => b.v);
 const int = d.integracao;
+const intExterna = !!int.url && ehExterna(int.url);
+const intHref = int.url ? (intExterna ? int.url : url(int.url)) : '';
 ---
 <PaginaInterna titulo={d.nome} sobretitulo="Recursos Digitais" introducao={d.resumo} acento={educativo ? 'lavanda' : 'areia'} imagem={d.capa}
   migalhas={[{ rotulo: 'Recursos Digitais', href: '/recursos-digitais/' }, { rotulo: d.nome }]}>
@@ -45,8 +47,8 @@ const int = d.integracao;
       {int.modo === 'incorporada' && int.url && (
         <section>
           <h2>Utilizar {d.nome}</h2>
-          <div class="incorporado"><iframe src={int.url} title={d.nome} loading="lazy" style={`height:${int.altura ?? 720}px`} /></div>
-          <p><a href={int.url} target="_blank" rel="noopener noreferrer">Abrir {d.nome} num novo separador</a></p>
+          <div class="incorporado"><iframe src={intHref} title={d.nome} loading="lazy" style={`height:${int.altura ?? 720}px`} /></div>
+          <p><a href={intHref} target="_blank" rel="noopener noreferrer">Abrir {d.nome} num novo separador</a></p>
         </section>
       )}
       {int.modo === 'pendente' && (
@@ -73,7 +75,7 @@ const int = d.integracao;
               <li><a class="botao botao--primario" href={url(l.url)} target="_blank" rel="noopener noreferrer"><Icone nome="externo" />{l.texto}<span class="sr-only"> (abre num novo separador)</span></a></li>
             ))}
             {d.ligacoes.length === 0 && int.url && (
-              <li><a class="botao botao--primario" href={int.url} target="_blank" rel="noopener noreferrer"><Icone nome="externo" />Abrir {d.nome}<span class="sr-only"> (abre num novo separador)</span></a></li>
+              <li>{intExterna ? <a class="botao botao--primario" href={intHref} target="_blank" rel="noopener noreferrer"><Icone nome="externo" />Abrir {d.nome}<span class="sr-only"> (abre num novo separador)</span></a> : <a class="botao botao--primario" href={intHref}><Icone nome="ecra" />Abrir {d.nome}</a>}</li>
             )}
           </ul>
           {d.capa && (

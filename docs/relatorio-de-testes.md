@@ -32,11 +32,12 @@ Testes executados sobre o site compilado (`npm run build` + `astro preview`), na
 | Pesquisa Pagefind devolve resultados («escravatura») | ✅ |
 | Rascunho (`publicado: false`) ausente da listagem, pesquisa, RSS e mapa do site | ✅ |
 | Pré-visualização de PDF abre (carregamento diferido) | ✅ |
-| Dashboard da PES com dados de exemplo: indicadores, metas, gráfico, tabela | ✅ (inspeção visual) |
-| Dashboard da PES sem dados: estado vazio informativo | ✅ |
+| Versão de consulta da app Gestão da PES (cópia de teste com 330 aulas): faixa «só leitura», registos abrem sem campos editáveis e só com «Fechar», botões de criação ocultos, 0 pedidos externos, 0 erros na consola | ✅ |
+| Omissão automática de nomes de alunos em `dados.json` (3 ocorrências na cópia de teste) | ✅ |
+| Painel da PES sem cópia publicada: cartão «Dados ainda não publicados» e aviso na app | ✅ |
 | Feedback com `ativo: false`: nenhuma secção nem botão fictício | ✅ |
 
-Os dados de teste (5 publicações, 1 atividade, 1 trabalho de seminário, indicadores PES de exemplo) foram
+Os dados de teste (5 publicações, 1 atividade, 1 trabalho de seminário, cópia de segurança da app PES, não publicada) foram
 **removidos** após os testes; o repositório contém apenas conteúdo real.
 
 ## Problemas encontrados e corrigidos

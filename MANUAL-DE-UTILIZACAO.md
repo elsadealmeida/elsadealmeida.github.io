@@ -135,10 +135,13 @@ Regências: *PES — Regências* › **Add an entry**.
 docente*), descrição, imagens com texto alternativo, documentação e ligações. Em *Integração*:
 `pendente`, `ligacao` ou `incorporada` (ver `docs/integracao-de-aplicacoes.md`).
 
-### 2.12 Atualizar os dados públicos da PES
-1. Na aplicação Gestão da PES, exporte os **dados agregados** (sem alunos).
-2. *Configuração › Indicadores da PES* (ou substitua `dados/pes.json`), no formato de `modelos/pes-exemplo.json`.
-3. Ligue **Publicar indicadores**. Enquanto desligado, a página mostra «Dados ainda não publicados».
+### 2.12 Atualizar o painel da PES (versão de consulta)
+1. Na aplicação Gestão da PES: *Relatórios e exportação › Cópia de segurança e restauro › Descarregar cópia (.json)*.
+2. No Pages CMS, abra a biblioteca **Gestão da PES (cópias de segurança)** e carregue o ficheiro
+   (ou, no GitHub, *Add file › Upload files* na pasta `dados/gestao-pes/`).
+3. Em 1–2 minutos o painel do site mostra os novos dados. É sempre usada a cópia mais recente.
+4. **Tudo o que está na cópia fica público.** Nomes a seguir a «aluno/aluna/alunos/alunas» são omitidos
+   automaticamente, mas reveja os registos antes de exportar (ver `docs/integracao-de-aplicacoes.md`).
 
 ---
 

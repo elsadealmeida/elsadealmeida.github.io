@@ -14,10 +14,10 @@ funcionalidades: []
 imagens: []
 documentacao: []
 ligacoes: []
-estado: "Integração no portefólio em preparação"
+estado: "Versão de consulta publicada no portefólio (só leitura)"
 versao: ""
 integracao:
-  modo: "pendente"
-  url: ""
+  modo: "ligacao"
+  url: "/aplicacoes/gestao-pes/"
 ---
-A aplicação Gestão da PES é a fonte principal dos registos da Prática de Ensino Supervisionada. Os dados públicos e agregados são apresentados em [Gestão e registo da PES](/mestrado/2-ano/pes/gestao-e-registo/).
+A aplicação Gestão da PES é a fonte principal dos registos da Prática de Ensino Supervisionada. O portefólio inclui uma versão de consulta (só leitura) da aplicação, atualizada a partir das cópias de segurança exportadas pela própria aplicação. Pode também ser aberta a partir de [Gestão e registo da PES](/mestrado/2-ano/pes/gestao-e-registo/).

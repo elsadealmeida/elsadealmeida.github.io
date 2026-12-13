@@ -1,0 +1,5 @@
+Bibliotecas incluídas sem alterações, para a versão de consulta da aplicação Gestão da PES:
+- React 18.3.1 e React DOM 18.3.1 — MIT License — https://github.com/facebook/react
+- htm 3.1.1 — Apache License 2.0 — https://github.com/developit/htm
+- ExcelJS 4.4.0 — MIT License — https://github.com/exceljs/exceljs
+- IBM Plex Sans, IBM Plex Sans Condensed, IBM Plex Mono — SIL Open Font License 1.1 — https://github.com/IBM/plex

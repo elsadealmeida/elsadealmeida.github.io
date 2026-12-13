@@ -60,7 +60,6 @@ Verificação: `node ferramentas/verificar-contraste.mjs` (todos os pares ≥ 4,
 | `CartaoPublicacao`, `CartaoRecurso` | Cartões do Diário e dos Recursos |
 | `ListaDocumentos` | Documentos com formato, tamanho, autoria, consultar/descarregar, pré-visualização de PDF e ecrã inteiro |
 | `Feedback` | Integração do Google Forms (botão ou incorporado), invisível se não configurado |
-| `PainelPES` | Indicadores agregados da PES, metas, gráfico de barras com tabela alternativa |
 | `EstadoVazio`, `Prosa`, `Cronologia`, `Icone` | Utilitários |
 
 Classes utilitárias principais: `.botao` (`--primario`, `--acento`, `--fantasma`, `--pequeno`), `.cartao`

@@ -1,0 +1,110 @@
+#!/usr/bin/env node
+/**
+ * Gera a versão de consulta (só leitura) da aplicação «Gestão da PES».
+ *
+ * Entrada:  aplicacoes/gestao-pes/original.html  (cópia da aplicação, tal como existe no Claude)
+ * Saída:    public/aplicacoes/gestao-pes/index.html  (gerado; não editar à mão)
+ *
+ * Alterações aplicadas:
+ *  - bibliotecas e tipos de letra servidos pelo próprio site (sem CDN nem Google Fonts);
+ *  - carrega consulta.js, que lê os dados de ./dados.json em vez da base de dados do Claude;
+ *  - formulários abrem só para consulta (campos desativados, sem botões de gravar);
+ *  - qualquer gravação é recusada com uma mensagem.
+ *
+ * Para atualizar a aplicação: substitua original.html pela nova versão e volte a compilar.
+ * Se alguma alteração deixar de encaixar numa versão futura, é mostrado um aviso; os dados
+ * continuam protegidos, porque um site estático não guarda nada do que o visitante faça.
+ */
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const raiz = fileURLToPath(new URL('..', import.meta.url));
+const origem = raiz + 'aplicacoes/gestao-pes/original.html';
+const destinoDir = raiz + 'public/aplicacoes/gestao-pes/';
+const destino = destinoDir + 'index.html';
+
+if (!existsSync(origem)) {
+  console.warn('[gestao-pes] aplicacoes/gestao-pes/original.html não existe; versão de consulta não gerada.');
+  process.exit(0);
+}
+
+let html = readFileSync(origem, 'utf8');
+const avisos = [];
+const MSG = 'Versão de consulta: os dados não podem ser alterados aqui.';
+
+function substituir(descricao, procura, novo, { obrigatorio = false } = {}) {
+  const encontrado = typeof procura === 'string' ? html.includes(procura) : procura.test(html);
+  if (!encontrado) {
+    if (obrigatorio) {
+      console.error(`[gestao-pes] ERRO: não foi possível aplicar «${descricao}».`);
+      process.exit(1);
+    }
+    avisos.push(descricao);
+    return;
+  }
+  html = typeof procura === 'string' ? html.split(procura).join(novo) : html.replace(procura, novo);
+}
+
+// 1. Recursos externos → locais
+substituir('tipos de letra locais',
+  /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\s*<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2[^"]*">/,
+  '<link rel="stylesheet" href="./vendor/fontes.css">');
+substituir('React local', 'https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js', './vendor/react.production.min.js');
+substituir('React DOM local', 'https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js', './vendor/react-dom.production.min.js');
+substituir('htm local', 'https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js', './vendor/htm.umd.js');
+substituir('ExcelJS local', 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js', './vendor/exceljs.min.js');
+
+// 2. Camada de dados só de leitura (obrigatório: tem de vir antes dos scripts da aplicação)
+substituir('camada de dados de consulta',
+  /<script src="[^"]*react\.production\.min\.js"><\/script>/,
+  (m) => `<script src="./consulta.js"></script>\n<meta name="robots" content="noindex">\n${m}`,
+  { obrigatorio: true });
+
+// 3. Título
+substituir('título', '<title>Gestão da PES</title>', '<title>Gestão da PES · consulta · Elsa Almeida</title>');
+
+// 4. Gravações recusadas no próprio Store
+for (const assinatura of ['async guardar(col, registos, opts) {', 'async eliminar(col, registos) {', 'async restaurar(backup) {']) {
+  substituir(`bloquear ${assinatura}`, assinatura, `${assinatura}\n      if (!podeEscrever) { toast(${JSON.stringify(MSG)}, true); return; }`);
+}
+
+// 5. Registos existentes abrem para consulta; criar novos registos é recusado
+substituir('abrir aulas para consulta',
+  "abrirAula: a => { if (!S.podeEscrever) return toast('Tem acesso só de leitura.', true);",
+  `abrirAula: a => { if (!S.podeEscrever && !(a && a.id)) return toast(${JSON.stringify(MSG)}, true);`);
+substituir('abrir atividades para consulta',
+  "abrirExtra: e => { if (!S.podeEscrever) return toast('Tem acesso só de leitura.', true);",
+  `abrirExtra: e => { if (!S.podeEscrever && !(e && e.id)) return toast(${JSON.stringify(MSG)}, true);`);
+substituir('configuração recusada',
+  "guardarConfig: (c, r) => S.podeEscrever ? S.guardarConfig(c, r) : toast('Tem acesso só de leitura.', true)",
+  `guardarConfig: (c, r) => S.podeEscrever ? S.guardarConfig(c, r) : toast(${JSON.stringify(MSG)}, true)`);
+
+// 6. Janelas (formulários) em modo de consulta: campos desativados e só o botão Fechar
+substituir('formulários só de consulta',
+  '<div className="modal-body">${children}</div>\n      ${footer ? html`<footer>${footer}</footer>` : null}',
+  '<div className="modal-body">${Store.podeEscrever ? children : html`<fieldset disabled className="so-consulta">${children}</fieldset>`}</div>\n      ${Store.podeEscrever ? (footer ? html`<footer>${footer}</footer>` : null) : html`<footer><div className="row end"><button className="btn" onClick=${onClose}>Fechar</button></div></footer>`}');
+
+// 6b. Títulos das janelas e botões de criar registos escondidos
+substituir('título da aula', "const titulo = existente ? 'Editar aula'", "const titulo = existente ? (Store.podeEscrever ? 'Editar aula' : 'Aula')");
+substituir('título da atividade', "title=${existente ? 'Editar atividade extracurricular'", "title=${existente ? (Store.podeEscrever ? 'Editar atividade extracurricular' : 'Atividade extracurricular')");
+substituir('esconder botões de novos registos',
+  /<button ([^>]*?)onClick=\$\{\(\) => (abrirAula|abrirExtra)\((\{|Object\.assign\()/g,
+  (_m, attrs, fn, arg) => `<button hidden=\${!Store.podeEscrever} ${attrs}onClick=\${() => ${fn}(${arg}`);
+
+// 7. Faixa informativa com a data dos dados
+substituir('faixa de consulta',
+  '<div className="banner">Tem acesso só de leitura a esta aplicação.</div>',
+  '<div className="banner">Versão de consulta (só leitura)${window.__pesConsulta && window.__pesConsulta.criadoEm ? \' · dados de \' + new Date(window.__pesConsulta.criadoEm).toLocaleString(\'pt-PT\', { dateStyle: \'long\', timeStyle: \'short\' }) : \'\'}.</div>');
+
+// 8. Estilos do modo de consulta
+substituir('estilos de consulta', /<\/style>/,
+  () => '.so-consulta{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:14px}\n.so-consulta input,.so-consulta select,.so-consulta textarea{opacity:1;color:var(--ink);background:var(--sunk);cursor:default;-webkit-text-fill-color:var(--ink)}\n</style>');
+
+mkdirSync(destinoDir, { recursive: true });
+writeFileSync(destino, html);
+if (avisos.length) {
+  console.warn('[gestao-pes] Versão de consulta gerada com avisos (a aplicação original mudou?):');
+  for (const a of avisos) console.warn('  - não aplicado: ' + a);
+} else {
+  console.log('[gestao-pes] Versão de consulta gerada.');
+}
