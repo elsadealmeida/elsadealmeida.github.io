@@ -10,7 +10,7 @@ import sitemap from '@astrojs/sitemap';
  * - Site de projeto (repositório com outro nome): BASE_PATH = /<repositório>.
  * - Domínio próprio no futuro: SITE_URL = https://dominio.pt e BASE_PATH vazio.
  */
-const site = process.env.SITE_URL || 'https://elsadealmeida.github.io';
+const site = process.env.SITE_URL || 'https://professoraelsa.com';
 const base = process.env.BASE_PATH || '/';
 
 export default defineConfig({

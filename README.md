@@ -60,7 +60,7 @@ Verificações: `npm run verificar` (tipos e conteúdos).
 2. No repositório: **Settings › Pages › Build and deployment › Source: GitHub Actions**.
 3. Cada alteração no ramo `main` publica o site em 1–2 minutos (separador **Actions**).
 4. Atualize `repositorio` em `dados/configuracao-site.yml` e a ligação de privacidade em
-   `ferramentas/criar-formulario-feedback.gs`, se o endereço for diferente de `https://elsadealmeida.github.io/`.
+   `ferramentas/criar-formulario-feedback.gs`, se o endereço for diferente de `https://professoraelsa.com/`.
 
 ## Documentação
 

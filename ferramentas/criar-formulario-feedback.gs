@@ -15,7 +15,7 @@
  * ficam exclusivamente no Google Forms e na folha de cálculo privada.
  */
 
-var LIGACAO_PRIVACIDADE = 'https://elsadealmeida.github.io/privacidade/'; // atualize se o endereço do site mudar
+var LIGACAO_PRIVACIDADE = 'https://professoraelsa.com/privacidade/'; // atualize se o endereço do site mudar
 
 function criarFormularioFeedback() {
   var form = FormApp.create('Portefólio Elsa Almeida — Feedback');

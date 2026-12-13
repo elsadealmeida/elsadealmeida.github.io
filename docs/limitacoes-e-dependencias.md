@@ -44,3 +44,13 @@ Sem bases de dados, *backend*, autenticação, publicidade ou rastreamento. Cust
 | 10 | Exportar respostas dos formulários Wix; só depois decidir sobre o Wix | Wix |
 | 11 | Endereços públicos da Gestão da PES e da Dashboard do Professor | `docs/integracao-de-aplicacoes.md` |
 | 12 | Testes em leitores de ecrã e dispositivos reais; teste final do Google Forms | `docs/relatorio-de-testes.md` |
+
+## Domínio próprio: professoraelsa.com
+
+- **Registo:** Cloudflare (renovação anual; manter a renovação automática ativa).
+- **DNS (na Cloudflare, com o proxy desligado — «DNS only», nuvem cinzenta):**
+  - `A  @  185.199.108.153`, `A  @  185.199.109.153`, `A  @  185.199.110.153`, `A  @  185.199.111.153`
+  - `CNAME  www  elsadealmeida.github.io`
+- **GitHub:** Settings › Pages › Custom domain = `professoraelsa.com`, com «Enforce HTTPS» ativo.
+- O endereço usado na compilação vem automaticamente das definições do GitHub Pages
+  (`SITE_URL` no fluxo de publicação). O antigo `elsadealmeida.github.io` redireciona para o domínio.
