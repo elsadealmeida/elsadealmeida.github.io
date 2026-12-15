@@ -24,7 +24,7 @@ const vazio = !d || (!d.documento && blocos.length === 0 && d.evidencias.length 
           <p>O Plano de Formação será disponibilizado nesta página, com o documento original, os objetivos formativos e os balanços reflexivos ao longo do estágio.</p>
         </EstadoVazio>
       )}
-      {d?.documento && <ListaDocumentos documentos={[{ titulo: 'Plano de Formação (documento original)', ficheiro: d.documento, etiquetas: [], coautoria: false } as any]} nivel={2} />}
+      {d?.documento && <ListaDocumentos documentos={[d.documento]} nivel={2} />}
       <Prosa texto={p?.body} />
       {blocos.map((b) => (<section><h2>{b.t}</h2><Prosa texto={b.v} /></section>))}
       {d && d.evidencias.length > 0 && (<section><h2>Evidências</h2><ListaDocumentos documentos={d.evidencias} /></section>)}

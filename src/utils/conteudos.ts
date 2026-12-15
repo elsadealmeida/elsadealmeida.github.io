@@ -167,7 +167,7 @@ export async function biblioteca() {
   const plano = (await getCollection('pesPlano'))[0];
   if (plano) {
     const docs = [...plano.data.evidencias];
-    if (plano.data.documento) docs.unshift({ titulo: 'Plano de Formação', ficheiro: plano.data.documento } as Documento);
+    if (plano.data.documento) docs.unshift(plano.data.documento);
     add(docs, 'Mestrado · 2.º Ano · PES', 'Plano de Formação', '/mestrado/2-ano/pes/plano-de-formacao/');
   }
   const pratica = (await getCollection('pesPratica'))[0];

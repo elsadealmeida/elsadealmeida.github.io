@@ -9,7 +9,8 @@
     "build": "node ferramentas/preparar-app-pes.mjs && node ferramentas/preparar-app-dashboard.mjs && astro build && pagefind --site dist",
     "preview": "astro preview",
     "verificar": "astro check && node ferramentas/verificar-conteudos.mjs",
-    "astro": "astro"
+    "astro": "astro",
+    "testar:cms": "node ferramentas/testar-pages-cms.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -25,5 +26,8 @@
     "marked": "^18.4.1",
     "pagefind": "^1.6.0",
     "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
   }
 }

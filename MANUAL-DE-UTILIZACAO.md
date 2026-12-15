@@ -175,3 +175,10 @@ Resumo:
 | Verificar permissões e privacidade | §3 e §8; a folha deve estar partilhada só consigo |
 
 **Nunca** coloque no site o endereço de edição do formulário nem o da folha de cálculo.
+
+## Se uma alteração feita no Pages CMS não aparecer no site
+
+1. A alteração fica sempre guardada no GitHub; o site é que é publicado de novo a seguir (7 a 10 minutos).
+2. Se a publicação falhar, o site **continua no ar com a versão anterior** — nada fica partido para quem o visita.
+3. Para ver o estado: no GitHub, separador **Actions** › **Publicar portefólio** (✅ publicado, ❌ falhou). O GitHub envia também um email quando uma publicação falha.
+4. Antes de cada publicação, o teste `npm run testar:cms` simula o que o Pages CMS grava em todos os campos (preenchidos e vazios) e confirma que o site aceita tudo.

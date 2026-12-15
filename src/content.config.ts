@@ -29,12 +29,46 @@ const numeroOpcional = z
   .nullish()
   .transform((v) => (v === null || v === undefined || v === '' ? undefined : Number(v)));
 
+/**
+ * Texto que a página precisa (títulos, nomes, ...): aceita vazio/null/números vindos do Pages CMS
+ * e devolve sempre texto (vazio, se não houver nada), para a compilação nunca falhar.
+ */
+const texto = z
+  .union([z.string(), z.number()])
+  .nullish()
+  .transform((v) => (v === null || v === undefined ? '' : String(v)));
+const textoOu = (omissao: string) =>
+  z
+    .union([z.string(), z.number()])
+    .nullish()
+    .transform((v) => (v === null || v === undefined || String(v).trim() === '' ? omissao : String(v)));
+
+/** Número com valor por omissão: aceita vazio/null/texto vindos do Pages CMS. */
+const numeroCom = (omissao: number, min = -Infinity, max = Infinity) =>
+  z
+    .union([z.number(), z.string()])
+    .nullish()
+    .transform((v) => {
+      const n = v === null || v === undefined || v === '' ? NaN : Number(v);
+      return Number.isNaN(n) ? omissao : Math.min(max, Math.max(min, n));
+    });
+
+/** Sim/não com valor por omissão: aceita vazio/null vindos do Pages CMS. */
+const simNao = (omissao: boolean) =>
+  z
+    .union([z.boolean(), z.string()])
+    .nullish()
+    .transform((v) => (v === null || v === undefined || v === '' ? omissao : v === true || v === 'true'));
+
 /** Lista opcional: aceita null e devolve sempre uma lista. */
 const lista = <T extends z.ZodType>(item: T) =>
-  z
-    .array(item)
-    .nullish()
-    .transform((v) => v ?? []);
+  z.preprocess(
+    (v) => (Array.isArray(v) ? v.filter((x) => x !== null && x !== undefined && x !== '') : v),
+    z
+      .array(item)
+      .nullish()
+      .transform((v) => v ?? []),
+  );
 
 /** Datas: aceita 2026-11-04, 2026-11-04T10:00 ou objetos Date. */
 const dataOpcional = z
@@ -57,7 +91,7 @@ const dataObrigatoria = z.union([z.string(), z.date()]).transform((v, ctx) => {
 
 /** Documento, apresentação ou ligação associados a um conteúdo. */
 export const documento = z.object({
-  titulo: z.string(),
+  titulo: texto,
   descricao: textoOpcional,
   /** Caminho de um ficheiro do site, por exemplo /documentos/.../plano.pdf */
   ficheiro: textoOpcional,
@@ -67,17 +101,17 @@ export const documento = z.object({
   data: dataOpcional,
   autoria: textoOpcional,
   coautoria: z.boolean().nullish().transform((v) => v ?? false),
-  etiquetas: lista(z.string()),
+  etiquetas: lista(texto),
   versao: textoOpcional,
   /** Nota de acesso, por exemplo «Documento anonimizado». */
   acesso: textoOpcional,
 });
 
-const ligacao = z.object({ texto: z.string(), url: z.string() });
-const imagemComAlt = z.object({ imagem: z.string(), alt: z.string(), legenda: textoOpcional });
+const ligacao = z.object({ texto: texto, url: texto });
+const imagemComAlt = z.object({ imagem: texto, alt: texto, legenda: textoOpcional });
 const periodo = z.object({
-  periodo: z.string(),
-  titulo: z.string(),
+  periodo: texto,
+  titulo: texto,
   instituicao: textoOpcional,
   descricao: textoOpcional,
 });
@@ -88,36 +122,36 @@ const home = defineCollection({
   loader: glob({ pattern: 'home.md', base: './conteudos' }),
   schema: z.object({
     saudacao: textoOpcional,
-    titulo: z.string(),
+    titulo: texto,
     identificacao: textoOpcional,
     fotografia: textoOpcional,
     fotografiaAlt: textoOpcional,
     botoes: lista(ligacao),
     destaques: lista(
       z.object({
-        titulo: z.string(),
+        titulo: texto,
         descricao: textoOpcional,
-        ligacao: z.string(),
+        ligacao: texto,
         etiqueta: textoOpcional,
       }),
     ),
-    numeroPublicacoesRecentes: z.number().int().min(0).max(12).default(3),
+    numeroPublicacoesRecentes: numeroCom(3, 0, 12),
   }),
 });
 
 const sobre = defineCollection({
   loader: glob({ pattern: 'sobre-mim.md', base: './conteudos' }),
   schema: z.object({
-    titulo: z.string(),
+    titulo: texto,
     resumo: textoOpcional,
     fotografia: textoOpcional,
     fotografiaAlt: textoOpcional,
-    principios: lista(z.object({ titulo: z.string(), texto: z.string() })),
+    principios: lista(z.object({ titulo: texto, texto: texto })),
     filosofia: textoOpcional,
     formacao: lista(periodo),
     experiencia: lista(periodo),
-    envolvimento: lista(z.object({ titulo: z.string(), descricao: textoOpcional })),
-    competencias: lista(z.object({ area: z.string(), itens: lista(z.string()) })),
+    envolvimento: lista(z.object({ titulo: texto, descricao: textoOpcional })),
+    competencias: lista(z.object({ area: texto, itens: lista(texto) })),
   }),
 });
 
@@ -129,7 +163,7 @@ const apresentacoes = defineCollection({
     generateId: ({ entry }) => entry.replace(/\/?_apresentacao\.md$/, '') || 'raiz',
   }),
   schema: z.object({
-    titulo: z.string(),
+    titulo: texto,
     subtitulo: textoOpcional,
     instituicao: textoOpcional,
   }),
@@ -140,14 +174,14 @@ const apresentacoes = defineCollection({
 const unidades = defineCollection({
   loader: glob({ pattern: '*-semestre/[!_]*.md', base: './conteudos/mestrado/1-ano' }),
   schema: z.object({
-    nome: z.string(),
-    ordem: z.number().default(99),
-    publicado: z.boolean().default(true),
+    nome: texto,
+    ordem: numeroCom(99),
+    publicado: simNao(true),
     anoLetivo: textoOpcional,
-    docentes: lista(z.string()),
+    docentes: lista(texto),
     ects: numeroOpcional,
     classificacao: textoOpcional.or(z.number().transform(String)),
-    mostrarClassificacao: z.boolean().default(false),
+    mostrarClassificacao: simNao(false),
     resumo: textoOpcional,
     imagem: textoOpcional,
     imagemAlt: textoOpcional,
@@ -159,40 +193,40 @@ const unidades = defineCollection({
     ligacoes: lista(ligacao),
     reflexao: textoOpcional,
     contributo: textoOpcional,
-    referencias: lista(z.string()),
-    feedback: z.boolean().default(true),
+    referencias: lista(texto),
+    feedback: simNao(true),
   }),
 });
 
 const seminario = defineCollection({
   loader: glob({ pattern: '[!_]*.md', base: './conteudos/mestrado/2-ano/seminario' }),
   schema: z.object({
-    titulo: z.string(),
+    titulo: texto,
     data: dataOpcional,
     tipo: textoOpcional,
     descricao: textoOpcional,
-    autoria: lista(z.string()),
+    autoria: lista(texto),
     documentos: lista(documento),
-    referencias: lista(z.string()),
-    publicado: z.boolean().default(true),
+    referencias: lista(texto),
+    publicado: simNao(true),
   }),
 });
 
 const pesContextualizacao = defineCollection({
   loader: glob({ pattern: 'contextualizacao.md', base: './conteudos/mestrado/2-ano/pes' }),
   schema: z.object({
-    titulo: z.string(),
+    titulo: texto,
     nucleos: lista(
       z.object({
-        escola: z.string(),
+        escola: texto,
         localidade: textoOpcional,
         anoLetivo: textoOpcional,
         periodoIntervencao: textoOpcional,
-        orientacao: lista(z.string()),
+        orientacao: lista(texto),
         contexto: textoOpcional,
         turmas: lista(
           z.object({
-            designacao: z.string(),
+            designacao: texto,
             disciplina: textoOpcional,
             caracterizacao: textoOpcional,
           }),
@@ -206,20 +240,20 @@ const pesContextualizacao = defineCollection({
 const pesPlano = defineCollection({
   loader: glob({ pattern: 'plano-de-formacao.md', base: './conteudos/mestrado/2-ano/pes' }),
   schema: z.object({
-    titulo: z.string(),
-    documento: textoOpcional,
+    titulo: texto,
+    documento: z.preprocess((v) => (v === '' || v === null ? undefined : v), documento.optional()),
     objetivos: textoOpcional,
     competencias: textoOpcional,
     estrategias: textoOpcional,
     evidencias: lista(documento),
-    balancos: lista(z.object({ data: dataOpcional, titulo: z.string(), texto: z.string() })),
+    balancos: lista(z.object({ data: dataOpcional, titulo: texto, texto: texto })),
   }),
 });
 
 const pesPratica = defineCollection({
   loader: glob({ pattern: 'pratica-letiva-autonoma.md', base: './conteudos/mestrado/2-ano/pes' }),
   schema: z.object({
-    titulo: z.string(),
+    titulo: texto,
     subtitulo: textoOpcional,
     documentos: lista(documento),
     reflexao: textoOpcional,
@@ -229,7 +263,7 @@ const pesPratica = defineCollection({
 const pesAtividades = defineCollection({
   loader: glob({ pattern: '[!_]*.md', base: './conteudos/mestrado/2-ano/pes/atividades' }),
   schema: z.object({
-    titulo: z.string(),
+    titulo: texto,
     data: dataObrigatoria,
     contexto: textoOpcional,
     descricao: textoOpcional,
@@ -239,7 +273,7 @@ const pesAtividades = defineCollection({
     fotografias: lista(imagemComAlt),
     evidencias: lista(documento),
     reflexao: textoOpcional,
-    publicado: z.boolean().default(true),
+    publicado: simNao(true),
   }),
 });
 
@@ -251,8 +285,8 @@ const pesAtividades = defineCollection({
 const pesRegencias = defineCollection({
   loader: glob({ pattern: '[!_]*.md', base: './conteudos/mestrado/2-ano/pes/regencias' }),
   schema: z.object({
-    titulo: z.string(),
-    aulas: lista(z.string()),
+    titulo: texto,
+    aulas: lista(texto),
     tema: textoOpcional,
     subtema: textoOpcional,
     plano: lista(documento),
@@ -263,7 +297,7 @@ const pesRegencias = defineCollection({
     heteroavaliacao: textoOpcional,
     muda: textoOpcional,
     notaTurmas: textoOpcional,
-    publicado: z.boolean().default(true),
+    publicado: simNao(true),
   }),
 });
 
@@ -272,30 +306,30 @@ const pesRegencias = defineCollection({
 const diario = defineCollection({
   loader: glob({ pattern: '[!_]*.md', base: './conteudos/diario-de-bordo' }),
   schema: z.object({
-    titulo: z.string(),
+    titulo: texto,
     data: dataObrigatoria,
     resumo: textoOpcional,
     categoria: textoOpcional,
-    etiquetas: lista(z.string()),
+    etiquetas: lista(texto),
     imagem: textoOpcional,
     imagemAlt: textoOpcional,
-    publicado: z.boolean().default(false),
-    destaque: z.boolean().default(false),
+    publicado: simNao(false),
+    destaque: simNao(false),
     observar: textoOpcional,
     interpretar: textoOpcional,
     problematizar: textoOpcional,
     reformular: textoOpcional,
     documentos: lista(documento),
-    referencias: lista(z.string()),
+    referencias: lista(texto),
   }),
 });
 
 const categorias = defineCollection({
   loader: glob({ pattern: '*.yml', base: './dados/categorias-diario' }),
   schema: z.object({
-    nome: z.string(),
+    nome: texto,
     descricao: textoOpcional,
-    ordem: z.number().default(99),
+    ordem: numeroCom(99),
   }),
 });
 
@@ -304,18 +338,18 @@ const categorias = defineCollection({
 const recursos = defineCollection({
   loader: glob({ pattern: '[!_]*.md', base: './conteudos/recursos-digitais' }),
   schema: z.object({
-    nome: z.string(),
+    nome: texto,
     categoria: z.enum(['recurso-educativo', 'ferramenta-gestao']),
-    resumo: z.string(),
-    ordem: z.number().default(99),
-    publicado: z.boolean().default(true),
-    destaque: z.boolean().default(false),
+    resumo: texto,
+    ordem: numeroCom(99),
+    publicado: simNao(true),
+    destaque: simNao(false),
     capa: textoOpcional,
     capaAlt: textoOpcional,
     finalidade: textoOpcional,
     fundamentacao: textoOpcional,
     destinatarios: textoOpcional,
-    funcionalidades: lista(z.string()),
+    funcionalidades: lista(texto),
     imagens: lista(imagemComAlt),
     documentacao: lista(documento),
     ligacoes: lista(ligacao),
@@ -324,7 +358,7 @@ const recursos = defineCollection({
     /** Integração futura das aplicações: pendente | ligacao | incorporada */
     integracao: z
       .object({
-        modo: z.enum(['pendente', 'ligacao', 'incorporada']).default('pendente'),
+        modo: z.preprocess((v) => (v === '' || v === null ? undefined : v), z.enum(['pendente', 'ligacao', 'incorporada']).default('pendente')),
         url: textoOpcional,
         altura: numeroOpcional,
       })
@@ -338,15 +372,15 @@ const recursos = defineCollection({
 const configuracao = defineCollection({
   loader: glob({ pattern: 'configuracao-site.yml', base: './dados' }),
   schema: z.object({
-    nomeSite: z.string(),
-    nome: z.string(),
-    identificacao: z.string(),
-    descricao: z.string(),
+    nomeSite: texto,
+    nome: texto,
+    identificacao: texto,
+    descricao: texto,
     localidade: textoOpcional,
     anoDireitos: textoOpcional,
     direitos: textoOpcional,
     repositorio: textoOpcional,
-    mostrarRepositorio: z.boolean().default(false),
+    mostrarRepositorio: simNao(false),
     imagemPartilha: textoOpcional,
   }),
 });
@@ -355,7 +389,7 @@ const contactos = defineCollection({
   loader: glob({ pattern: 'contactos.yml', base: './dados' }),
   schema: z.object({
     email: textoOpcional,
-    mostrarEmail: z.boolean().default(true),
+    mostrarEmail: simNao(true),
     linkedin: textoOpcional,
     curriculo: textoOpcional,
     localidade: textoOpcional,
@@ -365,14 +399,14 @@ const contactos = defineCollection({
 const feedback = defineCollection({
   loader: glob({ pattern: 'feedback.yml', base: './dados' }),
   schema: z.object({
-    ativo: z.boolean().default(false),
+    ativo: simNao(false),
     urlFormulario: textoOpcional,
     campoUnidadeCurricular: textoOpcional,
     campoTrabalho: textoOpcional,
-    modo: z.enum(['botao', 'incorporado']).default('botao'),
-    titulo: z.string().default('A sua perspetiva é importante.'),
+    modo: z.preprocess((v) => (v === '' || v === null ? undefined : v), z.enum(['botao', 'incorporado']).default('botao')),
+    titulo: textoOu('A sua perspetiva é importante.'),
     texto: textoOpcional,
-    alturaIncorporado: z.number().default(1400),
+    alturaIncorporado: numeroCom(1400),
   }),
 });
 

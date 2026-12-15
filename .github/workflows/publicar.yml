@@ -39,6 +39,9 @@ jobs:
       - name: Verificar conteúdos
         run: node ferramentas/verificar-conteudos.mjs
 
+      - name: Testar compatibilidade com o Pages CMS
+        run: npm run testar:cms
+
       - name: Compilar o site e o índice de pesquisa
         run: npm run build
         env:
