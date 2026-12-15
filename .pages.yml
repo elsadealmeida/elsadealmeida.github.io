@@ -414,7 +414,7 @@ content:
 
   # ----------------------------------------------------------- Configuração
   - name: configuracao
-    label: Configuração
+    label: Definições do site
     type: group
     items:
       - name: configuracao-site
