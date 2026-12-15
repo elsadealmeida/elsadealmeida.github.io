@@ -1,0 +1,256 @@
+---
+/**
+ * Página das regências de uma turma (ex.: 11.º G), aberta a partir do ano («11.º Ano»).
+ * Primeiro as aulas, por data, cada uma com os seus materiais (vários ficheiros,
+ * ligações e imagens); depois o que é comum à turma: Evidência da aprendizagem ·
+ * O que aconteceu · Heteroavaliação · O que muda. Campos vazios não são mostrados.
+ */
+import PaginaInterna from '../../../../../layouts/PaginaInterna.astro';
+import Prosa from '../../../../../components/Prosa.astro';
+import ListaDocumentos from '../../../../../components/ListaDocumentos.astro';
+import Icone from '../../../../../components/Icone.astro';
+import { formato, tamanho } from '../../../../../utils/documentos';
+import { regenciasPorTurma, type Turma, type AulaTurma } from '../../../../../utils/regencias-pes';
+import { url } from '../../../../../utils/url';
+import { mdLinha } from '../../../../../utils/markdown';
+
+export async function getStaticPaths() {
+  const { turmas } = await regenciasPorTurma();
+  return turmas.map((t) => ({ params: { turma: t.slug }, props: { t } }));
+}
+interface Props { t: Turma }
+const { t } = Astro.props;
+const e = t.entrada?.data;
+const base = '/mestrado/2-ano/pes/pratica-letiva-autonoma/';
+
+const fmt = (o: Intl.DateTimeFormatOptions) => (iso: string) => new Intl.DateTimeFormat('pt-PT', { ...o, timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
+const dataLonga = fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const dia = fmt({ day: 'numeric' });
+const mes = fmt({ month: 'short' });
+const curta = fmt({ day: 'numeric', month: 'short' });
+const periodo = t.de === t.ate ? curta(t.de) : `${curta(t.de)} – ${curta(t.ate)}`;
+const tituloAula = (a: AulaTurma) => a.titulo || `Aula de ${fmt({ day: 'numeric', month: 'long' })(a.data)}`;
+const idAula = (a: AulaTurma, i: number) => `aula-${a.data}${t.aulas.filter((x) => x.data === a.data).length > 1 ? `-${i}` : ''}`;
+const nomeDe = (f: string) => decodeURIComponent(f.split('/').pop() ?? f);
+const hostDe = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') + new URL(u).pathname.replace(/\/$/, ''); } catch { return u; } };
+const iconeDe = (ext?: string) => (!ext ? 'documento' : ['ppt', 'pptx', 'odp'].includes(ext) ? 'apresentacao' : ['xls', 'xlsx', 'ods', 'csv'].includes(ext) ? 'folha' : 'documento');
+const ehImagem = (f?: string) => !!f && /\.(jpe?g|png|webp|gif|avif)$/i.test(f.split('?')[0]);
+const letra = t.turma.replace(/^\s*\d+\s*\.?\s*[º°ª]?\s*/, '').trim();
+const tema = e?.tema || t.unidades.join(' · ');
+const docsTurma = [...(e?.plano ?? []), ...(e?.materiais ?? [])];
+
+const seccoes = [
+  ['aulas', 'Aulas', true],
+  ['materiais', 'Materiais da turma', docsTurma.length > 0 || !!e?.referencias],
+  ['evidencia', 'Evidência da aprendizagem', (e?.evidencias.length ?? 0) > 0],
+  ['aconteceu', 'O que aconteceu', !!e?.aconteceu],
+  ['heteroavaliacao', 'Heteroavaliação', !!e?.heteroavaliacao],
+  ['muda', 'O que muda', !!e?.muda],
+  ['turmas', 'De turma para turma', !!e?.notaTurmas],
+].filter(([, , v]) => v) as [string, string, boolean][];
+---
+<PaginaInterna titulo={letra ? `${t.ano} · Turma ${letra}` : t.turma} sobretitulo={`PES · 4 · Regências · ${t.anoLetivo}`} introducao={tema || undefined} acento="lavanda" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: 'Prática Letiva Autónoma', href: base }, { rotulo: t.turma }]}>
+  <Fragment slot="cabecalho">
+    <ul class="ficha" role="list">
+      <li><span class="meta">Turma</span><strong>{t.turma}</strong></li>
+      {t.disciplina && <li><span class="meta">Disciplina</span><strong>{t.disciplina}</strong></li>}
+      <li><span class="meta">Aulas</span><strong>{t.aulas.length}{t.minutos > 0 && ` · ${t.minutos} min`}</strong></li>
+      <li><span class="meta">Período</span><strong>{periodo}</strong></li>
+    </ul>
+  </Fragment>
+  <div class="contentor grelha-regencia com-indice">
+    <nav class="nesta-pagina" aria-label="Nesta página">
+      <p class="sobretitulo">Nesta página</p>
+      <ol>
+        {seccoes.map(([id, rotulo]) => (
+          <li>
+            <a href={`#${id}`}>{rotulo}</a>
+            {id === 'aulas' && (
+              <ol class="nesta-pagina__aulas">{t.aulas.map((a, i) => <li><a href={`#${idAula(a, i)}`}>{curta(a.data)}</a></li>)}</ol>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <div class="pilha corpo">
+      <section id="aulas" aria-labelledby="t-aulas">
+        <h2 id="t-aulas">Aulas</h2>
+        <ol class="aulas" role="list">
+          {t.aulas.map((a, i) => {
+            const nAnexos = a.materiais.length;
+            // Anexos agrupados pela subcategoria escrita no Pages CMS, pela ordem em que aparecem.
+            const grupos: { nome: string; anexos: typeof a.materiais }[] = [];
+            for (const m of a.materiais) {
+              const nome = m.subcategoria?.trim() ?? '';
+              const g = grupos.find((x) => x.nome.toLowerCase() === nome.toLowerCase());
+              if (g) g.anexos.push(m); else grupos.push({ nome, anexos: [m] });
+            }
+            return (
+              <li class="aula cartao" id={idAula(a, i)}>
+                <details class="aula__detalhes">
+                <summary class="aula__topo">
+                  <p class="aula__data" aria-hidden="true"><span>{dia(a.data)}</span>{mes(a.data).replace('.', '')}</p>
+                  <div class="aula__cabeca">
+                    <h3 class="aula__titulo">{tituloAula(a)}</h3>
+                    <p class="meta"><span class="maiuscula">{dataLonga(a.data)}</span>{a.inicio && ` · ${a.inicio}`}{a.duracao > 0 && ` · ${a.duracao} min`}</p>
+                    {a.supervisionadaFlup && <p class="aula__etiquetas"><span class="etiqueta etiqueta--amarelo">Aula supervisionada</span></p>}
+                    <p class="aula__resumo meta">{nAnexos === 0 ? (a.descricao ? 'Sem anexos' : 'Em preparação') : `${nAnexos} ${nAnexos === 1 ? 'anexo' : 'anexos'}`}</p>
+                  </div>
+                  <span class="aula__seta" aria-hidden="true"><Icone nome="seta" /></span>
+                </summary>
+                <div class="aula__conteudo">
+                {a.descricao && <div class="aula__descricao"><Prosa texto={a.descricao} /></div>}
+                {nAnexos > 0 && (
+                  <>
+                    <h4 class="aula__subtitulo">Anexos</h4>
+                    {grupos.map((g) => (
+                      <div class="anexos__grupo">
+                        {g.nome && <h5 class="anexos__subcategoria">{g.nome}</h5>}
+                      <ul class="anexos">
+                        {g.anexos.map((m) => (
+                          <li class="anexo">
+                            {(m.titulo || m.tipo) && <p class="anexo__nome">{m.titulo && <strong>{m.titulo}</strong>}{m.tipo && m.tipo !== m.titulo && <span class="meta">{m.titulo && ' · '}{m.tipo}</span>}</p>}
+                            {m.descricao && <p class="anexo__descricao" set:html={mdLinha(m.descricao)} />}
+                            <ul class="anexo__ficheiros">
+                              {m.ficheiro.map((f) => {
+                                const fm = formato(f);
+                                const nome = nomeDe(f);
+                                return ehImagem(f) ? (
+                                  <li class="anexo__imagem">
+                                    <a href={url(f)} target="_blank" rel="noopener"><img src={url(f)} alt={[m.titulo, m.descricao].filter(Boolean).join(': ') || nome} loading="lazy" /><span>{nome}<span class="sr-only"> (abre num novo separador)</span></span></a>
+                                  </li>
+                                ) : (
+                                  <li>
+                                    <Icone nome={iconeDe(fm?.extensao)} />
+                                    <span class="anexo__linha">
+                                      <a class="anexo__abrir" href={url(f)} target="_blank" rel="noopener">{nome}<span class="sr-only"> (abre num novo separador)</span></a>
+                                      <span class="meta">{[fm?.rotulo, tamanho(f)].filter(Boolean).join(' · ')}</span>
+                                      <a class="anexo__descarregar" href={url(f)} download={f.split('/').pop()}><Icone nome="download" />Descarregar<span class="sr-only"> {nome}</span></a>
+                                    </span>
+                                  </li>
+                                );
+                              })}
+                              {m.ligacao.map((l) => (
+                                <li>
+                                  <Icone nome="ligacao" />
+                                  <span class="anexo__linha">
+                                    <a class="anexo__abrir" href={l} target="_blank" rel="noopener">{hostDe(l)}<span class="sr-only"> (abre num novo separador)</span></a>
+                                    <span class="meta">Ligação externa</span>
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </li>
+                        ))}
+                      </ul>
+                      </div>
+                    ))}
+                  </>
+                )}
+                {nAnexos === 0 && !a.descricao && <p class="meta aula__vazia">Descrição e anexos desta aula em preparação.</p>}
+                </div>
+                </details>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      {(docsTurma.length > 0 || e?.referencias) && (
+        <section id="materiais" aria-labelledby="t-materiais">
+          <h2 id="t-materiais">Materiais da turma</h2>
+          {docsTurma.length > 0 && <ListaDocumentos documentos={docsTurma} />}
+          {e?.referencias && (<><h3>Materiais consultados</h3><Prosa texto={e.referencias} /></>)}
+        </section>
+      )}
+
+      {e && e.evidencias.length > 0 && (
+        <section id="evidencia" aria-labelledby="t-evidencia">
+          <h2 id="t-evidencia">Evidência da aprendizagem</h2>
+          <div class="evidencias">
+            {e.evidencias.map((i) => (
+              <figure>
+                <img src={url(i.imagem)} alt={i.alt} loading="lazy" />
+                {i.legenda && <figcaption set:html={mdLinha(i.legenda)} />}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {e?.aconteceu && (<section id="aconteceu" aria-labelledby="t-aconteceu"><h2 id="t-aconteceu">O que aconteceu</h2><Prosa texto={e.aconteceu} /></section>)}
+      {e?.heteroavaliacao && (<section id="heteroavaliacao" aria-labelledby="t-hetero"><h2 id="t-hetero">Heteroavaliação</h2><Prosa texto={e.heteroavaliacao} /></section>)}
+      {e?.muda && (<section id="muda" aria-labelledby="t-muda"><h2 id="t-muda">O que muda</h2><Prosa texto={e.muda} /></section>)}
+      {e?.notaTurmas && (<section id="turmas" aria-labelledby="t-turmas"><h2 id="t-turmas">De turma para turma</h2><Prosa texto={e.notaTurmas} /></section>)}
+
+      <p><a class="botao" href={url(base + '#t-regencias')}>Todas as regências</a></p>
+    </div>
+  </div>
+</PaginaInterna>
+<script>
+  // Abre a aula indicada no endereço (ex.: #aula-2026-11-04), também a partir de «Nesta página».
+  const abrir = () => {
+    const alvo = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const d = alvo?.querySelector<HTMLDetailsElement>(':scope > details');
+    if (d) d.open = true;
+  };
+  abrir();
+  window.addEventListener('hashchange', abrir);
+</script>
+<style>
+  .grelha-regencia { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-6); padding-block: var(--e-7, 3.5rem); }
+  .nesta-pagina { display: none; }
+  @media (min-width: 64rem) { .grelha-regencia.com-indice { grid-template-columns: 14rem minmax(0, 1fr); } .nesta-pagina { display: block; position: sticky; top: 6rem; align-self: start; } }
+  .nesta-pagina ol { list-style: none; margin: var(--e-2) 0 0; padding: 0; display: grid; gap: var(--e-2); }
+  .nesta-pagina__aulas { padding-left: var(--e-4) !important; font-size: .9em; }
+  .corpo { max-width: 56rem; min-width: 0; }
+  .corpo section > h2 { font-size: var(--titulo-3); margin-bottom: var(--e-4); }
+  .corpo h3 { margin: 0; }
+  .corpo section > h3 { font-size: var(--titulo-4); margin: var(--e-5) 0 var(--e-2); }
+  .aulas { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-5); }
+  .aula { scroll-margin-top: 6rem; padding: 0; }
+  .aula__detalhes > summary { list-style: none; cursor: pointer; padding: var(--e-5); border-radius: inherit; }
+  .aula__detalhes > summary::-webkit-details-marker { display: none; }
+  .aula__detalhes > summary:hover .aula__titulo { text-decoration: underline; }
+  .aula__topo { display: flex; gap: var(--e-4); align-items: flex-start; }
+  .aula__seta { flex: none; margin-left: auto; align-self: center; transform: rotate(90deg); transition: transform .2s; }
+  .aula__detalhes[open] .aula__seta { transform: rotate(-90deg); }
+  .aula__resumo { margin: 0; }
+  .aula__conteudo { display: grid; gap: var(--e-4); padding: 0 var(--e-5) var(--e-5); }
+  @media (prefers-reduced-motion: reduce) { .aula__seta { transition: none; } }
+  .aula__data { flex: none; display: grid; place-items: center; width: 4.25rem; padding: var(--e-2) 0; margin: 0; border-radius: var(--raio-s); background: var(--cor-lavanda); font-family: var(--fonte-meta); text-transform: uppercase; font-size: .8rem; line-height: 1.1; }
+  .aula__data span { font-family: var(--fonte-titulos); font-size: 1.75rem; font-weight: 700; }
+  .aula__cabeca { display: grid; gap: var(--e-1); min-width: 0; }
+  .aula__titulo { font-family: var(--fonte-titulos); font-size: var(--titulo-4); line-height: 1.25; }
+  .aula__etiquetas { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: var(--e-1) 0 0; }
+  .aula__vazia { margin: 0; }
+  .aula__conteudo { border-top: 1px solid var(--cor-linha-suave); padding-top: var(--e-5) !important; margin: 0 var(--e-5); padding-left: 0 !important; padding-right: 0 !important; }
+  .aula__descricao { max-width: 46rem; }
+  .aula__subtitulo { font-family: var(--fonte-meta); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; margin: var(--e-2) 0 calc(-1 * var(--e-3)) !important; }
+  .anexos { list-style: none; margin: 0; padding: 0; display: grid; }
+  .anexos__grupo { display: grid; }
+  .anexos__grupo + .anexos__grupo { margin-top: var(--e-3); }
+  .anexos__subcategoria { font-family: var(--fonte-titulos); font-size: var(--titulo-5, 1.15rem); margin: var(--e-2) 0 0 !important; padding-bottom: var(--e-1); border-bottom: 2px solid var(--cor-lavanda); }
+  .anexo { padding: var(--e-3) 0; border-bottom: 1px solid var(--cor-linha-suave); display: grid; gap: var(--e-1); }
+  .anexo:last-child { border-bottom: 0; }
+  .anexo__nome, .anexo__descricao { margin: 0; }
+  .anexo__descricao { color: var(--cor-texto-suave); }
+  .anexo__ficheiros { list-style: none; margin: var(--e-1) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-1); }
+  .anexo__ficheiros > li:not(.anexo__imagem) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--e-2); }
+  .anexo__ficheiros > li:not(.anexo__imagem) > :global(svg) { margin-top: .2em; }
+  .anexo__linha { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e-2); min-width: 0; }
+  .anexo__abrir { overflow-wrap: anywhere; font-weight: 600; }
+  .anexo__descarregar { display: inline-flex; align-items: center; gap: .25em; font-size: .9em; }
+  .anexo__ficheiros:has(> .anexo__imagem) { flex-direction: row; flex-wrap: wrap; gap: var(--e-3); }
+  .anexo__imagem { width: min(11rem, calc(50% - var(--e-3) / 2)); }
+  .anexo__imagem a { display: grid; gap: var(--e-1); font-size: .85em; overflow-wrap: anywhere; }
+  .anexo__imagem img { width: 100%; height: 8rem; object-fit: cover; border-radius: var(--raio-s); border: 1px solid var(--cor-linha-suave); }
+  .maiuscula::first-letter { text-transform: uppercase; }
+  .evidencias { display: grid; gap: var(--e-5); }
+  @media (min-width: 48rem) { .evidencias { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); } }
+  .evidencias figure { margin: 0; }
+  .evidencias img { width: 100%; height: auto; border-radius: var(--raio-s); border: 1px solid var(--cor-linha-suave); }
+  .evidencias figcaption { margin-top: var(--e-2); color: var(--cor-texto-suave); }
+  .ficha { list-style: none; display: flex; flex-wrap: wrap; gap: var(--e-5); margin: var(--e-5) 0 0; padding: 0; }
+  .ficha li { display: grid; gap: var(--e-1); }
+</style>

@@ -122,20 +122,24 @@ data. Para trabalhos de grupo, ligue *Coautoria* e indique a *Autoria*. Para um 
   Opcionalmente preencha o modelo reflexivo (Observar, Interpretar, Problematizar, Reformular).
   A publicação fica como **rascunho** até ligar *Publicado*. Rascunhos não aparecem no site, na pesquisa,
   no RSS nem no mapa do site.
-- Para criar uma categoria nova: *Categorias do Diário* › **Add an entry**.
+- Para criar uma categoria nova: *Categorias do Diário* › **Add an entry** (fica disponível na lista).
+- Ou, na própria entrada, escreva-a em **Categoria nova (escrita por si)**: substitui a escolhida na lista.
+  Para a usar noutras entradas, escreva-a exatamente igual.
 
 ### 2.10 Adicionar uma atividade escolar
 *PES — Atividades e projetos escolares* › **Add an entry**. A página da atividade é criada automaticamente.
 Use apenas fotografias **sem alunos identificáveis** e com autorização da escola.
 
-Regências (Prática Letiva Autónoma): *PES — Regências (Prática Letiva Autónoma)* › abra a regência ou
-**Add an entry**. Em **Aulas**, uma linha por aula no formato `AAAA-MM-DD · turma` (ex.: `2026-12-02 · 8.º D`);
-turma, data, duração, unidade, AE e supervisão são lidas da aplicação Gestão da PES (só aulas realizadas de
-prática autónoma regida). Preencha depois, pela ordem: plano de aula (PDF; na *Descrição* a justificação
-«Escolhi este … porque …»), materiais e referências, evidência da aprendizagem (1–2 fotografias sem nomes nem
-rostos, com texto alternativo e justificação na legenda), *O que aconteceu*, *Heteroavaliação*, *O que muda* e,
-se a mesma aula foi dada em várias turmas, *De turma para turma*. Campos vazios não aparecem no site.
-Regências realizadas que ainda não estejam em nenhuma entrada aparecem em «Outras regências registadas».
+Regências (Prática Letiva Autónoma): *PES — Regências (uma entrada por turma)* › abra a turma (ex.: `11.º G`)
+ou **Add an entry** para uma turma nova (em **Turma**, escreva-a como está na aplicação Gestão da PES).
+No site, cada turma aparece pelo ano («11.º Ano»); ao clicar, abre a página da turma com as aulas.
+Em **Aulas**, uma entrada por aula: **Data da aula**, *Título* (opcional), *Descrição da aula* e **Anexos**.
+Cada anexo tem *Subcategoria* (opcional, escrita por si: os anexos com a mesma subcategoria aparecem juntos),
+*Nome* (opcional), *Descrição*, **Ficheiros** (pode carregar vários) e **Ligações externas** (várias, uma por
+linha). As imagens aparecem em miniatura. Hora, duração, unidade e supervisão são lidas da aplicação (só aulas
+realizadas de prática autónoma regida); as aulas regidas que ainda não estejam na entrada também aparecem.
+No fim da entrada, os campos da turma: evidência da aprendizagem (1–2 fotografias sem nomes nem rostos),
+*O que aconteceu*, *Heteroavaliação*, *O que muda* e *De turma para turma*. Campos vazios não aparecem no site.
 
 ### 2.11 Criar um recurso digital
 *Recursos Digitais* › **Add an entry** › escolha a categoria (*Recursos educativos* ou *Ferramentas de gestão

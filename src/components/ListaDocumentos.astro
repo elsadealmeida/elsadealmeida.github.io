@@ -14,10 +14,10 @@ import type { Documento } from '../utils/conteudos';
 interface Props {
   documentos: Documento[];
   /** Nível do título de cada documento (3 por omissão). */
-  nivel?: 2 | 3 | 4;
+  nivel?: 2 | 3 | 4 | 5;
 }
 const { documentos, nivel = 3 } = Astro.props;
-const Titulo = `h${nivel}` as 'h2' | 'h3' | 'h4';
+const Titulo = `h${nivel}` as 'h2' | 'h3' | 'h4' | 'h5';
 
 const iconeDe = (ext?: string) =>
   !ext ? 'ligacao' : ['ppt', 'pptx', 'odp'].includes(ext) ? 'apresentacao' : ['xls', 'xlsx', 'ods', 'csv'].includes(ext) ? 'folha' : 'documento';

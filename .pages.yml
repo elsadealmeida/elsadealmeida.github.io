@@ -41,6 +41,22 @@ components:
       - { name: etiquetas, label: Etiquetas, type: string, list: true }
       - { name: versao, label: Versão, type: string }
       - { name: acesso, label: Nota de acesso, type: string }
+  materialAula:
+    label: Anexo
+    type: object
+    fields:
+      - { name: subcategoria, label: Subcategoria, type: string, description: "Opcional, escrita por si (ex.: Planificação, Fontes, Avaliação). Os anexos com a mesma subcategoria aparecem juntos, com esse título." }
+      - { name: titulo, label: Nome, type: string, description: "Opcional. Ex.: Plano de aula, Apresentação da aula, Ficha de trabalho." }
+      - { name: descricao, label: Descrição, type: text }
+      - { name: ficheiro, label: Ficheiros, type: file, options: { media: documentos, multiple: true }, description: "Pode carregar vários ficheiros (PDF, DOCX, PPTX, imagens…). As imagens aparecem diretamente na página." }
+      - { name: ligacao, label: Ligações externas, type: string, list: true, description: "Uma ligação por linha (ex.: Canva em modo de visualização, Google Drive)." }
+      - { name: tipo, label: Tipo, type: string, description: "Ex.: Plano de aula, Apresentação, Ficha de trabalho, Guião de atividade." }
+      - { name: data, label: Data, type: date }
+      - { name: autoria, label: Autoria, type: string }
+      - { name: coautoria, label: Trabalho em coautoria, type: boolean, default: false }
+      - { name: etiquetas, label: Etiquetas, type: string, list: true }
+      - { name: versao, label: Versão, type: string }
+      - { name: acesso, label: Nota de acesso, type: string }
   ligacao:
     label: Ligação
     type: object
@@ -91,10 +107,11 @@ content:
       - { name: publicado, label: Publicado, type: boolean, default: false, description: "Enquanto estiver desligado, a publicação é um rascunho: não aparece no site, na pesquisa, no RSS nem no mapa do site." }
       - { name: destaque, label: Destacar na Home, type: boolean, default: false }
       - name: categoria
-        label: Categoria
+        label: Categoria (da lista)
         type: reference
         options: { collection: categorias, value: "{nome}", label: "{nome}" }
-        description: "Escolha a categoria."
+        description: "Escolha uma categoria da lista, ou escreva uma nova no campo seguinte."
+      - { name: categoriaPropria, label: Categoria nova (escrita por si), type: string, description: "Opcional. Se preencher, é esta a categoria usada (substitui a escolhida na lista). Para a usar noutras entradas, escreva-a exatamente igual." }
       - { name: etiquetas, label: Etiquetas, type: string, list: true }
       - { name: resumo, label: Resumo, type: text, description: "Uma ou duas frases para as listagens e partilhas." }
       - { name: imagem, label: Imagem de capa, type: image, options: { media: imagens } }
@@ -245,19 +262,26 @@ content:
       - { name: reflexao, label: Reflexão, type: rich-text }
 
   - name: pes-regencias
-    label: "PES — Regências (Prática Letiva Autónoma)"
+    label: "PES — Regências (uma entrada por turma)"
     icon: teacher
     type: collection
     path: conteudos/mestrado/2-ano/pes/regencias
     filename: "{primary}.md"
     view: { fields: [titulo, publicado], primary: titulo, default: { sort: titulo } }
     fields:
-      - { name: titulo, label: Título da regência, type: string, required: true, description: "Ex.: 8.º D · Mercantilismo e ouro do Brasil." }
-      - { name: aulas, label: Aulas, type: string, list: true, description: "Uma linha por aula, no formato «AAAA-MM-DD · turma» (ex.: 2026-12-02 · 8.º D). A turma, a data, a duração, a unidade e as AE são lidas da aplicação Gestão da PES. Só contam aulas realizadas de prática autónoma regida (A-R). No 8.º ano, junte aqui as aulas das várias turmas." }
+      - { name: titulo, label: Turma, type: string, required: true, description: "Ex.: 11.º G. No site aparece pelo ano («11.º Ano»); ao clicar, abre a página desta turma. Escreva a turma como está na aplicação Gestão da PES." }
       - { name: tema, label: Tema, type: string, description: "Opcional. Em branco, é usada a unidade registada na aplicação." }
       - { name: subtema, label: Subtema, type: string }
-      - { name: plano, label: Plano de aula (PDF no modelo do MEH), component: documento, list: true, description: "Em «Descrição», escreva a justificação: «Escolhi este … porque mostra …; hoje faria …, porque …»." }
-      - { name: materiais, label: "Materiais (apresentação, fichas, fontes)", component: documento, list: true }
+      - name: aulas
+        label: Aulas
+        type: object
+        list: true
+        description: "Uma entrada por aula. A hora, a duração, a unidade e a supervisão são lidas da aplicação Gestão da PES, pela data e pela turma. Aulas regidas da aplicação que ainda não estejam aqui também aparecem no site."
+        fields:
+          - { name: data, label: Data da aula, type: date, required: true }
+          - { name: titulo, label: Título da aula, type: string, description: "Opcional. Em branco, aparece «Aula de 4 de novembro»." }
+          - { name: descricao, label: Descrição da aula, type: text, description: "Opcional. Um ou dois parágrafos sobre a aula." }
+          - { name: materiais, label: Anexos, component: materialAula, list: true, description: "Um item por anexo, com nome e descrição. Cada anexo pode ter um ou vários ficheiros e ligações." }
       - { name: referencias, label: Referências dos materiais consultados, type: text }
       - { name: evidencias, label: Evidência da aprendizagem (1 a 2 imagens anónimas), component: imagemComAlt, list: true, description: "Fotografias sem nomes nem rostos. Use a legenda para a justificação." }
       - { name: aconteceu, label: O que aconteceu, type: text, description: "O que correu como previsto e o que não correu, com um episódio concreto da aula (1 parágrafo)." }

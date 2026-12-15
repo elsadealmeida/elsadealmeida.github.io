@@ -9,7 +9,12 @@ import { url } from '../../utils/url';
 
 const a = await apresentacao('diario-de-bordo');
 const lista = await publicacoes();
-const categorias = (await categoriasDiario()).filter((c) => lista.some((p) => p.data.categoria === c.nome));
+const daLista = (await categoriasDiario()).filter((c) => lista.some((p) => p.data.categoria === c.nome));
+// Categorias escritas diretamente numa entrada (sem estarem em «Categorias do Diário») vêm no fim.
+const proprias = [...new Set(lista.map((p) => p.data.categoria).filter((c): c is string => !!c && !daLista.some((x) => x.nome === c)))]
+  .sort((x, y) => x.localeCompare(y, 'pt'))
+  .map((nome) => ({ nome }));
+const categorias = [...daLista, ...proprias];
 const etiquetas = [...new Set(lista.flatMap((p) => p.data.etiquetas))].sort((x, y) => x.localeCompare(y, 'pt'));
 const destaques = lista.filter((p) => p.data.destaque);
 // Os filtros só aparecem quando há publicações suficientes para serem úteis.

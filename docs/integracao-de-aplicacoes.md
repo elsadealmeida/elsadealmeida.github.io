@@ -87,10 +87,12 @@ um token e não foi implementada, de acordo com o caderno de encargos.
 ## 4. Regências da Prática Letiva Autónoma
 
 `src/utils/regencias-pes.ts` lê a mesma cópia de segurança e seleciona as aulas **realizadas** de prática
-**autónoma regida** (modalidade A, papel R). Cada entrada da coleção *PES — Regências* (pasta
-`conteudos/mestrado/2-ano/pes/regencias/`) agrupa aulas numa sequência (`aulas: ["2026-12-02 · 8.º D", …]`) e
-acrescenta plano, materiais, evidências e reflexão. Da aplicação só são usados data, hora, turma, duração,
-unidade, AE e supervisão; sumários, observações e reflexões nunca são lidos para estas páginas. Uma referência
+**autónoma regida** (modalidade A, papel R) e agrupa-as por turma (`regenciasPorTurma`). Cada entrada da coleção
+*PES — Regências* (pasta `conteudos/mestrado/2-ano/pes/regencias/`) corresponde a uma turma (`titulo: "11.º G"`) e
+acrescenta, a cada aula (`aulas: [{ data, titulo, descricao, materiais }]`), anexos com subcategoria livre, vários
+ficheiros e várias ligações; e, à turma, evidências e reflexão. A página de cada turma é
+`/mestrado/2-ano/pes/pratica-letiva-autonoma/<turma>/` (ex.: `11-g`). Da aplicação só são usados data, hora, turma,
+duração, unidade, AE e supervisão; sumários, observações e reflexões nunca são lidos para estas páginas. Uma aula
 que não corresponda a nenhuma aula regida realizada é assinalada no registo da compilação.
 
 

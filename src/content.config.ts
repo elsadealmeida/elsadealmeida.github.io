@@ -282,11 +282,48 @@ const pesAtividades = defineCollection({
  * A identificação (turma, datas, duração, unidade, AE) vem da aplicação Gestão da PES:
  * em «aulas» indica-se cada aula como «AAAA-MM-DD · turma», por exemplo «2026-10-20 · 11.º G».
  */
+/** Data «AAAA-MM-DD» (texto) a partir do que o Pages CMS escrever. */
+const diaISO = z
+  .union([z.string(), z.date()])
+  .nullish()
+  .transform((v) => {
+    if (v === null || v === undefined || v === '') return undefined;
+    if (v instanceof Date) return Number.isNaN(v.getTime()) ? undefined : v.toISOString().slice(0, 10);
+    const m = String(v).match(/\d{4}-\d{2}-\d{2}/);
+    return m ? m[0] : undefined;
+  });
+
+/** Um ou vários textos (o Pages CMS grava um texto ou uma lista). */
+const variosTextos = z
+  .union([z.string(), z.array(z.union([z.string(), z.null()]))])
+  .nullish()
+  .transform((v) => (v === null || v === undefined ? [] : Array.isArray(v) ? v : [v]).map((x) => String(x ?? '').trim()).filter(Boolean));
+
+/** Categoria de materiais de uma aula (ex.: «Plano de aula»), com vários ficheiros e ligações. */
+const materialAula = documento.omit({ ficheiro: true, ligacao: true }).extend({
+  /** Subcategoria livre (ex.: «Fontes»): os anexos com a mesma aparecem juntos. */
+  subcategoria: textoOpcional,
+  ficheiro: variosTextos,
+  ligacao: variosTextos,
+});
+
+/** Uma aula de uma turma. Aceita também o formato antigo «AAAA-MM-DD · turma». */
+const aulaRegencia = z.preprocess(
+  (v) => (typeof v === 'string' ? { data: v } : v),
+  z.object({
+    data: diaISO,
+    titulo: textoOpcional,
+    descricao: textoOpcional,
+    materiais: lista(materialAula),
+  }),
+);
+
 const pesRegencias = defineCollection({
   loader: glob({ pattern: '[!_]*.md', base: './conteudos/mestrado/2-ano/pes/regencias' }),
   schema: z.object({
+    /** Turma (ex.: «11.º G»). */
     titulo: texto,
-    aulas: lista(texto),
+    aulas: lista(aulaRegencia),
     tema: textoOpcional,
     subtema: textoOpcional,
     plano: lista(documento),
@@ -310,6 +347,8 @@ const diario = defineCollection({
     data: dataObrigatoria,
     resumo: textoOpcional,
     categoria: textoOpcional,
+    /** Categoria escrita livremente no Pages CMS; substitui a escolhida na lista. */
+    categoriaPropria: textoOpcional,
     etiquetas: lista(texto),
     imagem: textoOpcional,
     imagemAlt: textoOpcional,
@@ -321,7 +360,7 @@ const diario = defineCollection({
     reformular: textoOpcional,
     documentos: lista(documento),
     referencias: lista(texto),
-  }),
+  }).transform((d) => ({ ...d, categoria: d.categoriaPropria?.trim() || d.categoria })),
 });
 
 const categorias = defineCollection({

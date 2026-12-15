@@ -3,6 +3,7 @@
  * Todas as páginas obtêm os conteúdos através destas funções, que excluem
  * automaticamente o que não está publicado (publicado: false).
  */
+import { turmaDaEntrada, slugTurma, documentosDoMaterial } from './regencias-pes';
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { textoSimples } from './markdown';
 
@@ -173,7 +174,8 @@ export async function biblioteca() {
   const pratica = (await getCollection('pesPratica'))[0];
   if (pratica) add(pratica.data.documentos, 'Mestrado · 2.º Ano · PES', pratica.data.titulo, '/mestrado/2-ano/pes/pratica-letiva-autonoma/');
   for (const r of await regencias()) {
-    add([...r.data.plano, ...r.data.materiais], 'Mestrado · 2.º Ano · PES', `Regência ${r.data.titulo}`, `/mestrado/2-ano/pes/pratica-letiva-autonoma/${slugDe(r)}/`);
+    const turma = turmaDaEntrada(r);
+    add([...r.data.plano, ...r.data.materiais, ...r.data.aulas.flatMap((a) => a.materiais.flatMap((m) => documentosDoMaterial(m)))], 'Mestrado · 2.º Ano · PES', `Regências ${turma}`, `/mestrado/2-ano/pes/pratica-letiva-autonoma/${slugTurma(turma)}/`);
   }
   for (const a of await atividades()) {
     add(a.data.evidencias, 'Mestrado · 2.º Ano · PES', a.data.titulo, urlAtividade(a));
