@@ -432,4 +432,10 @@ const atual = semBase(Astro.url.pathname);
   :global(body.menu-aberto) {
     overflow: hidden;
   }
+  /* Com o menu aberto, o cabeçalho deixa de desfocar o fundo: o «backdrop-filter» fazia o menu
+     (position: fixed) medir-se pelo cabeçalho em vez de pelo ecrã, e ficava cortado. */
+  :global(body.menu-aberto) .cabecalho-site {
+    backdrop-filter: none;
+    background: var(--cor-papel);
+  }
 </style>
