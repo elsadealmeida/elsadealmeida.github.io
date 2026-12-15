@@ -15,11 +15,14 @@ import { z } from 'astro/zod';
 
 /* ---------- Blocos reutilizáveis ---------- */
 
-/** Texto opcional: aceita vazio/null vindos do Pages CMS e converte-os em `undefined`. */
+/**
+ * Texto opcional: aceita vazio/null vindos do Pages CMS e converte-os em `undefined`.
+ * Aceita também números (o Pages CMS grava valores como 2026 ou 1.0 sem aspas) e converte-os em texto.
+ */
 const textoOpcional = z
-  .string()
+  .union([z.string(), z.number()])
   .nullish()
-  .transform((v) => (v && v.trim() !== '' ? v : undefined));
+  .transform((v) => (v === null || v === undefined || String(v).trim() === '' ? undefined : String(v)));
 
 const numeroOpcional = z
   .union([z.number(), z.string()])
