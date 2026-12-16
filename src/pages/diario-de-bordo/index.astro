@@ -73,7 +73,11 @@ const mostrarFiltros = lista.length >= 4 && (categorias.length > 1 || etiquetas.
               )}
             </div>
           )}
-          <ul class="grelha" data-lista>{lista.map((p) => <li><CartaoPublicacao publicacao={p} /></li>)}</ul>
+          <div class="carrossel" data-carrossel>
+            <button class="carrossel__seta carrossel__seta--anterior" type="button" data-dir="-1" aria-label="Publicações anteriores" hidden><Icone nome="seta" /></button>
+            <ul class="carrossel__faixa" data-lista tabindex="0" aria-label="Todas as publicações (deslize na horizontal)">{lista.map((p) => <li><CartaoPublicacao publicacao={p} /></li>)}</ul>
+            <button class="carrossel__seta carrossel__seta--seguinte" type="button" data-dir="1" aria-label="Publicações seguintes" hidden><Icone nome="seta" /></button>
+          </div>
           <p class="sem-resultados" hidden>Nenhuma publicação corresponde aos filtros selecionados.</p>
         </section>
       )}
@@ -82,6 +86,26 @@ const mostrarFiltros = lista.length >= 4 && (categorias.length > 1 || etiquetas.
 </PaginaInterna>
 
 <script>
+  /* Faixa horizontal de publicações: setas para deslizar e estado das setas. */
+  document.querySelectorAll<HTMLElement>('[data-carrossel]').forEach((c) => {
+    const faixa = c.querySelector<HTMLElement>('.carrossel__faixa');
+    const setas = [...c.querySelectorAll<HTMLButtonElement>('.carrossel__seta')];
+    if (!faixa) return;
+    const atualizar = () => {
+      const max = faixa.scrollWidth - faixa.clientWidth - 2;
+      setas.forEach((b) => {
+        b.hidden = max <= 0;
+        b.disabled = b.dataset.dir === '-1' ? faixa.scrollLeft <= 2 : faixa.scrollLeft >= max;
+      });
+    };
+    setas.forEach((b) => b.addEventListener('click', () => {
+      faixa.scrollBy({ left: Number(b.dataset.dir) * faixa.clientWidth * 0.85, behavior: 'smooth' });
+    }));
+    faixa.addEventListener('scroll', atualizar, { passive: true });
+    window.addEventListener('resize', atualizar);
+    new MutationObserver(atualizar).observe(faixa, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    atualizar();
+  });
   const caixa = document.querySelector<HTMLElement>('[data-filtros]');
   if (caixa) {
     caixa.hidden = false; // os filtros só aparecem com JavaScript ativo
@@ -110,6 +134,49 @@ const mostrarFiltros = lista.length >= 4 && (categorias.length > 1 || etiquetas.
   }
 </script>
 <style>
+
+  .carrossel { position: relative; }
+  .carrossel__faixa {
+    list-style: none;
+    margin: 0;
+    padding: var(--e-3) var(--e-2) var(--e-5);
+    display: flex;
+    gap: var(--e-5);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--e-2);
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+  .carrossel__faixa > li {
+    flex: 0 0 min(22rem, 85%);
+    scroll-snap-align: start;
+    display: flex;
+  }
+  .carrossel__faixa > li[hidden] { display: none; }
+  .carrossel__faixa > li > :global(.cartao) { width: 100%; }
+  .carrossel__faixa:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 4px; border-radius: var(--raio-l); }
+  .carrossel__seta {
+    position: absolute;
+    top: 45%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: var(--contorno);
+    background: var(--cor-superficie);
+    box-shadow: var(--sombra-bloco-s);
+    cursor: pointer;
+    transition: transform var(--transicao), opacity var(--transicao);
+  }
+  .carrossel__seta:hover:not(:disabled) { transform: scale(1.08); }
+  .carrossel__seta:disabled { opacity: 0.35; cursor: default; }
+  .carrossel__seta--anterior { left: -1.9rem; }
+  .carrossel__seta--anterior :global(svg) { transform: rotate(180deg); }
+  .carrossel__seta--seguinte { right: -1.9rem; }
+  @media (max-width: 900px) { .carrossel__seta { display: none; } }
   .filtro--com-icone { display: inline-flex; align-items: center; gap: 0.4em; }
   .filtro--com-icone :global(svg) { width: 1.05em; height: 1.05em; flex: none; }
   .cab-acoes { margin-top: var(--e-5); }

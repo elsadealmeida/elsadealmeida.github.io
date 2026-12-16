@@ -192,11 +192,22 @@ strong {
 .cabecalho-pagina {
   padding-block: var(--e-6) var(--e-7);
   border-bottom: var(--contorno);
-  background:
-    radial-gradient(circle at 92% 20%, var(--acento-pagina, var(--cor-salvia)) 0 9rem, transparent 9.05rem),
-    var(--cor-papel);
+  background: var(--cor-papel);
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+}
+.cabecalho-pagina::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 18rem;
+  height: 18rem;
+  top: calc(20% - 9rem);
+  left: calc(92% - 9rem);
+  border-radius: 50%;
+  background: var(--acento-pagina, var(--cor-salvia));
+  pointer-events: none;
 }
 .cabecalho-pagina h1 {
   max-width: 20ch;
@@ -207,10 +218,11 @@ strong {
   margin: 0;
 }
 @media (max-width: 700px) {
-  .cabecalho-pagina {
-    background:
-      radial-gradient(circle at 100% 0%, var(--acento-pagina, var(--cor-salvia)) 0 5.5rem, transparent 5.55rem),
-      var(--cor-papel);
+  .cabecalho-pagina::after {
+    width: 11rem;
+    height: 11rem;
+    top: -5.5rem;
+    left: calc(100% - 5.5rem);
   }
 }
 
@@ -699,3 +711,58 @@ ul.grelha {
 
 /* Garante que o atributo hidden prevalece sobre regras de display */
 [hidden] { display: none !important; }
+
+
+/* ================= Animações (só com movimento permitido) ================= */
+@media (prefers-reduced-motion: no-preference) {
+  /* Revelação ao percorrer a página (classe posta pelo Base.astro) */
+  .animar .revelar {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.6s ease var(--atraso, 0ms), transform 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) var(--atraso, 0ms);
+  }
+  .animar .revelar.visivel {
+    opacity: 1;
+    transform: none;
+  }
+  .animar .cartao.revelar.visivel { transition: opacity 0.6s ease var(--atraso, 0ms), transform var(--transicao), box-shadow var(--transicao); }
+
+  /* O círculo do cabeçalho de cada página entra e respira devagar */
+  .cabecalho-pagina::after {
+    animation: circulo-entrada 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both, circulo-respirar 9s ease-in-out 0.9s infinite alternate;
+  }
+  @keyframes circulo-entrada {
+    from { transform: scale(0.6); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  @keyframes circulo-respirar {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(-14px, 10px) scale(1.05); }
+  }
+
+  /* Título e sobretítulo da página deslizam ao abrir */
+  .cabecalho-pagina h1,
+  .cabecalho-pagina .sobretitulo,
+  .cabecalho-pagina .destaque-texto {
+    animation: subir 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+  .cabecalho-pagina h1 { animation-delay: 80ms; }
+  .cabecalho-pagina .destaque-texto { animation-delay: 160ms; }
+  @keyframes subir {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* Pequenos gestos ao passar o rato */
+  .palavras .palavra { transition: transform var(--transicao); }
+  .palavras .palavra:hover { transform: rotate(-3deg) scale(1.05); }
+  .interesses li:hover .interesses__icone,
+  .cartao:hover .envolvimento__icone { animation: abanar 0.6s ease; }
+  @keyframes abanar {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-12deg) scale(1.08); }
+    60% { transform: rotate(8deg) scale(1.08); }
+  }
+  .botao :is(svg) { transition: transform var(--transicao); }
+  .botao:hover :is(svg) { transform: translateX(2px); }
+}

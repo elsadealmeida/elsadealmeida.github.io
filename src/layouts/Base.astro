@@ -61,6 +61,7 @@ const imagemAbs = imagem ? urlAbsoluto(imagem, Astro.site) : undefined;
     {publicadoEm && <meta property="article:published_time" content={publicadoEm.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>try{if(localStorage.getItem('letra-dislexia')==='1')document.documentElement.classList.add('letra-dislexia')}catch(e){}</script>
+    <script is:inline>try{if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('animar')}catch(e){}</script>
     <noscript><style>.navegacao{display:flex!important;position:static!important;}.menu-movel{display:none!important}</style></noscript>
   </head>
   <body>
@@ -70,5 +71,27 @@ const imagemAbs = imagem ? urlAbsoluto(imagem, Astro.site) : undefined;
       <slot />
     </main>
     <Rodape />
+    <script>
+      /* Revelação suave ao percorrer a página. Só corre quando a pessoa não pediu movimento reduzido. */
+      const raiz = document.documentElement;
+      if (raiz.classList.contains('animar')) {
+        const alvos = document.querySelectorAll<HTMLElement>(
+          'main .seccao__cabecalho, main h2, main .cartao, main .palavras > li, main .interesses > li, main .cronologia > li, main .documento, main .prosa > p'
+        );
+        const io = new IntersectionObserver((entradas) => {
+          entradas.forEach((e) => {
+            if (e.isIntersecting) { e.target.classList.add('visivel'); io.unobserve(e.target); }
+          });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+        alvos.forEach((el) => {
+          const irmaos = el.parentElement ? [...el.parentElement.children] : [];
+          el.style.setProperty('--atraso', `${Math.min(irmaos.indexOf(el), 6) * 70}ms`);
+          el.classList.add('revelar');
+          io.observe(el);
+        });
+        /* Segurança: nada fica escondido se algo falhar. */
+        setTimeout(() => alvos.forEach((el) => el.classList.add('visivel')), 4000);
+      }
+    </script>
   </body>
 </html>
