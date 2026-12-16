@@ -1,13 +1,15 @@
 ---
 titulo: Aprender a observar para aprender a ensinar
 data: 2026-10-11
-publicado: false
-destaque: false
+publicado: true
+destaque: true
 categoriaPropria: Observação da prática pedagógica
 etiquetas:
   - Observação
   - Prática pedagógica
   - Desenvolvimento profissional
+documentos: []
+referencias: []
 ---
 Um outro lugar na sala de aula  
   
