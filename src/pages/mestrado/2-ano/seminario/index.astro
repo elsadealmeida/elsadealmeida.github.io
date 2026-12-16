@@ -1,69 +1,326 @@
 ---
+/**
+ * Página do Seminário (Iniciação à Prática Profissional – Seminário).
+ * Usa o mesmo modelo das páginas das unidades curriculares do 1.º ano, a partir de
+ * conteudos/mestrado/2-ano/seminario/unidade-curricular.md. Trabalhos soltos da
+ * coleção «seminario» (se existirem) aparecem também em «Trabalhos e evidências».
+ * As secções sem conteúdo não são mostradas.
+ */
+import { getCollection } from 'astro:content';
 import PaginaInterna from '../../../../layouts/PaginaInterna.astro';
 import Prosa from '../../../../components/Prosa.astro';
 import ListaDocumentos from '../../../../components/ListaDocumentos.astro';
-import EstadoVazio from '../../../../components/EstadoVazio.astro';
-import Icone from '../../../../components/Icone.astro';
+import Feedback from '../../../../components/Feedback.astro';
 import { apresentacao, trabalhosSeminario, slugDe } from '../../../../utils/conteudos';
-import { dataLonga, dataISO } from '../../../../utils/datas';
+import { primeiraFrase } from '../../../../utils/markdown';
+import { url, ehExterna } from '../../../../utils/url';
+import Icone from '../../../../components/Icone.astro';
 
 const a = await apresentacao('mestrado/2-ano/seminario');
+const uc = (await getCollection('seminarioUC', (e) => e.data.publicado))[0];
 const trabalhos = await trabalhosSeminario();
+const d = uc?.data ?? { nome: 'Iniciação à Prática Profissional – Seminário', docentes: [], trabalhos: [], ligacoes: [], referencias: [], feedback: false, mostrarClassificacao: false } as any;
+
+const ficha = [
+  { rotulo: 'Ano letivo', valor: d.anoLetivo },
+  { rotulo: 'Ano do mestrado', valor: '2.º Ano' },
+  { rotulo: 'Regime', valor: 'Anual' },
+  { rotulo: d.docentes.length > 1 ? 'Docentes' : 'Docente', valor: d.docentes.join(' · ') || undefined },
+  { rotulo: 'ECTS', valor: d.ects?.toString() },
+  { rotulo: 'Classificação', valor: d.mostrarClassificacao ? d.classificacao : undefined },
+].filter((f) => f.valor);
+
+const temEnquadramento = !!(uc?.body?.trim() || d.objetivos || d.conteudos || d.competencias);
+const temTrabalhos = d.trabalhos.length > 0 || trabalhos.length > 0;
+const temReflexao = !!(d.reflexao || d.contributo);
+const seccoes = [
+  temEnquadramento && { id: 'enquadramento', rotulo: 'Enquadramento' },
+  d.ligacoes.length > 0 && { id: 'recursos', rotulo: 'Recursos digitais' },
+  temTrabalhos && { id: 'trabalhos', rotulo: 'Trabalhos e evidências' },
+  temReflexao && { id: 'reflexao', rotulo: 'Reflexão' },
+  d.referencias.length > 0 && { id: 'referencias', rotulo: 'Referências' },
+].filter(Boolean) as { id: string; rotulo: string }[];
 ---
 <PaginaInterna
   titulo={a?.data.titulo ?? 'Seminário'}
   sobretitulo="Mestrado · 2.º Ano"
-  introducao={a?.data.subtitulo}
+  introducao={d.nome}
+  descricao={d.resumo || primeiraFrase(uc?.body) || a?.data.subtitulo}
+  imagem={d.imagem}
   acento="lavanda"
-  migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'Seminário' }]}
+  migalhas={[
+    { rotulo: 'Mestrado', href: '/mestrado/' },
+    { rotulo: '2.º Ano', href: '/mestrado/2-ano/' },
+    { rotulo: 'Seminário' },
+  ]}
 >
-  <section class="seccao">
-    <div class="contentor">
-      <Prosa texto={a?.body} />
+  <Fragment slot="cabecalho">
+    {
+      ficha.length > 0 && (
+        <dl class="ficha">
+          {ficha.map((f) => (
+            <div>
+              <dt class="meta">{f.rotulo}</dt>
+              <dd>{f.valor}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+  </Fragment>
+
+  <div class="contentor uc">
+    <aside class="uc__lateral">
       {
-        trabalhos.length === 0 ? (
-          <EstadoVazio nivel={2} titulo="Trabalhos em preparação">
-            <p>Os trabalhos do Seminário serão publicados nesta página à medida que forem concluídos.</p>
-          </EstadoVazio>
-        ) : (
-          <div class="trabalhos">
+        d.imagem && (
+          <figure class="uc__imagem">
+            <img src={url(d.imagem)} alt={d.imagemAlt ?? ''} loading="lazy" decoding="async" />
+            {d.legendaImagem && <figcaption>{d.legendaImagem}</figcaption>}
+          </figure>
+        )
+      }
+      {
+        seccoes.length > 1 && (
+          <nav class="uc__indice" aria-label="Nesta página">
+            <p class="meta">Nesta página</p>
+            <ol>
+              {seccoes.map((s) => (
+                <li><a href={`#${s.id}`}>{s.rotulo}</a></li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+    </aside>
+
+    <div class="uc__principal">
+      {
+        temEnquadramento && (
+          <section id="enquadramento" class="uc__seccao" aria-labelledby="t-enquadramento">
+            <h2 id="t-enquadramento">Enquadramento</h2>
+            <Prosa texto={uc?.body} />
+            {d.objetivos && (<><h3>Objetivos</h3><Prosa texto={d.objetivos} /></>)}
+            {d.conteudos && (<><h3>Conteúdos</h3><Prosa texto={d.conteudos} /></>)}
+            {d.competencias && (<><h3>Competências desenvolvidas</h3><Prosa texto={d.competencias} /></>)}
+          </section>
+        )
+      }
+
+      {
+        d.ligacoes.length > 0 && (
+          <section id="recursos" class="uc__seccao" aria-labelledby="t-recursos">
+            <h2 id="t-recursos">Recursos digitais</h2>
+            <ul class="uc__ligacoes">
+              {d.ligacoes.map((l) => {
+                const externa = ehExterna(l.url);
+                return (
+                  <li>
+                    <a class="botao botao--acento" href={externa ? l.url : url(l.url)} {...(externa ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                      {l.texto}
+                      {externa && <Icone nome="externo" />}
+                      {externa && <span class="sr-only"> (abre num novo separador)</span>}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        temTrabalhos && (
+          <section id="trabalhos" class="uc__seccao" aria-labelledby="t-trabalhos">
+            <h2 id="t-trabalhos">Trabalhos e evidências</h2>
+            {d.trabalhos.length > 0 && <ListaDocumentos documentos={d.trabalhos} />}
             {trabalhos.map((t) => (
               <article class="trabalho" id={slugDe(t)}>
-                <p class="meta">
-                  {t.data.tipo}
-                  {t.data.tipo && t.data.data && ' · '}
-                  {t.data.data && <time datetime={dataISO(t.data.data)}>{dataLonga(t.data.data)}</time>}
-                </p>
-                <h2>{t.data.titulo}</h2>
-                {t.data.autoria.length > 0 && (
-                  <p class="trabalho__autoria">
-                    <Icone nome={t.data.autoria.length > 1 ? 'grupo' : 'pessoa'} />
-                    {t.data.autoria.length > 1 ? 'Coautoria: ' : 'Autoria: '}
-                    {t.data.autoria.join(', ')}
-                  </p>
-                )}
+                <h3>{t.data.titulo}</h3>
+                {t.data.autoria.length > 0 && <p class="meta">{t.data.autoria.length > 1 ? 'Coautoria: ' : 'Autoria: '}{t.data.autoria.join(', ')}</p>}
                 <Prosa texto={t.data.descricao} />
                 <Prosa texto={t.body} />
                 {t.data.documentos.length > 0 && <ListaDocumentos documentos={t.data.documentos} />}
-                {t.data.referencias.length > 0 && (
-                  <>
-                    <h3>Referências</h3>
-                    <ul>{t.data.referencias.map((r) => <li><Prosa texto={r} /></li>)}</ul>
-                  </>
-                )}
               </article>
             ))}
+          </section>
+        )
+      }
+
+      {
+        temReflexao && (
+          <section id="reflexao" class="uc__seccao reflexao" aria-labelledby="t-reflexao">
+            <figure class="reflexao__imagem">
+              <img src={url('/imagens/unidades-curriculares/reflexao-o-pensador.webp')} alt="" loading="lazy" width="500" height="671" />
+              <figcaption>Auguste Rodin. O Pensador (Le Penseur), 1904. Escultura em bronze, 186 cm. Museu Rodin, Paris, França.</figcaption>
+            </figure>
+            <div>
+              <h2 id="t-reflexao">Reflexão e autoavaliação</h2>
+              <Prosa texto={d.reflexao} />
+              {d.contributo && (<><h3>Contributo para o desenvolvimento profissional</h3><Prosa texto={d.contributo} /></>)}
+            </div>
+          </section>
+        )
+      }
+
+      {
+        d.referencias.length > 0 && (
+          <section id="referencias" class="uc__seccao" aria-labelledby="t-referencias">
+            <h2 id="t-referencias">Referências</h2>
+            <ul class="referencias">
+              {d.referencias.map((r) => <li><Prosa texto={r} /></li>)}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        seccoes.length === 0 && (
+          <div class="estado-vazio">
+            <h2 class="sem-margem">Conteúdos em preparação</h2>
+            <p>Os trabalhos do Seminário serão publicados nesta página à medida que forem concluídos.</p>
           </div>
         )
       }
+
+      {d.feedback && <div class="uc__seccao"><Feedback unidade={d.nome} /></div>}
+
+      <nav class="uc__vizinhas" aria-label="Outras páginas do 2.º ano">
+        <a class="botao" href={url('/mestrado/2-ano/')}><span aria-hidden="true">←</span> 2.º Ano</a>
+        <a class="botao" href={url('/mestrado/2-ano/pes/')}>Prática de Ensino Supervisionada <span aria-hidden="true">→</span></a>
+      </nav>
     </div>
-  </section>
+  </div>
 </PaginaInterna>
+
 <style>
-  .trabalhos { display: grid; gap: var(--e-7); }
-  .trabalho { padding-top: var(--e-5); border-top: var(--contorno); }
-  .trabalho h2 { font-size: var(--titulo-3); }
-  .trabalho__autoria { display: flex; align-items: center; gap: var(--e-2); font-weight: 700; }
-  .trabalho__autoria :global(svg) { width: 20px; height: 20px; }
-  .trabalho :global(.prosa) { margin-bottom: var(--e-5); }
+  .ficha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-3);
+    margin: var(--e-5) 0 0;
+  }
+  .ficha div {
+    padding: var(--e-2) var(--e-4);
+    border: var(--contorno);
+    border-radius: var(--raio-m);
+    background: var(--cor-superficie);
+  }
+  .ficha dd {
+    margin: 0;
+    font-weight: 700;
+    color: var(--cor-tinta);
+  }
+  .uc {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: clamp(var(--e-6), 5vw, var(--e-8));
+    padding-block: var(--e-7);
+    align-items: start;
+  }
+  .uc__lateral {
+    position: sticky;
+    top: 100px;
+    display: grid;
+    gap: var(--e-5);
+  }
+  .uc__imagem {
+    margin: 0;
+  }
+  .uc__imagem img {
+    width: 100%;
+    border: var(--contorno);
+    border-radius: var(--raio-m);
+    box-shadow: var(--sombra-bloco-s);
+  }
+  figcaption {
+    margin-top: var(--e-3);
+    font-size: var(--texto-xs);
+    line-height: 1.5;
+    color: var(--cor-texto-suave);
+  }
+  .uc__indice ol {
+    list-style: none;
+    padding: 0;
+    margin: var(--e-2) 0 0;
+    border-left: var(--contorno);
+  }
+  .uc__indice a {
+    display: block;
+    padding: 0.35em var(--e-4);
+    color: var(--cor-tinta);
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .uc__indice a:hover {
+    background: var(--cor-salvia);
+  }
+  .uc__principal {
+    min-width: 0;
+  }
+  .uc__seccao + .uc__seccao {
+    margin-top: var(--e-8);
+  }
+  .uc__seccao > h2 {
+    font-size: var(--titulo-3);
+    padding-bottom: var(--e-3);
+    border-bottom: var(--contorno);
+    margin-bottom: var(--e-5);
+  }
+  .uc__seccao h3 {
+    font-size: var(--titulo-5);
+    margin-top: var(--e-5);
+  }
+  .reflexao {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: var(--e-5);
+    padding: var(--e-6);
+    background: var(--cor-areia);
+    border: var(--contorno);
+    border-radius: var(--raio-l);
+  }
+  .reflexao h2 {
+    font-size: var(--titulo-3);
+  }
+  .reflexao__imagem {
+    margin: 0;
+  }
+  .reflexao__imagem img {
+    border-radius: var(--raio-s);
+    mix-blend-mode: multiply;
+  }
+  .referencias {
+    padding-left: 1.2em;
+  }
+  .uc__vizinhas {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--e-3);
+    margin-top: var(--e-8);
+    padding-top: var(--e-5);
+    border-top: 2px dashed var(--cor-linha-suave);
+  }
+  @media (max-width: 900px) {
+    .uc {
+      grid-template-columns: 1fr;
+    }
+    .uc__lateral {
+      position: static;
+    }
+    .uc__imagem {
+      max-width: 420px;
+    }
+  }
+  @media (max-width: 560px) {
+    .reflexao {
+      grid-template-columns: 1fr;
+      padding: var(--e-5);
+    }
+    .reflexao__imagem {
+      max-width: 120px;
+    }
+  }
+  .uc__ligacoes { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--e-3); }
+  .trabalho { margin-top: var(--e-6); padding-top: var(--e-5); border-top: var(--contorno); }
 </style>

@@ -162,6 +162,8 @@ export async function biblioteca() {
   for (const u of await unidades()) {
     add(u.data.trabalhos, `Mestrado · 1.º Ano · ${semestreDe(u).nome}`, u.data.nome, urlUC(u));
   }
+  const semUC = (await getCollection('seminarioUC', (e) => e.data.publicado))[0];
+  if (semUC) add(semUC.data.trabalhos, 'Mestrado · 2.º Ano · Seminário', semUC.data.nome, '/mestrado/2-ano/seminario/');
   for (const t of await trabalhosSeminario()) {
     add(t.data.documentos, 'Mestrado · 2.º Ano · Seminário', t.data.titulo, '/mestrado/2-ano/seminario/');
   }

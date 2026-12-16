@@ -179,13 +179,20 @@ content:
     view: { fields: [nome, ordem, publicado], primary: nome, default: { sort: ordem, order: asc } }
     fields: *uc
 
+  - name: seminario-uc
+    label: "Seminário — ficha da unidade curricular"
+    icon: presentation
+    type: file
+    path: conteudos/mestrado/2-ano/seminario/unidade-curricular.md
+    fields: *uc
+
   - name: seminario
-    label: Seminário (2.º ano)
+    label: Seminário (2.º ano) — outros trabalhos
     icon: presentation
     type: collection
     path: conteudos/mestrado/2-ano/seminario
     filename: "{year}-{month}-{day}-{primary}.md"
-    exclude: [_apresentacao.md]
+    exclude: [_apresentacao.md, unidade-curricular.md]
     view: { fields: [titulo, data, publicado], primary: titulo, default: { sort: data, order: desc } }
     fields:
       - { name: titulo, label: Título, type: string, required: true }

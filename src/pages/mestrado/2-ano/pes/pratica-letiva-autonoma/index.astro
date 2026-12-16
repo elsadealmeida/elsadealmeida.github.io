@@ -13,6 +13,13 @@ const d = p?.data;
 const titulo = d?.titulo ?? 'Prática Letiva Autónoma';
 const { turmas, total } = await regenciasPorTurma(true);
 
+/* Núcleo de estágio em curso (Contextualização com período «Desde …»): as turmas ainda sem
+   regências aparecem também, para que a página mostre onde a prática prossegue. */
+const ctx = (await getCollection('pesContextualizacao'))[0];
+const normal = (s: string) => s.toLowerCase().replace(/\s+/g, '');
+const nucleoAtual = ctx?.data.nucleos.find((n) => /^desde\b/i.test(n.periodoIntervencao ?? ''));
+const turmasAIniciar = (nucleoAtual?.turmas ?? []).filter((t) => !turmas.some((r) => normal(r.turma) === normal(t.designacao) && r.de >= '2026-12-10'));
+
 const dataPT = (iso: string) => new Intl.DateTimeFormat('pt-PT', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
 const periodo = (t: Turma) => (t.de === t.ate ? dataPT(t.de) : `${dataPT(t.de)} – ${dataPT(t.ate)}`);
 const tema = (t: Turma) => t.entrada?.data.tema || t.unidades.join(' · ');
@@ -41,7 +48,7 @@ const pct = total.meta ? Math.min(100, Math.round((total.minutos / total.meta) *
 
       {turmas.length > 0 && (
         <section aria-labelledby="t-regencias">
-          <h2 id="t-regencias">Regências</h2>
+          <h2 id="t-regencias">Regências realizadas</h2>
           <ul class="anos" role="list">
             {turmas.map((t) => (
               <li>
@@ -53,6 +60,24 @@ const pct = total.meta ? Math.min(100, Math.round((total.minutos / total.meta) *
                   {t.supervisionada && <span class="ano__etiquetas"><span class="etiqueta etiqueta--amarelo">Aula supervisionada</span></span>}
                   <span class="ano__seta" aria-hidden="true"><Icone nome="seta" /></span>
                 </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {nucleoAtual && turmasAIniciar.length > 0 && (
+        <section aria-labelledby="t-a-iniciar">
+          <h2 id="t-a-iniciar">{nucleoAtual.escola}</h2>
+          <p class="meta">{nucleoAtual.periodoIntervencao} · regências a iniciar</p>
+          <ul class="anos" role="list">
+            {turmasAIniciar.map((t) => (
+              <li>
+                <div class="cartao ano ano--a-iniciar">
+                  <span class="ano__titulo">{(t.designacao.match(/\d+/)?.[0] ?? '') + '.º Ano'}</span>
+                  <span class="ano__turma">Turma {t.designacao}{t.disciplina && ` · ${t.disciplina}`}</span>
+                  <span class="meta">Regências em preparação</span>
+                </div>
               </li>
             ))}
           </ul>
@@ -81,4 +106,5 @@ const pct = total.meta ? Math.min(100, Math.round((total.minutos / total.meta) *
   .ano__tema { color: var(--cor-texto-suave); }
   .ano__etiquetas { margin-top: auto; padding-top: var(--e-1); }
   .ano__seta { position: absolute; right: var(--e-5); top: var(--e-5); }
+  .ano--a-iniciar { padding-right: var(--e-5); background: var(--cor-superficie); }
 </style>

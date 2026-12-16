@@ -171,35 +171,43 @@ const apresentacoes = defineCollection({
 
 /* ---------- Mestrado ---------- */
 
+const esquemaUC = z.object({
+  nome: texto,
+  ordem: numeroCom(99),
+  publicado: simNao(true),
+  anoLetivo: textoOpcional,
+  docentes: lista(texto),
+  ects: numeroOpcional,
+  classificacao: textoOpcional.or(z.number().transform(String)),
+  mostrarClassificacao: simNao(false),
+  resumo: textoOpcional,
+  imagem: textoOpcional,
+  imagemAlt: textoOpcional,
+  legendaImagem: textoOpcional,
+  objetivos: textoOpcional,
+  conteudos: textoOpcional,
+  competencias: textoOpcional,
+  trabalhos: lista(documento),
+  ligacoes: lista(ligacao),
+  reflexao: textoOpcional,
+  contributo: textoOpcional,
+  referencias: lista(texto),
+  feedback: simNao(true),
+});
+
 const unidades = defineCollection({
   loader: glob({ pattern: '*-semestre/[!_]*.md', base: './conteudos/mestrado/1-ano' }),
-  schema: z.object({
-    nome: texto,
-    ordem: numeroCom(99),
-    publicado: simNao(true),
-    anoLetivo: textoOpcional,
-    docentes: lista(texto),
-    ects: numeroOpcional,
-    classificacao: textoOpcional.or(z.number().transform(String)),
-    mostrarClassificacao: simNao(false),
-    resumo: textoOpcional,
-    imagem: textoOpcional,
-    imagemAlt: textoOpcional,
-    legendaImagem: textoOpcional,
-    objetivos: textoOpcional,
-    conteudos: textoOpcional,
-    competencias: textoOpcional,
-    trabalhos: lista(documento),
-    ligacoes: lista(ligacao),
-    reflexao: textoOpcional,
-    contributo: textoOpcional,
-    referencias: lista(texto),
-    feedback: simNao(true),
-  }),
+  schema: esquemaUC,
+});
+
+/** Ficha da unidade curricular do Seminário (mesmo modelo das UC do 1.º ano). */
+const seminarioUC = defineCollection({
+  loader: glob({ pattern: 'unidade-curricular.md', base: './conteudos/mestrado/2-ano/seminario' }),
+  schema: esquemaUC,
 });
 
 const seminario = defineCollection({
-  loader: glob({ pattern: '[!_]*.md', base: './conteudos/mestrado/2-ano/seminario' }),
+  loader: glob({ pattern: ['[!_]*.md', '!unidade-curricular.md'], base: './conteudos/mestrado/2-ano/seminario' }),
   schema: z.object({
     titulo: texto,
     data: dataOpcional,
@@ -454,6 +462,7 @@ export const collections = {
   sobre,
   apresentacoes,
   unidades,
+  seminarioUC,
   seminario,
   pesContextualizacao,
   pesPlano,
