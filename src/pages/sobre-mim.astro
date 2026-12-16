@@ -1,4 +1,5 @@
 ---
+import { iconeTema } from '../utils/icones-temas';
 import { getEntry } from 'astro:content';
 import PaginaInterna from '../layouts/PaginaInterna.astro';
 import Prosa from '../components/Prosa.astro';
@@ -65,7 +66,10 @@ const cores = ['salvia', 'terracota', 'ceu', 'lavanda', 'amarelo', 'areia'];
             <div>
               <h2 id="t-interesses">O que me interessa</h2>
               <ul class="interesses" role="list">
-                {s.interesses.map((v) => <li>{v}</li>)}
+                {s.interesses.map((v) => {
+                  const ic = iconeTema(v);
+                  return <li class:list={{ 'com-icone': ic }}>{ic && <span class="interesses__icone"><Icone nome={ic} /></span>}<span>{v}</span></li>;
+                })}
               </ul>
             </div>
           )}
@@ -112,7 +116,7 @@ const cores = ['salvia', 'terracota', 'ceu', 'lavanda', 'amarelo', 'areia'];
           <ul class="grelha grelha--2">
             {s.envolvimento.map((e) => (
               <li class="cartao">
-                <h3>{e.titulo}</h3>
+                <h3 class="envolvimento__titulo">{iconeTema(`${e.titulo} ${e.descricao ?? ''}`) && <span class="envolvimento__icone"><Icone nome={iconeTema(`${e.titulo} ${e.descricao ?? ''}`)!} /></span>}{e.titulo}</h3>
                 {e.descricao && <p>{e.descricao}</p>}
               </li>
             ))}
@@ -191,5 +195,22 @@ const cores = ['salvia', 'terracota', 'ceu', 'lavanda', 'amarelo', 'areia'];
   .palavra--lavanda { background: var(--cor-lavanda); } .palavra--amarelo { background: var(--cor-amarelo); } .palavra--areia { background: var(--cor-areia); }
   .interesses { list-style: none; padding: 0; margin: 0; border-left: var(--contorno); }
   .interesses li { padding: var(--e-2) var(--e-4); font-size: var(--titulo-5); font-family: var(--fonte-titulos); }
+  .interesses li.com-icone { display: flex; align-items: center; gap: var(--e-3); }
+  .interesses__icone, .envolvimento__icone {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: var(--contorno);
+    background: var(--cor-lavanda);
+    color: var(--cor-tinta);
+  }
+  .interesses li:nth-child(3n+2) .interesses__icone { background: var(--cor-salvia); }
+  .interesses li:nth-child(3n) .interesses__icone { background: var(--cor-areia); }
+  .interesses__icone :global(svg), .envolvimento__icone :global(svg) { width: 1.2rem; height: 1.2rem; }
+  .envolvimento__titulo { display: flex; align-items: center; gap: var(--e-3); }
+  .envolvimento__icone { background: var(--cor-ceu); }
   .percurso__sub { font-size: var(--titulo-5); margin: var(--e-6) 0 var(--e-3); }
 </style>

@@ -34,6 +34,7 @@ valores:
 interesses:
   - Educação Histórica
   - Educação inclusiva
+  - Neuroeducação e neurodiversidade
   - Avaliação e feedback
   - Inovação pedagógica
   - Desenvolvimento profissional docente

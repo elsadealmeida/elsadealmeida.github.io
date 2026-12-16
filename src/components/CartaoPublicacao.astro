@@ -1,4 +1,6 @@
 ---
+import Icone from './Icone.astro';
+import { iconeTema } from '../utils/icones-temas';
 import type { Publicacao } from '../utils/conteudos';
 import { urlPublicacao, textoPublicacao } from '../utils/conteudos';
 import { dataLonga, dataISO } from '../utils/datas';
@@ -24,12 +26,14 @@ const resumo = d.resumo || primeiraFrase(texto);
   {resumo && <p>{resumo}</p>}
   <div class="cartao__rodape">
     {d.destaque && <span class="etiqueta etiqueta--amarelo">Em destaque</span>}
-    {d.categoria && <span class="etiqueta etiqueta--terracota">{d.categoria}</span>}
+    {d.categoria && <span class="etiqueta etiqueta--terracota etiqueta--com-icone">{iconeTema(d.categoria) && <Icone nome={iconeTema(d.categoria)!} />}{d.categoria}</span>}
     {d.etiquetas.slice(0, 3).map((t) => <span class="etiqueta">#{t}</span>)}
   </div>
 </article>
 
 <style>
+  .etiqueta--com-icone { display: inline-flex; align-items: center; gap: 0.35em; }
+  .etiqueta--com-icone :global(svg) { width: 1em; height: 1em; flex: none; }
   .cartao-publicacao .meta {
     margin-bottom: var(--e-2);
   }

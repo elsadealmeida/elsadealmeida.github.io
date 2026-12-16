@@ -1,4 +1,5 @@
 ---
+import { iconeTema } from '../../utils/icones-temas';
 import PaginaInterna from '../../layouts/PaginaInterna.astro';
 import Prosa from '../../components/Prosa.astro';
 import CartaoPublicacao from '../../components/CartaoPublicacao.astro';
@@ -57,7 +58,7 @@ const mostrarFiltros = lista.length >= 4 && (categorias.length > 1 || etiquetas.
                   <p class="meta">Categoria</p>
                   <ul class="filtros">
                     <li><button class="filtro" type="button" data-tipo="categoria" data-valor="" aria-pressed="true">Todas</button></li>
-                    {categorias.map((c) => <li><button class="filtro" type="button" data-tipo="categoria" data-valor={c.nome} aria-pressed="false">{c.nome}</button></li>)}
+                    {categorias.map((c) => <li><button class="filtro filtro--com-icone" type="button" data-tipo="categoria" data-valor={c.nome} aria-pressed="false">{iconeTema(c.nome) && <Icone nome={iconeTema(c.nome)!} />}{c.nome}</button></li>)}
                   </ul>
                 </div>
               )}
@@ -109,6 +110,8 @@ const mostrarFiltros = lista.length >= 4 && (categorias.length > 1 || etiquetas.
   }
 </script>
 <style>
+  .filtro--com-icone { display: inline-flex; align-items: center; gap: 0.4em; }
+  .filtro--com-icone :global(svg) { width: 1.05em; height: 1.05em; flex: none; }
   .cab-acoes { margin-top: var(--e-5); }
   :global(.intro-diario) { margin-bottom: var(--e-7); }
   .destaques { margin-bottom: var(--e-8); }
