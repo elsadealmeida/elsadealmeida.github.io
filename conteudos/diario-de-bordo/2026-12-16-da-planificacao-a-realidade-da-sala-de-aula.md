@@ -1,14 +1,16 @@
 ---
 titulo: Da planificação à realidade da sala de aula
 data: 2026-10-21
-publicado: false
-destaque: false
+publicado: true
+destaque: true
 categoria: Didática da História
 categoriaPropria: " Planificação e prática pedagógica"
 etiquetas:
   - Planificação
   - Intencionalidade pedagógica
   - Didática da História
+documentos: []
+referencias: []
 ---
 ## O que significa planificar uma aula?
 
