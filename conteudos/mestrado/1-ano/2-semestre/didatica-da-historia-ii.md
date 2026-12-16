@@ -4,9 +4,9 @@ ordem: 6
 publicado: true
 anoLetivo: "2025/2026"
 docentes: []
-ects: 
-classificacao: ""
-mostrarClassificacao: false
+ects: 6
+classificacao: "17"
+mostrarClassificacao: true
 resumo: ""
 imagem: "/imagens/unidades-curriculares/didatica-da-historia-ii.webp"
 imagemAlt: "Reprodução da pintura «Sem título (O quarto das crianças)» (1932–1933), de Rosario de Velasco."

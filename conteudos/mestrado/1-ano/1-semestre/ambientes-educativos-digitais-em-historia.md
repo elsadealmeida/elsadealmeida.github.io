@@ -5,9 +5,9 @@ publicado: true
 anoLetivo: "2025/2026"
 docentes:
   - "Sara Marisa da Graça Dias do Carmo Trindade"
-ects: 
-classificacao: ""
-mostrarClassificacao: false
+ects: 6
+classificacao: "18"
+mostrarClassificacao: true
 resumo: ""
 imagem: "/imagens/unidades-curriculares/ambientes-educativos-digitais-em-historia.webp"
 imagemAlt: "Imagem da exposição «Romare Bearden: Colagem/Em Contexto» (2022)."

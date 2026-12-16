@@ -5,9 +5,9 @@ publicado: true
 anoLetivo: "2025/2026"
 docentes:
   - "Sérgio Gonçalo Duarte Neto"
-ects: 
-classificacao: ""
-mostrarClassificacao: false
+ects: 6
+classificacao: "18"
+mostrarClassificacao: true
 resumo: ""
 imagem: "/imagens/unidades-curriculares/historia-economica.webp"
 imagemAlt: "Reprodução da pintura «Discussão» (1929), de Anjos Santos, óleo sobre tela."

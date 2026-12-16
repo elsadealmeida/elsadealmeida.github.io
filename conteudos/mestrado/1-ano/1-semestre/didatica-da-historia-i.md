@@ -5,9 +5,9 @@ publicado: true
 anoLetivo: "2025/2026"
 docentes:
   - "Cláudia Sofia Pinto Ribeiro"
-ects: 
-classificacao: ""
-mostrarClassificacao: false
+ects: 6
+classificacao: "17"
+mostrarClassificacao: true
 resumo: ""
 imagem: "/imagens/unidades-curriculares/didatica-da-historia-i.webp"
 imagemAlt: "Reprodução da obra «Mesa de estudante» (1935), de Norah Borges, guache sobre papel."

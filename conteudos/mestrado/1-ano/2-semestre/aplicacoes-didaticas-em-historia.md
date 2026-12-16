@@ -4,9 +4,9 @@ ordem: 4
 publicado: true
 anoLetivo: "2025/2026"
 docentes: []
-ects: 
-classificacao: ""
-mostrarClassificacao: false
+ects: 9
+classificacao: "18"
+mostrarClassificacao: true
 resumo: ""
 imagem: "/imagens/unidades-curriculares/aplicacoes-didaticas-em-historia.webp"
 imagemAlt: "Reprodução de «A Árvore da Vida» (1905–1909), de Gustav Klimt."

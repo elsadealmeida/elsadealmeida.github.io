@@ -5,9 +5,9 @@ publicado: true
 anoLetivo: "2025/2026"
 docentes:
   - "Cláudia Sofia Pinto Ribeiro"
-ects: 
-classificacao: ""
-mostrarClassificacao: false
+ects: 6
+classificacao: "19"
+mostrarClassificacao: true
 resumo: ""
 imagem: "/imagens/unidades-curriculares/problematicas-historicas.webp"
 imagemAlt: "Reprodução da pintura «Diógenes» (1860), de Jean-Léon Gérôme, óleo sobre tela."

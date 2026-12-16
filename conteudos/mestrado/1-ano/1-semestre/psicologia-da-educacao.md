@@ -5,9 +5,9 @@ publicado: true
 anoLetivo: "2025/2026"
 docentes:
   - "Paulo Jorge de Sousa Oliveira Santos"
-ects: 
-classificacao: ""
-mostrarClassificacao: false
+ects: 6
+classificacao: "16"
+mostrarClassificacao: true
 resumo: ""
 imagem: "/imagens/unidades-curriculares/psicologia-da-educacao.webp"
 imagemAlt: "Reprodução do esboço de Tejero para «As Bruxas e Suas Qualidades» (1928–1929), guache e lápis sobre papel."

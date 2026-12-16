@@ -5,9 +5,9 @@ publicado: true
 anoLetivo: "2025/2026"
 docentes:
   - "Hugo Daniel Silva Barreira"
-ects: 
-classificacao: ""
-mostrarClassificacao: false
+ects: 6
+classificacao: "18"
+mostrarClassificacao: true
 resumo: ""
 imagem: "/imagens/unidades-curriculares/historia-da-cultura-e-das-artes.webp"
 imagemAlt: "Reprodução da pintura «Figura feminina» (c. 1930), de Pablo Picasso."

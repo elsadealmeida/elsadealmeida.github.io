@@ -4,9 +4,9 @@ ordem: 1
 publicado: true
 anoLetivo: "2025/2026"
 docentes: []
-ects: 
-classificacao: ""
-mostrarClassificacao: false
+ects: 3
+classificacao: "18"
+mostrarClassificacao: true
 resumo: ""
 imagem: "/imagens/unidades-curriculares/politicas-educativas-e-curriculo.webp"
 imagemAlt: "Reprodução da pintura «O Semeador» (1888), de Vincent van Gogh."

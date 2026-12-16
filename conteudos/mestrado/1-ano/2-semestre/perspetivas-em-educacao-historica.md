@@ -5,9 +5,9 @@ publicado: true
 anoLetivo: "2025/2026"
 docentes:
   - "Sara Marisa da Graça Dias do Carmo Trindade"
-ects: 
-classificacao: ""
-mostrarClassificacao: false
+ects: 3
+classificacao: "19"
+mostrarClassificacao: true
 resumo: ""
 imagem: "/imagens/unidades-curriculares/perspetivas-em-educacao-historica.webp"
 imagemAlt: "Reprodução da pintura «O Triunfo da Morte» (c. 1562), de Pieter Bruegel, o Velho."
