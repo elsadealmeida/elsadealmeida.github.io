@@ -109,6 +109,8 @@ html.letra-dislexia {
 html.letra-dislexia body {
   line-height: 1.75;
   word-spacing: 0.08em;
+  /* A OpenDyslexic é mais larga: palavras longas (e-mails, títulos) partem-se em vez de alargar a página. */
+  overflow-wrap: anywhere;
 }
 html.letra-dislexia :is(h1, h2, h3, h4) {
   letter-spacing: 0;
