@@ -260,6 +260,9 @@ const pesPlano = defineCollection({
   schema: z.object({
     titulo: texto,
     documento: z.preprocess((v) => (v === '' || v === null ? undefined : v), documento.optional()),
+    /** Um plano por núcleo de estágio; aparecem no fim da página. */
+    planos: lista(documento),
+    planosNota: textoOpcional,
     objetivos: textoOpcional,
     competencias: textoOpcional,
     estrategias: textoOpcional,

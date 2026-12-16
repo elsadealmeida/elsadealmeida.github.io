@@ -242,6 +242,8 @@ content:
     fields:
       - { name: titulo, label: Título, type: string }
       - { name: documento, label: Documento do Plano de Formação, component: documento }
+      - { name: planosNota, label: Nota sobre os dois planos, type: rich-text }
+      - { name: planos, label: Planos por núcleo de estágio, component: documento, list: true }
       - { name: body, label: Apresentação, type: rich-text }
       - { name: objetivos, label: Objetivos de formação, type: rich-text }
       - { name: competencias, label: Competências a desenvolver, type: rich-text }

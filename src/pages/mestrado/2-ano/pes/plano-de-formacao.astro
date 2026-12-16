@@ -14,7 +14,7 @@ const blocos = [
   { t: 'Competências a desenvolver', v: d?.competencias },
   { t: 'Estratégias previstas', v: d?.estrategias },
 ].filter((b) => b.v);
-const vazio = !d || (!d.documento && blocos.length === 0 && d.evidencias.length === 0 && d.balancos.length === 0 && !p?.body?.trim());
+const vazio = !d || (!d.documento && d.planos.length === 0 && blocos.length === 0 && d.evidencias.length === 0 && d.balancos.length === 0 && !p?.body?.trim());
 ---
 <PaginaInterna titulo={titulo} sobretitulo="PES · 3" acento="amarelo" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: titulo }]}>
   <section class="seccao">
@@ -40,6 +40,13 @@ const vazio = !d || (!d.documento && blocos.length === 0 && d.evidencias.length 
               </li>
             ))}
           </ol>
+        </section>
+      )}
+      {d && d.planos.length > 0 && (
+        <section>
+          <h2>Dois núcleos, dois planos</h2>
+          <Prosa texto={d.planosNota} />
+          <ListaDocumentos documentos={d.planos} />
         </section>
       )}
     </div>
