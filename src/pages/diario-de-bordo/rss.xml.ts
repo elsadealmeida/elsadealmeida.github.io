@@ -10,7 +10,7 @@ export async function GET(context: APIContext) {
   const lista = await publicacoes();
   return rss({
     title: `Diário de Bordo · ${cfg.nome}`,
-    description: 'Registo reflexivo do percurso académico e profissional docente.',
+    description: 'O que vou aprendendo com a minha prática como professora de História.',
     site: new URL(url('/'), context.site).href,
     customData: '<language>pt-PT</language>',
     items: lista.map((p) => ({

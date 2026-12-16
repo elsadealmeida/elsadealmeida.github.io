@@ -99,3 +99,17 @@
     --elevacao-hover: none;
   }
 }
+
+/* Letra para leitores com dislexia (botão «Aa» no cabeçalho). */
+html.letra-dislexia {
+  --fonte-titulos: 'OpenDyslexic', sans-serif;
+  --fonte-texto: 'OpenDyslexic', sans-serif;
+  --fonte-meta: 'OpenDyslexic', sans-serif;
+}
+html.letra-dislexia body {
+  line-height: 1.75;
+  word-spacing: 0.08em;
+}
+html.letra-dislexia :is(h1, h2, h3, h4) {
+  letter-spacing: 0;
+}

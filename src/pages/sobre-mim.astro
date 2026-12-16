@@ -13,7 +13,7 @@ const s = sobre.data;
 const ctt = await contactos();
 const cores = ['salvia', 'terracota', 'ceu', 'lavanda', 'amarelo', 'areia'];
 ---
-<PaginaInterna titulo={s.titulo} sobretitulo="Percurso" descricao={s.resumo} migalhas={[{ rotulo: s.titulo }]} acento="ceu" tipo="profile">
+<PaginaInterna titulo={s.destaque || s.titulo} sobretitulo={s.destaque ? s.titulo : undefined} introducao={s.subtitulo} descricao={s.resumo} migalhas={[{ rotulo: s.titulo }]} acento="ceu" tipo="profile">
   <section class="seccao">
     <div class="contentor apresentacao">
       {
@@ -24,7 +24,7 @@ const cores = ['salvia', 'terracota', 'ceu', 'lavanda', 'amarelo', 'areia'];
         )
       }
       <div>
-        <h2 class="sr-only">Apresentação</h2>
+        <h2 class="sr-only">Quem sou</h2>
         <Prosa texto={sobre.body} class="destaque-texto" />
         <ul class="apresentacao__contactos" aria-label="Contactos">
           {ctt.email && ctt.mostrarEmail && <li><a class="botao" href={`mailto:${ctt.email}`}><Icone nome="email" />{ctt.email}</a></li>}
@@ -39,11 +39,46 @@ const cores = ['salvia', 'terracota', 'ceu', 'lavanda', 'amarelo', 'areia'];
   </section>
 
   {
+    s.porque && (
+      <section class="seccao seccao--alternada" aria-labelledby="t-porque">
+        <div class="contentor estreito">
+          <h2 id="t-porque">Porque existe este portefólio?</h2>
+          <Prosa texto={s.porque} class="destaque-texto" />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    (s.valores.length > 0 || s.interesses.length > 0) && (
+      <section class="seccao" aria-label="Aquilo em que acredito e o que me interessa">
+        <div class="contentor crencas">
+          {s.valores.length > 0 && (
+            <div>
+              <h2 id="t-valores">Aquilo em que acredito</h2>
+              <ul class="palavras" role="list">
+                {s.valores.map((v, i) => <li class:list={['palavra', `palavra--${cores[i % cores.length]}`]}>{v}</li>)}
+              </ul>
+            </div>
+          )}
+          {s.interesses.length > 0 && (
+            <div>
+              <h2 id="t-interesses">O que me interessa</h2>
+              <ul class="interesses" role="list">
+                {s.interesses.map((v) => <li>{v}</li>)}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  {
     (s.principios.length > 0 || s.filosofia) && (
       <section class="seccao seccao--alternada" aria-labelledby="t-filosofia">
         <div class="contentor">
-          <p class="sobretitulo">Filosofia de ensino</p>
-          <h2 id="t-filosofia">A minha filosofia de ensino</h2>
+          <h2 id="t-filosofia">Aquilo em que acredito</h2>
           <Prosa texto={s.filosofia} class="destaque-texto filosofia" />
           {s.principios.length > 0 && (
             <ul class="grelha principios">
@@ -62,25 +97,18 @@ const cores = ['salvia', 'terracota', 'ceu', 'lavanda', 'amarelo', 'areia'];
 
   <div class="contentor">
     {
-      s.formacao.length > 0 && (
-        <section class="seccao seccao--compacta" aria-labelledby="t-formacao">
-          <h2 id="t-formacao">Formação académica</h2>
-          <Cronologia itens={s.formacao} />
-        </section>
-      )
-    }
-    {
-      s.experiencia.length > 0 && (
-        <section class="seccao seccao--compacta" aria-labelledby="t-experiencia">
-          <h2 id="t-experiencia">Experiência profissional</h2>
-          <Cronologia itens={s.experiencia} />
+      (s.formacao.length > 0 || s.experiencia.length > 0) && (
+        <section class="seccao seccao--compacta" aria-labelledby="t-percurso">
+          <h2 id="t-percurso">O meu percurso</h2>
+          {s.experiencia.length > 0 && (<><h3 class="percurso__sub">Onde tenho ensinado e trabalhado</h3><Cronologia itens={s.experiencia} /></>)}
+          {s.formacao.length > 0 && (<><h3 class="percurso__sub">O que estudei</h3><Cronologia itens={s.formacao} /></>)}
         </section>
       )
     }
     {
       s.envolvimento.length > 0 && (
         <section class="seccao seccao--compacta" aria-labelledby="t-envolvimento">
-          <h2 id="t-envolvimento">Envolvimento institucional e projetos educativos</h2>
+          <h2 id="t-envolvimento">Projetos em que me envolvo</h2>
           <ul class="grelha grelha--2">
             {s.envolvimento.map((e) => (
               <li class="cartao">
@@ -153,4 +181,15 @@ const cores = ['salvia', 'terracota', 'ceu', 'lavanda', 'amarelo', 'areia'];
   .principios h3 {
     font-size: var(--titulo-5);
   }
+  .estreito { max-width: 46rem; }
+  .crencas { display: grid; gap: var(--e-7); grid-template-columns: 1fr 1fr; align-items: start; }
+  @media (max-width: 760px) { .crencas { grid-template-columns: 1fr; } }
+  .crencas h2 { margin-bottom: var(--e-4); }
+  .palavras { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--e-3); }
+  .palavra { padding: var(--e-2) var(--e-4); border: var(--contorno); border-radius: 999px; font-weight: 700; background: var(--cor-superficie); }
+  .palavra--salvia { background: var(--cor-salvia); } .palavra--terracota { background: var(--cor-terracota); } .palavra--ceu { background: var(--cor-ceu); }
+  .palavra--lavanda { background: var(--cor-lavanda); } .palavra--amarelo { background: var(--cor-amarelo); } .palavra--areia { background: var(--cor-areia); }
+  .interesses { list-style: none; padding: 0; margin: 0; border-left: var(--contorno); }
+  .interesses li { padding: var(--e-2) var(--e-4); font-size: var(--titulo-5); font-family: var(--fonte-titulos); }
+  .percurso__sub { font-size: var(--titulo-5); margin: var(--e-6) 0 var(--e-3); }
 </style>

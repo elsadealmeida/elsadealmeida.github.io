@@ -81,11 +81,29 @@ const atual = semBase(Astro.url.pathname);
         <Icone nome="pesquisa" />
         <span class="navegacao__pesquisa-texto">Pesquisar</span>
       </a>
+      <button class="navegacao__pesquisa navegacao__letra" type="button" aria-pressed="false" data-letra-dislexia title="Letra para leitores com dislexia">
+        <span class="letra__icone" aria-hidden="true">Aa</span>
+        <span class="navegacao__pesquisa-texto">Letra para dislexia</span>
+      </button>
     </nav>
   </div>
 </header>
 
 <script>
+  /* Letra para leitores com dislexia: preferência guardada neste navegador. */
+  const botaoLetra = document.querySelector<HTMLButtonElement>('[data-letra-dislexia]');
+  const raiz = document.documentElement;
+  const aplicarLetra = (ligada: boolean) => {
+    raiz.classList.toggle('letra-dislexia', ligada);
+    botaoLetra?.setAttribute('aria-pressed', String(ligada));
+  };
+  aplicarLetra(raiz.classList.contains('letra-dislexia'));
+  botaoLetra?.addEventListener('click', () => {
+    const ligada = !raiz.classList.contains('letra-dislexia');
+    aplicarLetra(ligada);
+    try { localStorage.setItem('letra-dislexia', ligada ? '1' : '0'); } catch {}
+  });
+
   const cab = document.querySelector<HTMLElement>('.cabecalho-site');
   const botaoMenu = cab?.querySelector<HTMLButtonElement>('.menu-movel');
   const nav = cab?.querySelector<HTMLElement>('.navegacao');
@@ -312,6 +330,9 @@ const atual = semBase(Astro.url.pathname);
     width: 20px;
     height: 20px;
   }
+  .navegacao__letra { cursor: pointer; font: inherit; }
+  .navegacao__letra[aria-pressed='true'] { background: var(--cor-amarelo); }
+  .letra__icone { font-family: 'OpenDyslexic', sans-serif; font-weight: 700; font-size: 0.95rem; line-height: 1; }
   .navegacao__pesquisa-texto {
     position: absolute;
     width: 1px;

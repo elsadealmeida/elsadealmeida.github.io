@@ -2,13 +2,13 @@
 # Página inicial. Texto de apresentação: abaixo da linha «---».
 saudacao: "Bem-vindo(a)!"
 titulo: "Eu sou a Elsa"
-identificacao: "Professora de História · Mestrado em Ensino de História (FLUP)"
+identificacao: "Professora de História · Mestranda · Eterna aprendiz"
 fotografia: "/imagens/perfil/elsa-almeida-home.webp"
 fotografiaAlt: "Fotografia de Elsa Almeida, sorridente, de camisola verde, diante de uma estante com livros."
 botoes:
   - texto: "Trabalhos"
     url: "/mestrado/"
-  - texto: "Percurso"
+  - texto: "Quem sou"
     url: "/sobre-mim/"
   - texto: "Recursos"
     url: "/recursos-digitais/"
@@ -23,6 +23,6 @@ destaques:
     etiqueta: "Recurso digital"
 numeroPublicacoesRecentes: 3
 ---
-Este é o meu portefólio. Um espaço de aprendizagem, experimentação pedagógica e reflexão crítica, onde se articulam formação científica, didática da História e uso consciente do digital. Aqui partilho trabalhos, projetos e recursos educativos, bem como reflexões sobre o ensino e a aprendizagem da História.
+Este é o meu portefólio. Aqui guardo o que vou fazendo e aprendendo no Mestrado em Ensino de História: trabalhos, aulas, recursos e reflexões sobre a professora que quero ser.
 
-Concebido como uma galeria digital de pensamento histórico e educativo, este portefólio acompanha a construção da minha identidade profissional enquanto futura professora de História. Sinta-se convidado(a) a explorar, refletir e descobrir comigo o prazer de aprender e ensinar História.
+Fica à vontade para explorar.

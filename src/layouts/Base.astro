@@ -7,6 +7,9 @@ import '@fontsource/fraunces/600.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+/* Letra para leitores com dislexia (só é descarregada quando a opção é ligada). */
+import '@fontsource/opendyslexic/400.css';
+import '@fontsource/opendyslexic/700.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import Cabecalho from '../components/Cabecalho.astro';
@@ -57,6 +60,7 @@ const imagemAbs = imagem ? urlAbsoluto(imagem, Astro.site) : undefined;
     {imagemAbs && <meta property="og:image" content={imagemAbs} />}
     {publicadoEm && <meta property="article:published_time" content={publicadoEm.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>try{if(localStorage.getItem('letra-dislexia')==='1')document.documentElement.classList.add('letra-dislexia')}catch(e){}</script>
     <noscript><style>.navegacao{display:flex!important;position:static!important;}.menu-movel{display:none!important}</style></noscript>
   </head>
   <body>

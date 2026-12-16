@@ -24,7 +24,7 @@ const areas = [
   { titulo: 'Mestrado', texto: 'Unidades curriculares, trabalhos, Seminário e Prática de Ensino Supervisionada.', href: '/mestrado/', cor: 'salvia', meta: '1.º e 2.º anos' },
   { titulo: 'Diário de Bordo', texto: 'Registo reflexivo do percurso de formação e da prática pedagógica.', href: '/diario-de-bordo/', cor: 'terracota', meta: 'Reflexão' },
   { titulo: 'Recursos Digitais', texto: 'Recursos educativos e ferramentas de gestão docente.', href: '/recursos-digitais/', cor: 'lavanda', meta: 'Projetos' },
-  { titulo: 'Sobre mim', texto: 'Percurso académico e profissional, filosofia de ensino e contactos.', href: '/sobre-mim/', cor: 'ceu', meta: 'Percurso' },
+  { titulo: 'Sobre mim', texto: 'Quem sou, aquilo em que acredito e o meu percurso.', href: '/sobre-mim/', cor: 'ceu', meta: 'Quem sou' },
 ];
 ---
 <Base>
@@ -64,7 +64,7 @@ const areas = [
   <section class="seccao seccao--alternada" aria-labelledby="titulo-sobre">
     <div class="contentor sobre-resumo">
       <div>
-        <p class="sobretitulo">Apresentação</p>
+        <p class="sobretitulo">Quem sou</p>
         <h2 id="titulo-sobre">{sobre.data.titulo}</h2>
         {sobre.data.resumo && <p class="destaque-texto">{sobre.data.resumo}</p>}
         <a class="ligacao-seta" href={url('/sobre-mim/')}>Conhecer o meu percurso</a>

@@ -401,23 +401,28 @@ content:
         type: file
         path: conteudos/sobre-mim.md
         fields:
-          - { name: titulo, label: Título, type: string }
-          - { name: resumo, label: Resumo (Home), type: text }
+          - { name: titulo, label: "Título do menu (ex.: Sobre mim)", type: string }
+          - { name: destaque, label: "Título grande (ex.: Sou a Elsa.)", type: string }
+          - { name: subtitulo, label: Linha por baixo do título, type: string }
+          - { name: resumo, label: Resumo (Home e partilhas), type: text }
           - { name: fotografia, label: Fotografia, type: image, options: { media: imagens } }
           - { name: fotografiaAlt, label: Texto alternativo da fotografia, type: string }
-          - { name: body, label: Apresentação, type: rich-text }
+          - { name: body, label: Quem sou, type: rich-text }
+          - { name: porque, label: "Porque existe este portefólio?", type: rich-text }
+          - { name: valores, label: Aquilo em que acredito, type: string, list: true }
+          - { name: interesses, label: O que me interessa, type: string, list: true }
           - name: principios
-            label: Princípios
+            label: "Princípios (antigo; deixe vazio para não aparecer)"
             type: object
             list: true
             fields:
               - { name: titulo, label: Título, type: string }
               - { name: texto, label: Texto, type: text }
-          - { name: filosofia, label: Filosofia de ensino, type: rich-text }
+          - { name: filosofia, label: "Filosofia de ensino (antigo; deixe vazio)", type: rich-text }
           - { name: formacao, label: Formação académica, component: periodo, list: true }
           - { name: experiencia, label: Experiência profissional, component: periodo, list: true }
           - name: envolvimento
-            label: Envolvimento académico e associativo
+            label: Projetos em que me envolvo
             type: object
             list: true
             fields:

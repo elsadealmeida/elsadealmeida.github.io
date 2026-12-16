@@ -143,9 +143,19 @@ const sobre = defineCollection({
   loader: glob({ pattern: 'sobre-mim.md', base: './conteudos' }),
   schema: z.object({
     titulo: texto,
+    /** Título grande da página (ex.: «Sou a Elsa.»). */
+    destaque: textoOpcional,
+    /** Linha por baixo do título (ex.: «Professora de História · Mestranda · Eterna aprendiz»). */
+    subtitulo: textoOpcional,
     resumo: textoOpcional,
     fotografia: textoOpcional,
     fotografiaAlt: textoOpcional,
+    /** «Porque existe este portefólio?» */
+    porque: textoOpcional,
+    /** «Aquilo em que acredito» (uma palavra ou expressão por item). */
+    valores: lista(texto),
+    /** «O que me interessa». */
+    interesses: lista(texto),
     principios: lista(z.object({ titulo: texto, texto: texto })),
     filosofia: textoOpcional,
     formacao: lista(periodo),

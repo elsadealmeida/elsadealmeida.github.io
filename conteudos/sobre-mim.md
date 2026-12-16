@@ -1,21 +1,35 @@
 ---
 titulo: "Sobre mim"
-resumo: "Sou estudante do Mestrado em Ensino de História na Faculdade de Letras da Universidade do Porto, com formação de base em Relações Internacionais e Ciência Política, e encaro a História como um espaço vivo de interrogação do mundo."
+destaque: "Sou a Elsa."
+subtitulo: "Professora de História · Mestranda · Eterna aprendiz"
+resumo: "Sou professora de História e mestranda na Faculdade de Letras da Universidade do Porto. Interessa-me uma educação que desperte a curiosidade e ensine a pensar."
 fotografia: "/imagens/perfil/elsa-almeida-sobre.webp"
 fotografiaAlt: "Retrato de Elsa Almeida, de camisola verde de gola alta, numa sala com estantes."
-principios:
-  - titulo: "Curiosidade histórica"
-    texto: "Incentivar os alunos a questionar o “porquê” dos acontecimentos e a investigar o mundo à sua volta."
-  - titulo: "Inclusão e empatia"
-    texto: "Criar um ambiente seguro e acolhedor, onde diferentes perspetivas e identidades são respeitadas"
-  - titulo: "Aprendizagem ativa"
-    texto: "Promover metodologias baseadas em projetos, pesquisa e experimentação digital, para desenvolver pensamento crítico e colaboração."
-filosofia: |-
-  Acredito que ensinar História é criar pontes entre o passado e o presente, promovendo uma aprendizagem que desperta curiosidade, reflexão e consciência.
+porque: |-
+  Criei este espaço para documentar o meu percurso no Mestrado em Ensino de História, partilhar o que aprendo e refletir sobre a professora que estou continuamente a construir.
 
-  Defendo uma pedagogia centrada no aluno, colaborativa e apoiada em recursos digitais, que estimula o pensamento histórico e a cidadania ativa.
+  Quero que, mais tarde, se torne também um lugar de colaboração, onde outros professores partilhem materiais, experiências e reflexões.
+
+  Aqui encontram-se ideias, experiências, aprendizagens e também algumas inquietações.
+valores:
+  - Curiosidade
+  - Inclusão
+  - Autenticidade
+  - Pensamento crítico
+  - Rigor
+  - Aprendizagem contínua
+  - Colaboração
+  - Equidade
+interesses:
+  - Educação Histórica
+  - Educação inclusiva
+  - Avaliação e feedback
+  - Inovação pedagógica
+  - Desenvolvimento profissional docente
+principios: []
+filosofia: ""
 formacao:
-  - periodo: "2025-2026"
+  - periodo: "2025-2027"
     titulo: "Mestrado em Ensino de História no 3º ciclo do Ensino Básico e no Ensino Secundário"
     instituicao: "Faculdade de Letras da Universidade do Porto"
   - periodo: "2015-2017"
@@ -25,6 +39,10 @@ formacao:
     titulo: "Licenciatura em Relações Internacionais e Ciência Política"
     instituicao: "Universidade da Beira Interior"
 experiencia:
+  - periodo: "2026-2027"
+    titulo: "Prática de Ensino Supervisionada em História"
+    instituicao: "Escola Secundária Augusto Gomes, Matosinhos (até dezembro de 2026) · Escola Básica Irmãos Passos, Guifões"
+    descricao: "Estágio do Mestrado em Ensino de História, com turmas do 3.º ciclo e do ensino secundário e apoio à direção de turma."
   - periodo: "2024"
     titulo: "Professora de História"
     instituicao: "Escola Secundária da Boa Nova, Leça da Palmeira · Escola EB 2,3 de Aver-o-Mar, Póvoa de Varzim"
@@ -40,20 +58,20 @@ experiencia:
     titulo: "Explicações de Inglês e Apoio ao Estudo"
     descricao: "Apoio educativo individual e em pequenos grupos, centrado no reforço de competências linguísticas em inglês, acompanhamento curricular, organização do estudo e desenvolvimento de métodos de trabalho autónomo, adaptados a diferentes níveis etários."
 envolvimento:
-  - titulo: "Membro do Conselho Pedagógico"
-    descricao: "Participação ativa em estruturas de reflexão e decisão pedagógica."
-  - titulo: "Criação do Núcleo de Estudantes com Necessidades Educativas Especiais (em articulação com o NAI)"
-    descricao: "Projeto centrado na inclusão, no apoio aos estudantes e na promoção da equidade no ensino superior."
-  - titulo: "Participação no projeto Apps for Good"
-    descricao: "Envolvimento em iniciativas de inovação educativa e pensamento criativo com recurso ao digital."
-  - titulo: "Integração no CAP – Inov Norte (Comunidade de Aprendizagem e Prática)"
-    descricao: "Colaboração em contextos de partilha, formação contínua e desenvolvimento profissional."
-  - titulo: "Voluntária na Escola de Miragaia"
-    descricao: "Apoio em contexto escolar, contacto direto com práticas educativas e com a realidade da escola."
+  - titulo: "Conselho Pedagógico da FLUP"
+    descricao: "Represento os estudantes do Mestrado em Ensino de História."
+  - titulo: "Núcleo de estudantes com necessidades educativas especiais"
+    descricao: "Criei-o com o NAI, para que mais estudantes tenham apoio e lugar no ensino superior."
+  - titulo: "Apps for Good"
+    descricao: "Projetos em que os alunos criam soluções digitais para problemas reais."
+  - titulo: "CAP – Inov Norte"
+    descricao: "Comunidade de aprendizagem e prática onde professores partilham e aprendem uns com os outros."
+  - titulo: "Voluntariado na Escola de Miragaia"
+    descricao: "Apoio em contexto escolar, perto do dia a dia de uma escola."
 competencias: []
 ---
-Sou estudante do Mestrado em Ensino de História na Faculdade de Letras da Universidade do Porto, com formação de base em Relações Internacionais e Ciência Política, e encaro a História como um espaço vivo de interrogação do mundo.
+Sou professora de História e estou a aprofundar a minha formação no Mestrado em Ensino de História da Faculdade de Letras da Universidade do Porto.
 
-Ensinar História, para mim, é criar pontes entre tempos, vozes e experiências. É aprender a ler o passado para compreender o presente com mais consciência. Trabalho a partir das fontes, das imagens, das narrativas e das perguntas, valorizando a multiperspetividade, o pensamento crítico e a participação ativa dos alunos, numa pedagogia que se quer inclusiva e atenta à diversidade.
+A minha curiosidade pelo mundo levou-me às Relações Internacionais e à Ciência Política e, daí, à História: sempre quis perceber porque é que as coisas acontecem como acontecem. A educação tornou-se o lugar onde estes interesses se encontram.
 
-Ao longo do meu percurso, tenho-me envolvido em projetos pedagógico-digitais, práticas colaborativas e espaços de reflexão educativa. Experiências em diferentes contextos, académicos, institucionais e de voluntariado, dentro e fora de Portugal, moldaram uma visão intercultural e humanista da educação, onde ensinar é também escutar, problematizar e construir sentido em conjunto.
+Gosto de questionar, investigar, experimentar e repensar aquilo que faço. Interessa-me uma educação que respeite a individualidade de cada aluno, desperte a curiosidade e ensine a pensar.
