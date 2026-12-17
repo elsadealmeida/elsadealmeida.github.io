@@ -130,13 +130,20 @@ data. Para trabalhos de grupo, ligue *Coautoria* e indique a *Autoria*. Para um 
 *PES — Atividades e projetos escolares* › **Add an entry**. A página da atividade é criada automaticamente.
 Use apenas fotografias **sem alunos identificáveis** e com autorização da escola.
 
-Regências (Prática Letiva Autónoma): *PES — Regências (uma entrada por turma)* › abra a turma (ex.: `11.º G`)
-ou **Add an entry** para uma turma nova (em **Turma**, escreva-a como está na aplicação Gestão da PES).
-No site, cada turma aparece pelo ano («11.º Ano»); ao clicar, abre a página da turma com as aulas.
-Em **Aulas**, uma entrada por aula: **Data da aula**, *Título* (opcional), *Descrição da aula* e **Anexos**.
+Regências (Prática Letiva Autónoma): *PES — Regências (uma entrada por turma ou ano)* › abra a turma (ex.: `11.º G`)
+ou **Add an entry** para uma turma nova (em **Turma ou ano**, escreva-a como está na aplicação Gestão da PES,
+ou só `7.º Ano` quando as aulas foram dadas em várias turmas).
+No site, a página mostra o ano letivo e, dentro dele, um cartão por ano de escolaridade («8.º Ano»); ao clicar,
+abre a página do ano com todas as aulas desse ano (o título não refere turmas).
+Em **Aulas**, uma entrada por aula: **Data da aula**, *Título* (opcional), **Estado da aula** (*Realizada* ou
+*Não realizada*; as não realizadas não contam nas aulas dadas nem nos minutos), **Etiquetas (turmas)**,
+*Descrição da aula* e **Anexos**.
+As etiquetas são livres (ex.: `8.º A`, `8.º D`, `Desdobramento`) e aparecem tal como as escreve; em branco,
+o site usa a turma da entrada e as turmas registadas na aplicação para essa data.
+A etiqueta «Aula supervisionada» é lida da aplicação e aparece só na aula supervisionada.
 Cada anexo tem *Subcategoria* (opcional, escrita por si: os anexos com a mesma subcategoria aparecem juntos),
 *Nome* (opcional), *Descrição*, **Ficheiros** (pode carregar vários) e **Ligações externas** (várias, uma por
-linha). As imagens aparecem em miniatura. Hora, duração, unidade e supervisão são lidas da aplicação (só aulas
+linha). As imagens aparecem em miniatura. Hora, duração e unidade são lidas da aplicação (só aulas
 realizadas de prática autónoma regida); as aulas regidas que ainda não estejam na entrada também aparecem.
 No fim da entrada, os campos da turma: evidência da aprendizagem (1–2 fotografias sem nomes nem rostos),
 *O que aconteceu*, *Heteroavaliação*, *O que muda* e *De turma para turma*. Campos vazios não aparecem no site.
