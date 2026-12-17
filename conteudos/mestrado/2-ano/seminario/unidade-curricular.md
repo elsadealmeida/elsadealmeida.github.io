@@ -5,7 +5,7 @@ publicado: true
 anoLetivo: 2026/2027
 docentes:
   - Sara Dias-Trindade
-  - Cláudia Sofia Pinto Ribeiro
+  - Cláudia  Pinto Ribeiro
 ects: 12
 classificacao: ""
 mostrarClassificacao: false
