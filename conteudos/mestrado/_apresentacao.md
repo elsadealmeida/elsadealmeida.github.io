@@ -11,4 +11,4 @@ O primeiro, dedicado à formação científica, didática e pedagógica. O segun
 
 Aqui partilho os trabalhos, as experiências e as aprendizagens que fazem parte deste percurso.
 
-[Consultar o plano de estudos do mestrado](https://sigarra.up.pt/flup/pt/cur_geral.cur_view?pv_curso_id=9001&pv_ano_lectivo=2026&utm_source=chatgpt.com)
+[Consultar o plano de estudos do mestrado](https://sigarra.up.pt/flup/pt/cur_geral.cur_view?pv_curso_id=9001&pv_ano_lectivo=2026)
