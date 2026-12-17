@@ -1,11 +1,8 @@
 ---
 titulo: Sobre mim
-destaque: Sou a Elsa.
+destaque: Olá, sou a Elsa.
 subtitulo: ""
 resumo: >-
-  Olá, sou a Elsa.
-
-
   Professora de História em formação, curiosa por natureza e com muitas
   perguntas.
 
