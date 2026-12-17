@@ -42,7 +42,7 @@ trabalhos:
       - avaliação
       - rubrica
       - feedback
-    acesso: Respostas dos alunos anonimizadas.
+    acesso: ""
   - titulo: >-
       Tinha tudo para dar certo, mas… não deu: quando a resposta certa não basta
       para demonstrar compreensão histórica
