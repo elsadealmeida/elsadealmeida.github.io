@@ -23,19 +23,23 @@ resumo: >-
 fotografia: /imagens/perfil/elsa-almeida-sobre.webp
 fotografiaAlt: ""
 porque: >-
-  Tudo começou com um site no Wix, criado no âmbito da unidade curricular de
-  Ambientes Educativos Digitais em História.
+  Tudo começou com um site no Wix, criado no âmbito da UC de Ambientes
+  Educativos Digitais em História.
 
 
-  Com a necessidade de continuar a documentar e a partilhar o meu percurso no
-  Mestrado em Ensino de História, decidi criar este site, com maior liberdade de
-  criação e mais facilidade de atualização.
+  À medida que fui avançando no MEH, senti necessidade de ter um espaço onde
+  pudesse continuar a documentar e a partilhar o meu percurso, com mais
+  liberdade para criar e maior facilidade de atualização. Foi assim que nasceu
+  este site.
 
 
   Por agora, é um espaço de registo, reflexão e avaliação do meu percurso.
   Gostava que, no futuro, se tornasse também um espaço de colaboração entre
   professores, onde fosse possível partilhar materiais, experiências e ideias
-  sobre o ensino da História
+  sobre o ensino da História.
+
+
+  Mas isso deixo à Elsa do futuro.
 valores:
   - Inclusão
   - Autenticidade
