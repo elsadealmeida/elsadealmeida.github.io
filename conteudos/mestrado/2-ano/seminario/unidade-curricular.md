@@ -42,7 +42,7 @@ trabalhos:
       - avaliação
       - rubrica
       - feedback
-    acesso: Respostas dos alunos anonimizadas
+    acesso: Respostas dos alunos anonimizadas.
   - titulo: >-
       Tinha tudo para dar certo, mas… não deu: quando a resposta certa não basta
       para demonstrar compreensão histórica
@@ -52,6 +52,7 @@ trabalhos:
       pedagógicas tomadas e nas possibilidades de reformulação da prática
       docente.
     ficheiro: /documentos/Analise_critica_FLUP.pdf
+    ligacao: ""
     tipo: "Análise crítica escrita: versão desenvolvida do trabalho."
     data: 2026-12-14
     autoria: Elsa Almeida e André Pontes
@@ -66,7 +67,7 @@ trabalhos:
       grupos, estrutura da apresentação e critérios de coavaliação.
     ficheiro: /documentos/mestrado/2-ano/seminario/guiao-da-atividade-tinha-tudo-para-dar-certo.pdf
     tipo: Guião da atividade
-    data: 2026-12-16
+    data: 2026-12-14
     autoria: Unidade curricular (FLUP)
     coautoria: false
     etiquetas: []
