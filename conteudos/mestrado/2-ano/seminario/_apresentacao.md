@@ -14,4 +14,4 @@ Partilhamos experiências, discutimos dificuldades, questionamos decisões pedag
 
 Nesta página, partilho os trabalhos e as reflexões que resultam dessas aprendizagens.
 
-[Consultar a ficha da unidade curricular](https://sigarra.up.pt/flup/pt/ucurr_geral.ficha_uc_view?pv_ocorrencia_id=585012&utm_source=chatgpt.com)
+[Consultar a ficha da unidade curricular](https://sigarra.up.pt/flup/pt/ucurr_geral.ficha_uc_view?pv_ocorrencia_id=585012)
