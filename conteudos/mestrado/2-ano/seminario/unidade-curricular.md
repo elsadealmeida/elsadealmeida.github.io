@@ -115,12 +115,4 @@ contributo: ""
 referencias: []
 feedback: true
 ---
-O Seminário é um espaço de partilha e reflexão sobre o que vamos vivendo nas escolas ao longo do estágio.  
- É o espaço onde a experiência das escolas é posta em discussão
-com os colegas e com a docente, onde se trabalham as metodologias de
-investigação em educação e onde se prepara o relatório de estágio.
-
-Para mim, o Seminário tem uma função que a escola, sozinha, não cumpre: obriga a
-transformar episódios de aula em problemas de análise. Uma estratégia que não
-resultou deixa de ser apenas uma frustração e passa a ser um objeto de estudo,
-com evidências, decisões identificáveis e alternativas que se podem testar.
+O Seminário é um espaço de partilha e reflexão sobre o que vamos vivendo nas escolas ao longo do estágio. É o espaço onde a experiência das escolas é posta em discussão com os colegas e com a docente, onde se trabalham as metodologias de investigação em educação e onde se prepara o relatório de estágio. Para mim, o Seminário tem uma função que a escola, sozinha, não cumpre: obriga a transformar episódios de aula em problemas de análise. Uma estratégia que não resultou deixa de ser apenas uma frustração e passa a ser um objeto de estudo, com evidências, decisões identificáveis e alternativas que se podem testar.
