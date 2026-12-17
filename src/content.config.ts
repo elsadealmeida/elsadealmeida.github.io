@@ -334,6 +334,8 @@ const aulaRegencia = z.preprocess(
   z.object({
     data: diaISO,
     titulo: textoOpcional,
+    /** Turmas em que a aula foi dada (etiquetas), além da turma da entrada. */
+    turmas: lista(texto),
     descricao: textoOpcional,
     materiais: lista(materialAula),
   }),

@@ -271,14 +271,14 @@ content:
       - { name: reflexao, label: Reflexão, type: rich-text }
 
   - name: pes-regencias
-    label: "PES — Regências (uma entrada por turma)"
+    label: "PES — Regências (uma entrada por turma ou ano)"
     icon: teacher
     type: collection
     path: conteudos/mestrado/2-ano/pes/regencias
     filename: "{primary}.md"
     view: { fields: [titulo, publicado], primary: titulo, default: { sort: titulo } }
     fields:
-      - { name: titulo, label: Turma, type: string, required: true, description: "Ex.: 11.º G. No site aparece pelo ano («11.º Ano»); ao clicar, abre a página desta turma. Escreva a turma como está na aplicação Gestão da PES." }
+      - { name: titulo, label: Turma ou ano, type: string, required: true, description: "Ex.: 11.º G, ou só 7.º Ano quando as aulas foram dadas em várias turmas. No site, as aulas aparecem na página do ano («11.º Ano»), com as turmas em etiquetas. Escreva as turmas como estão na aplicação Gestão da PES." }
       - { name: tema, label: Tema, type: string, description: "Opcional. Em branco, é usada a unidade registada na aplicação." }
       - { name: subtema, label: Subtema, type: string }
       - name: aulas
@@ -289,6 +289,7 @@ content:
         fields:
           - { name: data, label: Data da aula, type: date, required: true }
           - { name: titulo, label: Título da aula, type: string, description: "Opcional. Em branco, aparece «Aula de 4 de novembro»." }
+          - { name: turmas, label: Turmas (etiquetas), type: string, list: true, description: "Turmas em que deu esta aula (ex.: 7.º A, 7.º B). A turma da entrada já conta; as turmas registadas na aplicação para esta data também são acrescentadas." }
           - { name: descricao, label: Descrição da aula, type: text, description: "Opcional. Um ou dois parágrafos sobre a aula." }
           - { name: materiais, label: Anexos, component: materialAula, list: true, description: "Um item por anexo, com nome e descrição. Cada anexo pode ter um ou vários ficheiros e ligações." }
       - { name: referencias, label: Referências dos materiais consultados, type: text }
