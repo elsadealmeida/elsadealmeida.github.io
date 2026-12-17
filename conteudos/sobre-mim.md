@@ -3,27 +3,40 @@ titulo: Sobre mim
 destaque: Sou a Elsa.
 subtitulo: Professora de História · Mestranda · Eterna aprendiz
 resumo: >-
-  Sou professora de História e mestranda na Faculdade de Letras da Universidade
-  do Porto. Interessa-me uma educação que desperte a curiosidade e ensine a
-  pensar.
+  Olá, sou a Elsa.
+
+
+  Professora de História em formação, curiosa por natureza e com muitas
+  perguntas.
+
+
+  Interesso-me pela educação, pela tecnologia e pelas diferentes formas de
+  ensinar e aprender.
+
+
+  Gosto de perceber como as coisas funcionam, questionar o que já existe e
+  experimentar novas formas de fazer.
+
+
+  Neste momento, estou a descobrir a minha forma de ser professora. E foi dessa
+  vontade de aprender, experimentar e partilhar que nasceu este portefólio.
 fotografia: /imagens/perfil/elsa-almeida-sobre.webp
-fotografiaAlt: >-
-  Retrato de Elsa Almeida, de camisola verde de gola alta, numa sala com
-  estantes.
+fotografiaAlt: ""
 porque: >-
-  Criei este espaço para documentar o meu percurso no Mestrado em Ensino de
-  História, partilhar o que aprendo e refletir sobre a professora que estou
-  continuamente a construir.
+  Tudo começou com um site em Wix, criado no âmbito da unidade curricular de
+  Ambientes Educativos Digitais em História.
 
 
-  Quero que, mais tarde, se torne também um lugar de colaboração, onde outros
-  professores partilhem materiais, experiências e reflexões.
+  Com a necessidade de continuar a documentar e a partilhar o meu percurso no
+  Mestrado em Ensino de História, decidi criar este site, com maior liberdade de
+  criação e mais facilidade de atualização.
 
 
-  Aqui encontram-se ideias, experiências, aprendizagens e também algumas
-  inquietações.
+  Por agora, é um espaço de registo, reflexão e avaliação do meu percurso.
+  Gostava que, no futuro, se tornasse também um espaço de colaboração entre
+  professores, onde fosse possível partilhar materiais, experiências e ideias
+  sobre o ensino da História
 valores:
-  - Curiosidade
   - Inclusão
   - Autenticidade
   - Pensamento crítico
@@ -32,7 +45,6 @@ valores:
   - Colaboração
   - Equidade
 interesses:
-  - Educação Histórica
   - Educação inclusiva
   - Neuroeducação e neurodiversidade
   - Avaliação e feedback
@@ -116,8 +128,8 @@ envolvimento:
     descricao: Apoio em contexto escolar, perto do dia a dia de uma escola.
 competencias: []
 ---
-Sou professora de História e estou a aprofundar a minha formação no Mestrado em Ensino de História da Faculdade de Letras da Universidade do Porto.
+Sou a Elsa. Curiosa por natureza, gosto de aprender, viajar, conhecer outras perspetivas e perceber o mundo à minha volta.
 
-A minha curiosidade pelo mundo levou-me às Relações Internacionais e à Ciência Política e, daí, à História: sempre quis perceber porque é que as coisas acontecem como acontecem. A educação tornou-se o lugar onde estes interesses se encontram.
+Interesso-me pela História, pela educação e pela tecnologia. Gosto de criar, questionar e encontrar outras formas de fazer as coisas.
 
-Gosto de questionar, investigar, experimentar e repensar aquilo que faço. Interessa-me uma educação que respeite a individualidade de cada aluno, desperte a curiosidade e ensine a pensar.
+Tenho mais facilidade em fazer perguntas do que em aceitar respostas definitivas. Talvez seja também por isso que escolhi ensinar.
