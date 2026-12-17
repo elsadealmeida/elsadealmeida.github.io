@@ -336,6 +336,8 @@ const aulaRegencia = z.preprocess(
     titulo: textoOpcional,
     /** Turmas em que a aula foi dada (etiquetas), além da turma da entrada. */
     turmas: lista(texto),
+    /** «Realizada» ou «Não realizada». Em branco conta como realizada. */
+    estado: textoOpcional,
     descricao: textoOpcional,
     materiais: lista(materialAula),
   }),

@@ -39,6 +39,8 @@ const grupos = [...porAnoLetivo.entries()].sort((a, b) => b[0].localeCompare(a[0
 const dataPT = (iso: string) => new Intl.DateTimeFormat('pt-PT', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
 const periodo = (t: AnoRegencias) => (t.de === t.ate ? dataPT(t.de) : `${dataPT(t.de)} – ${dataPT(t.ate)}`);
 const pct = total.meta ? Math.min(100, Math.round((total.minutos / total.meta) * 100)) : null;
+const realizadas = (r: { aulas: { realizada: boolean }[] }) => r.aulas.filter((a) => a.realizada).length;
+const naoRealizadas = (r: { aulas: { realizada: boolean }[] }) => r.aulas.length - realizadas(r);
 ---
 <PaginaInterna titulo={titulo} sobretitulo="PES · 4" introducao={d?.subtitulo} acento="lavanda" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: titulo }]}>
   <section class="seccao">
@@ -75,7 +77,7 @@ const pct = total.meta ? Math.min(100, Math.round((total.minutos / total.meta) *
                   </span>
                   {c.disciplinas.length > 0 && <span class="ano__disciplina">{c.disciplinas.join(', ')}</span>}
                   {c.r ? (
-                    <span class="meta">{c.r.aulas.length} {c.r.aulas.length === 1 ? 'aula' : 'aulas'}{c.r.minutos > 0 && ` · ${c.r.minutos} min`} · {periodo(c.r)}</span>
+                    <span class="meta">{realizadas(c.r)} {realizadas(c.r) === 1 ? 'aula' : 'aulas'}{naoRealizadas(c.r) > 0 && ` (+ ${naoRealizadas(c.r)} não ${naoRealizadas(c.r) === 1 ? 'realizada' : 'realizadas'})`}{c.r.minutos > 0 && ` · ${c.r.minutos} min`} · {periodo(c.r)}</span>
                   ) : (
                     <span class="meta">Regências em preparação</span>
                   )}

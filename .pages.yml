@@ -289,7 +289,8 @@ content:
         fields:
           - { name: data, label: Data da aula, type: date, required: true }
           - { name: titulo, label: Título da aula, type: string, description: "Opcional. Em branco, aparece «Aula de 4 de novembro»." }
-          - { name: turmas, label: Turmas (etiquetas), type: string, list: true, description: "Turmas em que deu esta aula (ex.: 7.º A, 7.º B). A turma da entrada já conta; as turmas registadas na aplicação para esta data também são acrescentadas." }
+          - { name: estado, label: Estado da aula, type: select, default: Realizada, options: { values: [Realizada, Não realizada] }, description: "Uma aula «Não realizada» aparece no site com essa etiqueta e não entra na contagem de aulas dadas." }
+          - { name: turmas, label: Etiquetas (turmas), type: string, list: true, description: "Escreva as etiquetas que quiser, uma por linha (ex.: 7.º A, 7.º B, Desdobramento). Aparecem no site tal como as escreve. Em branco, o site usa a turma da entrada e as turmas registadas na aplicação para esta data." }
           - { name: descricao, label: Descrição da aula, type: text, description: "Opcional. Um ou dois parágrafos sobre a aula." }
           - { name: materiais, label: Anexos, component: materialAula, list: true, description: "Um item por anexo, com nome e descrição. Cada anexo pode ter um ou vários ficheiros e ligações." }
       - { name: referencias, label: Referências dos materiais consultados, type: text }

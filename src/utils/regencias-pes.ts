@@ -199,8 +199,15 @@ const ehSoAno = (t: string) => /^\s*\d+\s*\.?\s*[º°ª]?\s*ano\s*$/i.test(t);
 export const slugAno = (anoLetivo: string, ano: number) => `${anoLetivo.replace('/', '-')}/${ano}-ano`;
 
 export interface AulaAno extends AulaTurma {
-  /** Turmas em que a aula foi dada (etiquetas). */
+  /** Etiquetas da aula (normalmente as turmas). Escritas à mão no Pages CMS, aparecem tal como estão. */
   turmas: string[];
+  /** false quando está marcada como «Não realizada» no Pages CMS. */
+  realizada: boolean;
+}
+
+/** «Não realizada» (com ou sem acento, maiúsculas ou não) → false; tudo o resto → true. */
+export function estaRealizada(estado?: string | null) {
+  return !/^n[aã]o(\s|-|$)/.test((estado ?? '').trim().toLowerCase());
 }
 
 export interface AnoRegencias {
@@ -222,7 +229,8 @@ export interface AnoRegencias {
 }
 
 const chave = (data: string, turma: string) => `${data}|${normalizar(turma)}`;
-const ordenarTurmas = (l: string[]) => [...new Set(l.map((t) => t.trim()).filter(Boolean))].sort((a, b) => numeroDoAno(a) - numeroDoAno(b) || a.localeCompare(b, 'pt'));
+// Turmas pelo ano (7.º, 8.º…) e letra; etiquetas sem ano (ex.: «Desdobramento») no fim.
+const ordenarTurmas = (l: string[]) => [...new Set(l.map((t) => t.trim()).filter(Boolean))].sort((a, b) => (numeroDoAno(a) || 99) - (numeroDoAno(b) || 99) || a.localeCompare(b, 'pt'));
 
 /**
  * Regências agrupadas por ano letivo e, dentro dele, por ano de escolaridade.
@@ -234,7 +242,7 @@ export async function regenciasPorAno(avisar = false) {
   const regidas = aulasRegidas();
   const entradas = await getCollection('pesRegencias', (e) => e.data.publicado);
 
-  type Interna = AulaAno & { anoNumero: number; chaves: Set<string> };
+  type Interna = AulaAno & { anoNumero: number; chaves: Set<string>; proprias: boolean };
   const aulas: Interna[] = [];
   const entradasPorAula = new Map<Interna, CollectionEntry<'pesRegencias'>>();
   for (const e of entradas) {
@@ -242,11 +250,16 @@ export async function regenciasPorAno(avisar = false) {
     const anoEntrada = numeroDoAno(base);
     for (const a of e.data.aulas) {
       if (!a.data) continue;
-      const turmas = ordenarTurmas([...(ehSoAno(base) ? [] : [base]), ...(a.turmas ?? [])]);
+      // Etiquetas escritas à mão: aparecem exatamente como escritas (sem acrescentar as da aplicação).
+      const escritas = unicos((a.turmas ?? []).map((t) => t.trim()));
+      const daEntrada = ehSoAno(base) ? [] : [base];
+      const turmas = escritas.length ? ordenarTurmas(escritas) : daEntrada;
       const x: Interna = {
         data: a.data, inicio: '', duracao: 0, unidade: '', supervisionadaFlup: false,
         titulo: a.titulo || '', descricao: a.descricao || '', materiais: a.materiais, naAplicacao: false,
-        turmas, anoNumero: anoEntrada || numeroDoAno(turmas[0] ?? ''), chaves: new Set(turmas.map((t) => chave(a.data!, t))),
+        turmas, realizada: estaRealizada(a.estado), proprias: escritas.length > 0,
+        anoNumero: anoEntrada || numeroDoAno(escritas.find((t) => numeroDoAno(t)) ?? ''),
+        chaves: new Set([...daEntrada, ...escritas].map((t) => chave(a.data!, t))),
       };
       aulas.push(x);
       entradasPorAula.set(x, e);
@@ -261,13 +274,13 @@ export async function regenciasPorAno(avisar = false) {
       if (!alvo.naAplicacao) Object.assign(alvo, { inicio: r.inicio, duracao: r.duracao, unidade: r.unidade, naAplicacao: true });
       else alvo.duracao = Math.max(alvo.duracao, r.duracao);
       alvo.supervisionadaFlup ||= r.supervisionadaFlup;
-      if (!alvo.turmas.some((t) => normalizar(t) === normalizar(r.turma))) alvo.turmas = ordenarTurmas([...alvo.turmas, r.turma]);
+      if (!alvo.proprias && !alvo.turmas.some((t) => normalizar(t) === normalizar(r.turma))) alvo.turmas = ordenarTurmas([...alvo.turmas, r.turma]);
       alvo.chaves.add(k);
     } else {
-      aulas.push({ data: r.data, inicio: r.inicio, duracao: r.duracao, unidade: r.unidade, supervisionadaFlup: r.supervisionadaFlup, titulo: '', descricao: '', materiais: [], naAplicacao: true, turmas: [r.turma], anoNumero: anoR, chaves: new Set([k]) });
+      aulas.push({ data: r.data, inicio: r.inicio, duracao: r.duracao, unidade: r.unidade, supervisionadaFlup: r.supervisionadaFlup, titulo: '', descricao: '', materiais: [], naAplicacao: true, turmas: [r.turma], realizada: true, proprias: false, anoNumero: anoR, chaves: new Set([k]) });
     }
   }
-  if (avisar) for (const a of aulas) if (!a.naAplicacao) console.warn(`[regências] A aula de ${a.data} (${a.turmas.join(', ') || 'sem turma'}) não corresponde a nenhuma aula regida realizada na aplicação.`);
+  if (avisar) for (const a of aulas) if (!a.naAplicacao && a.realizada) console.warn(`[regências] A aula de ${a.data} (${a.turmas.join(', ') || 'sem turma'}) não corresponde a nenhuma aula regida realizada na aplicação.`);
 
   const grupos = new Map<string, AnoRegencias>();
   for (const a of aulas.sort((x, y) => (x.data + x.inicio).localeCompare(y.data + y.inicio))) {
@@ -278,7 +291,7 @@ export async function regenciasPorAno(avisar = false) {
       g = { slug: slugAno(anoLetivo, a.anoNumero), anoLetivo, anoNumero: a.anoNumero, ano: a.anoNumero ? `${a.anoNumero}.º Ano` : 'Outras', turmas: [], disciplinas: [], aulas: [], minutos: 0, de: a.data, ate: a.data, unidades: [], supervisionada: false, entradas: [] };
       grupos.set(k, g);
     }
-    const { anoNumero: _n, chaves, ...publica } = a;
+    const { anoNumero: _n, chaves: _c, proprias: _p, ...publica } = a;
     g.aulas.push(publica);
     g.ate = a.data;
     g.supervisionada ||= a.supervisionadaFlup;
@@ -287,9 +300,9 @@ export async function regenciasPorAno(avisar = false) {
   }
   for (const g of grupos.values()) {
     const daApp = regidas.filter((r) => anoLetivoDe(r.data) === g.anoLetivo && numeroDoAno(r.ano || r.turma) === g.anoNumero);
-    g.turmas = ordenarTurmas(g.aulas.flatMap((a) => a.turmas));
+    g.turmas = ordenarTurmas(unicos(g.aulas.flatMap((a) => a.turmas)));
     g.disciplinas = unicos(daApp.map((r) => r.disciplina));
-    g.minutos = daApp.reduce((s, r) => s + r.duracao, 0);
+    g.minutos = g.aulas.filter((a) => a.realizada).reduce((s, a) => s + a.duracao, 0);
     g.unidades = unicos(g.aulas.map((a) => a.unidade));
   }
   const anos = [...grupos.values()].sort((a, b) => b.anoLetivo.localeCompare(a.anoLetivo) || a.anoNumero - b.anoNumero);
