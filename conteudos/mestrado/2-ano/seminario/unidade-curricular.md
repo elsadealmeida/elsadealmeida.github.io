@@ -51,7 +51,7 @@ trabalhos:
       dificuldades reveladas pelas respostas dos alunos, nas decisões
       pedagógicas tomadas e nas possibilidades de reformulação da prática
       docente.
-    ficheiro: /documentos/Analise_critica_FLUP.pdf
+    ficheiro: /documentos/Analise_critica_FLUP-1.pdf
     ligacao: ""
     tipo: "Análise crítica escrita: versão desenvolvida do trabalho."
     data: 2026-12-14
