@@ -23,7 +23,7 @@ resumo: >-
 fotografia: /imagens/perfil/elsa-almeida-sobre.webp
 fotografiaAlt: ""
 porque: >-
-  Tudo começou com um site em Wix, criado no âmbito da unidade curricular de
+  Tudo começou com um site no Wix, criado no âmbito da unidade curricular de
   Ambientes Educativos Digitais em História.
 
 
