@@ -14,6 +14,7 @@
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse as parseYaml } from 'yaml';
 
 const raiz = fileURLToPath(new URL('..', import.meta.url));
 const pastas = ['conteudos', 'dados'];
@@ -41,6 +42,41 @@ const regrasProibidas = [
   [/\b(password|palavra-passe|senha)\s*[:=]\s*\S+/i, 'possível palavra-passe'],
 ];
 
+// O Pages CMS grava caminhos em valores YAML; ler esses valores na íntegra
+// evita cortar os nomes de ficheiros no primeiro espaço.
+function* referenciasEmTexto(texto) {
+  const re = /"(\/(?:documentos|imagens)\/[^"\r\n]+)"|'(\/(?:documentos|imagens)\/[^'\r\n]+)'|<(\/(?:documentos|imagens)\/[^>\r\n]+)>|(?:^|[\s:(])(\/(?:documentos|imagens)\/[^\s"')\]]+)/gm;
+  for (const m of texto.matchAll(re)) yield m[1] ?? m[2] ?? m[3] ?? m[4];
+}
+
+function* referenciasEmDados(valor, vistos = new WeakSet()) {
+  if (typeof valor === 'string') {
+    const caminho = valor.trim();
+    if (/^\/(?:documentos|imagens)\//.test(caminho) && !/[\r\n]/.test(caminho)) {
+      yield caminho;
+    } else {
+      yield* referenciasEmTexto(valor);
+    }
+  } else if (valor && typeof valor === 'object' && !vistos.has(valor)) {
+    vistos.add(valor);
+    for (const item of Object.values(valor)) yield* referenciasEmDados(item, vistos);
+  }
+}
+
+function* extrairReferencias(texto, extensao) {
+  if (extensao === '.md') {
+    const cabecalho = texto.match(/^\uFEFF?---[ \t]*\r?\n([\s\S]*?)^---[ \t]*(?:\r?\n|$)/m);
+    if (cabecalho && cabecalho.index === 0) {
+      yield* referenciasEmDados(parseYaml(cabecalho[1]));
+      yield* referenciasEmTexto(texto.slice(cabecalho[0].length));
+    } else {
+      yield* referenciasEmTexto(texto);
+    }
+  } else {
+    yield* referenciasEmDados(extensao === '.json' ? JSON.parse(texto) : parseYaml(texto));
+  }
+}
+
 let referencias = 0;
 for (const pasta of pastas) {
   const dir = join(raiz, pasta);
@@ -56,9 +92,18 @@ for (const pasta of pastas) {
       avisos.push(`${rel}: ligação de edição do Canva; prefira a ligação de visualização (…/view).`);
     }
 
-    for (const m of texto.matchAll(/["'(\s:](\/(?:documentos|imagens)\/[^\s"')\]]+)/g)) {
+    let caminhos;
+    try {
+      caminhos = [...extrairReferencias(texto, extname(f))];
+    } catch (erro) {
+      erros.push(rel + ': erro ao interpretar o conteúdo: ' + erro.message);
+      continue;
+    }
+    for (const referencia of caminhos) {
       referencias++;
-      const caminho = decodeURIComponent(m[1].split('#')[0].split('?')[0]);
+      const base = referencia.split('#')[0].split('?')[0];
+      let caminho;
+      try { caminho = decodeURIComponent(base); } catch { caminho = base; }
       const alvo = join(raiz, 'public', caminho);
       if (!existsSync(alvo)) {
         erros.push(`${rel}: ficheiro referido não existe em public${caminho}`);
