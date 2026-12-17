@@ -1,7 +1,7 @@
 ---
 titulo: Sobre mim
 destaque: Sou a Elsa.
-subtitulo: Professora de História · Mestranda · Eterna aprendiz
+subtitulo: ""
 resumo: >-
   Olá, sou a Elsa.
 
