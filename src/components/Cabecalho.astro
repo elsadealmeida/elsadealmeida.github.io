@@ -17,11 +17,11 @@ const atual = semBase(Astro.url.pathname);
 <header class="cabecalho-site">
   <div class="contentor cabecalho-site__barra">
     <a class="marca" href={url('/')}>
-      <span class="marca__monograma" aria-hidden="true">EA</span>
-      <span class="marca__neuro" aria-hidden="true">
-        <span class="marca__neuro-item marca__neuro-item--lavanda"><Icone nome="neurodiversidade" /><span>Neurodiversidade</span></span>
-        <span class="marca__neuro-item marca__neuro-item--ceu"><Icone nome="dislexia" /><span>Dislexia</span></span>
-        <span class="marca__neuro-item marca__neuro-item--areia"><Icone nome="phda" /><span>PHDA</span></span>
+      <span class="marca__monograma" aria-hidden="true" data-marca-rotativa>
+        <span class="marca__face marca__face--texto ativo">EA</span>
+        {['marca-1-abc', 'marca-2-setas', 'marca-3-engrenagens'].map((f) => (
+          <img class="marca__face" src={url(`/imagens/marca/${f}.png`)} alt="" width="30" height="30" decoding="async" />
+        ))}
       </span>
       <span class="marca__texto">
         <span class="marca__nome">{nome}</span>
@@ -95,6 +95,31 @@ const atual = semBase(Astro.url.pathname);
 </header>
 
 <script>
+  /* Marca: «EA» alterna com os três ícones. */
+  {
+    const caixa = document.querySelector<HTMLElement>('[data-marca-rotativa]');
+    const faces = caixa ? [...caixa.querySelectorAll<HTMLElement>('.marca__face')] : [];
+    const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0;
+    let temporizador: number | undefined;
+    const mostrar = (n: number) => { i = n % faces.length; faces.forEach((f, k) => f.classList.toggle('ativo', k === i)); };
+    const parar = () => { clearInterval(temporizador); temporizador = undefined; mostrar(0); };
+    const comecar = (voltas?: number) => {
+      if (semMovimento || faces.length < 2 || temporizador) return;
+      let passos = voltas ? voltas * faces.length : Infinity;
+      temporizador = window.setInterval(() => { mostrar(i + 1); if (--passos <= 0) parar(); }, 1100);
+    };
+    const marca = caixa?.closest<HTMLElement>('.marca');
+    marca?.addEventListener('mouseenter', () => comecar());
+    marca?.addEventListener('mouseleave', parar);
+    marca?.addEventListener('focus', () => comecar());
+    marca?.addEventListener('blur', parar);
+    // Uma volta (cerca de 4,4 s) na primeira página aberta em cada visita.
+    try {
+      if (!sessionStorage.getItem('marca-vista')) { sessionStorage.setItem('marca-vista', '1'); comecar(1); }
+    } catch { /* sem armazenamento: não anima */ }
+  }
+
   /* Letra para leitores com dislexia: preferência guardada neste navegador. */
   const botaoLetra = document.querySelector<HTMLButtonElement>('[data-letra-dislexia]');
   const raiz = document.documentElement;
@@ -201,54 +226,22 @@ const atual = semBase(Astro.url.pathname);
   .marca:hover .marca__monograma {
     transform: rotate(-8deg);
   }
-  /* Ao passar o rato (ou ao focar com o teclado), a marca mostra os temas da neurodiversidade. */
-  .marca__neuro {
+  /* O círculo alterna entre «EA» e três ícones: uma vez ao abrir o site (menos de 5 s)
+     e enquanto o rato estiver por cima (ou a marca tiver o foco). Sem movimento reduzido. */
+  .marca__monograma { position: relative; overflow: hidden; }
+  .marca__face {
     position: absolute;
-    top: calc(100% + var(--e-2));
-    left: 0;
-    z-index: 30;
-    display: flex;
-    gap: var(--e-2);
-    padding: var(--e-2);
-    background: var(--cor-superficie);
-    border: var(--contorno);
-    border-radius: var(--raio-l);
-    box-shadow: var(--sombra-bloco-s);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-6px);
-    transition: opacity var(--transicao), transform var(--transicao), visibility var(--transicao);
-    pointer-events: none;
-    white-space: nowrap;
-  }
-  .marca:hover .marca__neuro,
-  .marca:focus-visible .marca__neuro {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-  }
-  .marca__neuro-item {
+    inset: 0;
+    margin: auto;
     display: grid;
-    justify-items: center;
-    gap: 0.2rem;
-    min-width: 5.5rem;
-    padding: var(--e-2) var(--e-3);
-    border-radius: var(--raio-m);
-    border: var(--contorno);
-    font-family: var(--fonte-meta);
-    font-size: var(--texto-xs);
-    letter-spacing: 0.02em;
-    color: var(--cor-tinta);
+    place-items: center;
+    opacity: 0;
+    transition: opacity 0.35s ease;
   }
-  .marca__neuro-item :global(svg) { width: 1.6rem; height: 1.6rem; }
-  .marca__neuro-item--lavanda { background: var(--cor-lavanda); }
-  .marca__neuro-item--ceu { background: var(--cor-ceu); }
-  .marca__neuro-item--areia { background: var(--cor-areia); }
-  @media (hover: none) {
-    .marca__neuro { display: none; }
-  }
+  img.marca__face { width: 30px; height: 30px; }
+  .marca__face.ativo { opacity: 1; }
   @media (prefers-reduced-motion: reduce) {
-    .marca__neuro { transition: none; transform: none; }
+    .marca__face { transition: none; }
   }
   .marca__texto {
     display: grid;
