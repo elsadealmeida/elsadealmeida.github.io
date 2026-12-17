@@ -34,7 +34,7 @@ trabalhos:
       /documentos/Análise crítica de uma aula de História — Elsa e
       André_.pptx
     ligacao: https://canva.link/r12p3o5ndl4n1q2
-    tipo: Apresentação
+    tipo: "Apresentação oral: diapositivos apresentados no Seminário."
     data: 2026-12-14
     autoria: Elsa Almeida e André Pontes
     coautoria: true
@@ -52,7 +52,7 @@ trabalhos:
       pedagógicas tomadas e nas possibilidades de reformulação da prática
       docente.
     ficheiro: /documentos/Analise_critica_FLUP.pdf
-    tipo: Análise crítica da prática docente
+    tipo: "Análise crítica escrita: versão desenvolvida do trabalho."
     data: 2026-12-14
     autoria: Elsa Almeida e André Pontes
     coautoria: true
