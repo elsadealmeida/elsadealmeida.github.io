@@ -1,28 +1,35 @@
 ---
 /**
- * Página das regências de uma turma (ex.: 11.º G), aberta a partir do ano («11.º Ano»).
- * Primeiro as aulas, por data, cada uma com os seus materiais (vários ficheiros,
- * ligações e imagens); depois o que é comum à turma: Evidência da aprendizagem ·
- * O que aconteceu · Heteroavaliação · O que muda. Campos vazios não são mostrados.
+ * Página das regências de um ano de escolaridade num ano letivo (ex.: 8.º Ano, 2026/2027).
+ * Primeiro as aulas, por data, cada uma com as turmas em que foi dada (etiquetas), a
+ * descrição e os anexos; depois o que foi escrito para cada turma: Evidência da
+ * aprendizagem · O que aconteceu · Heteroavaliação · O que muda. Campos vazios não aparecem.
  */
 import PaginaInterna from '../../../../../layouts/PaginaInterna.astro';
 import Prosa from '../../../../../components/Prosa.astro';
 import ListaDocumentos from '../../../../../components/ListaDocumentos.astro';
 import Icone from '../../../../../components/Icone.astro';
 import { formato, tamanho } from '../../../../../utils/documentos';
-import { regenciasPorTurma, type Turma, type AulaTurma } from '../../../../../utils/regencias-pes';
+import { regenciasPorAno, type AnoRegencias, type AulaAno } from '../../../../../utils/regencias-pes';
 import { url } from '../../../../../utils/url';
 import { mdLinha } from '../../../../../utils/markdown';
 
 export async function getStaticPaths() {
-  const { turmas } = await regenciasPorTurma();
-  return turmas.map((t) => ({ params: { turma: t.slug }, props: { t } }));
+  const { anos } = await regenciasPorAno();
+  return anos.map((t) => ({ params: { ano: t.slug }, props: { t } }));
 }
-interface Props { t: Turma }
+interface Props { t: AnoRegencias }
 const { t } = Astro.props;
-const e = t.entrada?.data;
 const base = '/mestrado/2-ano/pes/pratica-letiva-autonoma/';
+type AulaTurma = AulaAno;
 
+/** Campos de turma (reflexão, evidências): um bloco por entrada que os tenha. */
+const varias = t.entradas.length > 1;
+const blocos = <K extends 'aconteceu' | 'heteroavaliacao' | 'muda' | 'notaTurmas' | 'referencias'>(k: K) =>
+  t.entradas.filter((e) => e.data[k]).map((e) => ({ turma: e.data.titulo.split('·')[0].trim(), texto: e.data[k] as string }));
+const docsTurma = t.entradas.flatMap((e) => [...e.data.plano, ...e.data.materiais]);
+const evidencias = t.entradas.flatMap((e) => e.data.evidencias);
+const tema = t.entradas.map((e) => e.data.tema).find(Boolean) || t.unidades.join(' · ');
 const fmt = (o: Intl.DateTimeFormatOptions) => (iso: string) => new Intl.DateTimeFormat('pt-PT', { ...o, timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
 const dataLonga = fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const dia = fmt({ day: 'numeric' });
@@ -35,26 +42,28 @@ const nomeDe = (f: string) => decodeURIComponent(f.split('/').pop() ?? f);
 const hostDe = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') + new URL(u).pathname.replace(/\/$/, ''); } catch { return u; } };
 const iconeDe = (ext?: string) => (!ext ? 'documento' : ['ppt', 'pptx', 'odp'].includes(ext) ? 'apresentacao' : ['xls', 'xlsx', 'ods', 'csv'].includes(ext) ? 'folha' : 'documento');
 const ehImagem = (f?: string) => !!f && /\.(jpe?g|png|webp|gif|avif)$/i.test(f.split('?')[0]);
-const letra = t.turma.replace(/^\s*\d+\s*\.?\s*[º°ª]?\s*/, '').trim();
-const tema = e?.tema || t.unidades.join(' · ');
-const docsTurma = [...(e?.plano ?? []), ...(e?.materiais ?? [])];
 
 const seccoes = [
   ['aulas', 'Aulas', true],
-  ['materiais', 'Materiais da turma', docsTurma.length > 0 || !!e?.referencias],
-  ['evidencia', 'Evidência da aprendizagem', (e?.evidencias.length ?? 0) > 0],
-  ['aconteceu', 'O que aconteceu', !!e?.aconteceu],
-  ['heteroavaliacao', 'Heteroavaliação', !!e?.heteroavaliacao],
-  ['muda', 'O que muda', !!e?.muda],
-  ['turmas', 'De turma para turma', !!e?.notaTurmas],
+  ['materiais', 'Outros materiais', docsTurma.length > 0 || blocos('referencias').length > 0],
+  ['evidencia', 'Evidência da aprendizagem', evidencias.length > 0],
+  ['aconteceu', 'O que aconteceu', blocos('aconteceu').length > 0],
+  ['heteroavaliacao', 'Heteroavaliação', blocos('heteroavaliacao').length > 0],
+  ['muda', 'O que muda', blocos('muda').length > 0],
+  ['turmas', 'De turma para turma', blocos('notaTurmas').length > 0],
 ].filter(([, , v]) => v) as [string, string, boolean][];
+const contagemAulas = (l: { realizada: boolean }[]) => {
+  const sim = l.filter((a) => a.realizada).length;
+  const nao = l.length - sim;
+  return `${sim} ${sim === 1 ? 'realizada' : 'realizadas'}${nao ? ` · ${nao} não ${nao === 1 ? 'realizada' : 'realizadas'}` : ''}`;
+};
 ---
-<PaginaInterna titulo={letra ? `${t.ano} · Turma ${letra}` : t.turma} sobretitulo={`PES · 4 · Regências · ${t.anoLetivo}`} introducao={tema || undefined} acento="lavanda" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: 'Prática Letiva Autónoma', href: base }, { rotulo: t.turma }]}>
+<PaginaInterna titulo={t.ano} sobretitulo={`PES · 4 · Regências · ${t.anoLetivo}`} introducao={tema || undefined} acento="lavanda" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: 'Prática Letiva Autónoma', href: base }, { rotulo: `${t.ano} · ${t.anoLetivo}` }]}>
   <Fragment slot="cabecalho">
     <ul class="ficha" role="list">
-      <li><span class="meta">Turma</span><strong>{t.turma}</strong></li>
-      {t.disciplina && <li><span class="meta">Disciplina</span><strong>{t.disciplina}</strong></li>}
-      <li><span class="meta">Aulas</span><strong>{t.aulas.length}{t.minutos > 0 && ` · ${t.minutos} min`}</strong></li>
+      <li><span class="meta">{t.turmas.length === 1 ? 'Turma' : 'Turmas'}</span><span class="ficha__turmas">{t.turmas.map((x) => <span class="etiqueta etiqueta--salvia">{x}</span>)}</span></li>
+      {t.disciplinas.length > 0 && <li><span class="meta">Disciplina</span><strong>{t.disciplinas.join(', ')}</strong></li>}
+      <li><span class="meta">Aulas</span><strong>{contagemAulas(t.aulas)}{t.minutos > 0 && ` · ${t.minutos} min`}</strong></li>
       <li><span class="meta">Período</span><strong>{periodo}</strong></li>
     </ul>
   </Fragment>
@@ -93,7 +102,13 @@ const seccoes = [
                   <div class="aula__cabeca">
                     <h3 class="aula__titulo">{tituloAula(a)}</h3>
                     <p class="meta"><span class="maiuscula">{dataLonga(a.data)}</span>{a.inicio && ` · ${a.inicio}`}{a.duracao > 0 && ` · ${a.duracao} min`}</p>
-                    {a.supervisionadaFlup && <p class="aula__etiquetas"><span class="etiqueta etiqueta--amarelo">Aula supervisionada</span></p>}
+                    <p class="aula__etiquetas">
+                      {a.realizada
+                        ? <span class="etiqueta etiqueta--estado"><span aria-hidden="true">✓</span> Realizada</span>
+                        : <span class="etiqueta etiqueta--terracota"><span aria-hidden="true">✕</span> Não realizada</span>}
+                      {a.turmas.map((x) => <span class="etiqueta etiqueta--salvia"><span class="sr-only">Turma </span>{x}</span>)}
+                      {a.supervisionadaFlup && <span class="etiqueta etiqueta--amarelo">Aula supervisionada</span>}
+                    </p>
                     <p class="aula__resumo meta">{nAnexos === 0 ? (a.descricao ? 'Sem anexos' : 'Em preparação') : `${nAnexos} ${nAnexos === 1 ? 'anexo' : 'anexos'}`}</p>
                   </div>
                   <span class="aula__seta" aria-hidden="true"><Icone nome="seta" /></span>
@@ -156,19 +171,19 @@ const seccoes = [
         </ol>
       </section>
 
-      {(docsTurma.length > 0 || e?.referencias) && (
+      {(docsTurma.length > 0 || blocos('referencias').length > 0) && (
         <section id="materiais" aria-labelledby="t-materiais">
-          <h2 id="t-materiais">Materiais da turma</h2>
+          <h2 id="t-materiais">Outros materiais</h2>
           {docsTurma.length > 0 && <ListaDocumentos documentos={docsTurma} />}
-          {e?.referencias && (<><h3>Materiais consultados</h3><Prosa texto={e.referencias} /></>)}
+          {blocos('referencias').map((b) => (<><h3>Materiais consultados{varias && ` · ${b.turma}`}</h3><Prosa texto={b.texto} /></>))}
         </section>
       )}
 
-      {e && e.evidencias.length > 0 && (
+      {evidencias.length > 0 && (
         <section id="evidencia" aria-labelledby="t-evidencia">
           <h2 id="t-evidencia">Evidência da aprendizagem</h2>
           <div class="evidencias">
-            {e.evidencias.map((i) => (
+            {evidencias.map((i) => (
               <figure>
                 <img src={url(i.imagem)} alt={i.alt} loading="lazy" />
                 {i.legenda && <figcaption set:html={mdLinha(i.legenda)} />}
@@ -178,10 +193,15 @@ const seccoes = [
         </section>
       )}
 
-      {e?.aconteceu && (<section id="aconteceu" aria-labelledby="t-aconteceu"><h2 id="t-aconteceu">O que aconteceu</h2><Prosa texto={e.aconteceu} /></section>)}
-      {e?.heteroavaliacao && (<section id="heteroavaliacao" aria-labelledby="t-hetero"><h2 id="t-hetero">Heteroavaliação</h2><Prosa texto={e.heteroavaliacao} /></section>)}
-      {e?.muda && (<section id="muda" aria-labelledby="t-muda"><h2 id="t-muda">O que muda</h2><Prosa texto={e.muda} /></section>)}
-      {e?.notaTurmas && (<section id="turmas" aria-labelledby="t-turmas"><h2 id="t-turmas">De turma para turma</h2><Prosa texto={e.notaTurmas} /></section>)}
+      {([['aconteceu', 'O que aconteceu', 'aconteceu'], ['heteroavaliacao', 'Heteroavaliação', 'heteroavaliacao'], ['muda', 'O que muda', 'muda'], ['turmas', 'De turma para turma', 'notaTurmas']] as const).map(([id, rotulo, campo]) => {
+        const l = blocos(campo);
+        return l.length > 0 && (
+          <section id={id} aria-labelledby={`t-${id}`}>
+            <h2 id={`t-${id}`}>{rotulo}</h2>
+            {l.map((b) => (<>{varias && <h3>{b.turma}</h3>}<Prosa texto={b.texto} /></>))}
+          </section>
+        );
+      })}
 
       <p><a class="botao" href={url(base + '#t-regencias')}>Todas as regências</a></p>
     </div>
@@ -222,6 +242,7 @@ const seccoes = [
   .aula__data span { font-family: var(--fonte-titulos); font-size: 1.75rem; font-weight: 700; }
   .aula__cabeca { display: grid; gap: var(--e-1); min-width: 0; }
   .aula__titulo { font-family: var(--fonte-titulos); font-size: var(--titulo-4); line-height: 1.25; }
+  .etiqueta--estado { border-style: solid; }
   .aula__etiquetas { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: var(--e-1) 0 0; }
   .aula__vazia { margin: 0; }
   .aula__conteudo { border-top: 1px solid var(--cor-linha-suave); padding-top: var(--e-5) !important; margin: 0 var(--e-5); padding-left: 0 !important; padding-right: 0 !important; }
@@ -253,4 +274,6 @@ const seccoes = [
   .evidencias figcaption { margin-top: var(--e-2); color: var(--cor-texto-suave); }
   .ficha { list-style: none; display: flex; flex-wrap: wrap; gap: var(--e-5); margin: var(--e-5) 0 0; padding: 0; }
   .ficha li { display: grid; gap: var(--e-1); }
+  .ficha__turmas { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+  .aula__etiquetas:empty { display: none; }
 </style>

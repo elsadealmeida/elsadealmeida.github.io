@@ -5,25 +5,42 @@ import Prosa from '../../../../../components/Prosa.astro';
 import ListaDocumentos from '../../../../../components/ListaDocumentos.astro';
 import EstadoVazio from '../../../../../components/EstadoVazio.astro';
 import Icone from '../../../../../components/Icone.astro';
-import { regenciasPorTurma, type Turma } from '../../../../../utils/regencias-pes';
+import { regenciasPorAno, anoLetivoDe, numeroDoAno, type AnoRegencias } from '../../../../../utils/regencias-pes';
 import { url } from '../../../../../utils/url';
 
 const p = (await getCollection('pesPratica'))[0];
 const d = p?.data;
 const titulo = d?.titulo ?? 'Prática Letiva Autónoma';
-const { turmas, total } = await regenciasPorTurma(true);
+const { anos, total } = await regenciasPorAno(true);
 
 /* Núcleo de estágio em curso (Contextualização com período «Desde …»): as turmas ainda sem
-   regências aparecem também, para que a página mostre onde a prática prossegue. */
+   regências aparecem como etiquetas no seu ano; um ano só com estas turmas fica «em preparação». */
 const ctx = (await getCollection('pesContextualizacao'))[0];
 const normal = (s: string) => s.toLowerCase().replace(/\s+/g, '');
 const nucleoAtual = ctx?.data.nucleos.find((n) => /^desde\b/i.test(n.periodoIntervencao ?? ''));
-const turmasAIniciar = (nucleoAtual?.turmas ?? []).filter((t) => !turmas.some((r) => normal(r.turma) === normal(t.designacao) && r.de >= '2026-12-10'));
+const anoLetivoAtual = anoLetivoDe(new Date().toISOString().slice(0, 10));
+type Cartao = { anoNumero: number; ano: string; turmas: string[]; aIniciar: string[]; disciplinas: string[]; r?: AnoRegencias };
+const porAnoLetivo = new Map<string, Cartao[]>();
+for (const r of anos) {
+  const l = porAnoLetivo.get(r.anoLetivo) ?? [];
+  l.push({ anoNumero: r.anoNumero, ano: r.ano, turmas: r.turmas, aIniciar: [], disciplinas: r.disciplinas, r });
+  porAnoLetivo.set(r.anoLetivo, l);
+}
+for (const t of nucleoAtual?.turmas ?? []) {
+  const l = porAnoLetivo.get(anoLetivoAtual) ?? [];
+  const n = numeroDoAno(t.designacao);
+  let c = l.find((x) => x.anoNumero === n);
+  if (!c) { c = { anoNumero: n, ano: `${n}.º Ano`, turmas: [], aIniciar: [], disciplinas: t.disciplina ? [t.disciplina] : [] }; l.push(c); }
+  if (!c.turmas.some((x) => normal(x) === normal(t.designacao))) c.aIniciar.push(t.designacao);
+  porAnoLetivo.set(anoLetivoAtual, l);
+}
+const grupos = [...porAnoLetivo.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([anoLetivo, l]) => ({ anoLetivo, cartoes: l.sort((a, b) => a.anoNumero - b.anoNumero) }));
 
 const dataPT = (iso: string) => new Intl.DateTimeFormat('pt-PT', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
-const periodo = (t: Turma) => (t.de === t.ate ? dataPT(t.de) : `${dataPT(t.de)} – ${dataPT(t.ate)}`);
-const tema = (t: Turma) => t.entrada?.data.tema || t.unidades.join(' · ');
+const periodo = (t: AnoRegencias) => (t.de === t.ate ? dataPT(t.de) : `${dataPT(t.de)} – ${dataPT(t.ate)}`);
 const pct = total.meta ? Math.min(100, Math.round((total.minutos / total.meta) * 100)) : null;
+const realizadas = (r: { aulas: { realizada: boolean }[] }) => r.aulas.filter((a) => a.realizada).length;
+const naoRealizadas = (r: { aulas: { realizada: boolean }[] }) => r.aulas.length - realizadas(r);
 ---
 <PaginaInterna titulo={titulo} sobretitulo="PES · 4" introducao={d?.subtitulo} acento="lavanda" migalhas={[{ rotulo: 'Mestrado', href: '/mestrado/' }, { rotulo: '2.º Ano', href: '/mestrado/2-ano/' }, { rotulo: 'PES', href: '/mestrado/2-ano/pes/' }, { rotulo: titulo }]}>
   <section class="seccao">
@@ -46,43 +63,41 @@ const pct = total.meta ? Math.min(100, Math.round((total.minutos / total.meta) *
         </EstadoVazio>
       )}
 
-      {turmas.length > 0 && (
-        <section aria-labelledby="t-regencias">
-          <h2 id="t-regencias">Regências realizadas</h2>
+      {grupos.map((g, k) => (
+        <section aria-labelledby={`t-ano-letivo-${k}`} id={k === 0 ? 't-regencias' : undefined}>
+          <h2 id={`t-ano-letivo-${k}`}>Ano letivo {g.anoLetivo}</h2>
           <ul class="anos" role="list">
-            {turmas.map((t) => (
-              <li>
-                <a class="cartao ano" href={url(`/mestrado/2-ano/pes/pratica-letiva-autonoma/${t.slug}/`)}>
-                  <span class="ano__titulo">{t.ano}</span>
-                  <span class="ano__turma">Turma {t.turma}{t.disciplina && ` · ${t.disciplina}`}</span>
-                  <span class="meta">{t.aulas.length} {t.aulas.length === 1 ? 'aula' : 'aulas'}{t.minutos > 0 && ` · ${t.minutos} min`} · {periodo(t)} · {t.anoLetivo}</span>
-                  {tema(t) && <span class="ano__tema">{tema(t)}</span>}
-                  {t.supervisionada && <span class="ano__etiquetas"><span class="etiqueta etiqueta--amarelo">Aula supervisionada</span></span>}
-                  <span class="ano__seta" aria-hidden="true"><Icone nome="seta" /></span>
-                </a>
-              </li>
-            ))}
+            {g.cartoes.map((c) => {
+              const conteudo = (
+                <>
+                  <span class="ano__titulo">{c.ano}</span>
+                  <span class="ano__turmas">
+                    {c.turmas.map((x) => <span class="etiqueta etiqueta--salvia"><span class="sr-only">Turma </span>{x}</span>)}
+                    {c.aIniciar.map((x) => <span class="etiqueta etiqueta--contorno" title="Regências a iniciar"><span class="sr-only">Turma </span>{x}<span class="sr-only"> (regências a iniciar)</span></span>)}
+                  </span>
+                  {c.disciplinas.length > 0 && <span class="ano__disciplina">{c.disciplinas.join(', ')}</span>}
+                  {c.r ? (
+                    <span class="meta">{realizadas(c.r)} {realizadas(c.r) === 1 ? 'aula' : 'aulas'}{naoRealizadas(c.r) > 0 && ` (+ ${naoRealizadas(c.r)} não ${naoRealizadas(c.r) === 1 ? 'realizada' : 'realizadas'})`}{c.r.minutos > 0 && ` · ${c.r.minutos} min`} · {periodo(c.r)}</span>
+                  ) : (
+                    <span class="meta">Regências em preparação</span>
+                  )}
+                  {c.r && <span class="ano__seta" aria-hidden="true"><Icone nome="seta" /></span>}
+                </>
+              );
+              return (
+                <li>
+                  {c.r ? (
+                    <a class="cartao ano" href={url(`/mestrado/2-ano/pes/pratica-letiva-autonoma/${c.r.slug}/`)}>{conteudo}</a>
+                  ) : (
+                    <div class="cartao ano ano--a-iniciar">{conteudo}</div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
+          {k === 0 && grupos[0].cartoes.some((c) => c.aIniciar.length) && <p class="meta legenda-turmas"><span class="etiqueta etiqueta--contorno" aria-hidden="true">7.º A</span> turma com regências a iniciar</p>}
         </section>
-      )}
-
-      {nucleoAtual && turmasAIniciar.length > 0 && (
-        <section aria-labelledby="t-a-iniciar">
-          <h2 id="t-a-iniciar">{nucleoAtual.escola}</h2>
-          <p class="meta">{nucleoAtual.periodoIntervencao} · regências a iniciar</p>
-          <ul class="anos" role="list">
-            {turmasAIniciar.map((t) => (
-              <li>
-                <div class="cartao ano ano--a-iniciar">
-                  <span class="ano__titulo">{(t.designacao.match(/\d+/)?.[0] ?? '') + '.º Ano'}</span>
-                  <span class="ano__turma">Turma {t.designacao}{t.disciplina && ` · ${t.disciplina}`}</span>
-                  <span class="meta">Regências em preparação</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      ))}
 
       {d && d.documentos.length > 0 && (<section><h2>Documentos</h2><ListaDocumentos documentos={d.documentos} /></section>)}
       {d?.reflexao && (<section><h2>Reflexão</h2><Prosa texto={d.reflexao} /></section>)}
@@ -102,8 +117,10 @@ const pct = total.meta ? Math.min(100, Math.round((total.minutos / total.meta) *
   .ano { position: relative; display: flex; flex-direction: column; gap: var(--e-2); padding-right: var(--e-8); color: inherit; text-decoration: none; }
   .ano:hover .ano__titulo, .ano:focus-visible .ano__titulo { text-decoration: underline; }
   .ano__titulo { font-family: var(--fonte-titulos); font-size: var(--titulo-3); font-weight: 700; line-height: 1.1; }
-  .ano__turma { font-weight: 600; }
-  .ano__tema { color: var(--cor-texto-suave); }
+  .ano__turmas { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+  .ano__disciplina { font-weight: 600; }
+  .etiqueta--contorno { background: transparent; border-style: dashed; }
+  .legenda-turmas { display: flex; align-items: center; gap: var(--e-2); margin-top: var(--e-3); }
   .ano__etiquetas { margin-top: auto; padding-top: var(--e-1); }
   .ano__seta { position: absolute; right: var(--e-5); top: var(--e-5); }
   .ano--a-iniciar { padding-right: var(--e-5); background: var(--cor-superficie); }
