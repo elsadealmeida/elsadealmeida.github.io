@@ -13,6 +13,10 @@ resumo: >-
   Unidade curricular anual do 2.º ano do MEH que acompanha a Prática de Ensino
   Supervisionada: análise crítica da prática, metodologias de investigação e
   preparação do relatório de estágio.
+imagem: /imagens/Henri_Fantin-Latour_-_A_Studio_at_Les_Batignolles_-_Google_Art_Project.jpg
+legendaImagem: >-
+  Henri Fantin-Latour, Un atelier aux Batignolles (1870). Óleo sobre tela, Musée
+  d’Orsay, Paris.
 objetivos: ""
 conteudos: ""
 competencias: ""
@@ -94,8 +98,8 @@ contributo: ""
 referencias: []
 feedback: true
 ---
-Esta unidade curricular acompanha, ao longo do ano, a Prática de Ensino
-Supervisionada. É o espaço onde a experiência das escolas é posta em discussão
+O Seminário é um espaço de partilha e reflexão sobre o que vamos vivendo nas escolas ao longo do estágio.  
+ É o espaço onde a experiência das escolas é posta em discussão
 com os colegas e com a docente, onde se trabalham as metodologias de
 investigação em educação e onde se prepara o relatório de estágio.
 
