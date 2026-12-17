@@ -81,7 +81,6 @@ const naoRealizadas = (r: { aulas: { realizada: boolean }[] }) => r.aulas.length
                   ) : (
                     <span class="meta">Regências em preparação</span>
                   )}
-                  {c.r?.supervisionada && <span class="ano__etiquetas"><span class="etiqueta etiqueta--amarelo">Aula supervisionada</span></span>}
                   {c.r && <span class="ano__seta" aria-hidden="true"><Icone nome="seta" /></span>}
                 </>
               );

@@ -95,7 +95,7 @@ const contagemAulas = (l: { realizada: boolean }[]) => {
               if (g) g.anexos.push(m); else grupos.push({ nome, anexos: [m] });
             }
             return (
-              <li class={`aula cartao${a.realizada ? '' : ' aula--nao-realizada'}`} id={idAula(a, i)}>
+              <li class="aula cartao" id={idAula(a, i)}>
                 <details class="aula__detalhes">
                 <summary class="aula__topo">
                   <p class="aula__data" aria-hidden="true"><span>{dia(a.data)}</span>{mes(a.data).replace('.', '')}</p>
@@ -243,8 +243,6 @@ const contagemAulas = (l: { realizada: boolean }[]) => {
   .aula__cabeca { display: grid; gap: var(--e-1); min-width: 0; }
   .aula__titulo { font-family: var(--fonte-titulos); font-size: var(--titulo-4); line-height: 1.25; }
   .etiqueta--estado { border-style: solid; }
-  .aula--nao-realizada { border-style: dashed; }
-  .aula--nao-realizada .aula__data { background: var(--cor-superficie); outline: 1.5px dashed var(--cor-tinta); outline-offset: -1.5px; }
   .aula__etiquetas { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: var(--e-1) 0 0; }
   .aula__vazia { margin: 0; }
   .aula__conteudo { border-top: 1px solid var(--cor-linha-suave); padding-top: var(--e-5) !important; margin: 0 var(--e-5); padding-left: 0 !important; padding-right: 0 !important; }
