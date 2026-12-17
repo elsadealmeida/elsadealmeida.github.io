@@ -26,12 +26,14 @@ trabalhos:
       Tinha tudo para dar certo, mas… não deu: quando a resposta certa não basta
       para demonstrar compreensão histórica
     descricao: >-
-      Apresentação da análise crítica de uma questão de aula do 8.º ano sobre o
-      ouro e os diamantes do Brasil (Escola Secundária Augusto Gomes, dezembro
-      de 2026). Reconstrói as decisões de planificação, de construção do
-      instrumento, de classificação e de regulação, apresenta três respostas
-      anonimizadas e propõe uma reformulação da tarefa e da rubrica.
-    ficheiro: /documentos/mestrado/2-ano/seminario/2026-12-14-tinha-tudo-para-dar-certo-apresentacao.pdf
+      Apresentação da análise crítica de uma questão de aula do 8.º ano.
+      Reconstrói as decisões de planificação, de construção do instrumento, de
+      classificação e de regulação, apresenta três respostas anonimizadas e
+      propõe uma reformulação da tarefa e da rubrica.
+    ficheiro: >-
+      /documentos/Análise crítica de uma aula de História — Elsa e
+      André_.pptx
+    ligacao: https://canva.link/r12p3o5ndl4n1q2
     tipo: Apresentação
     data: 2026-12-14
     autoria: Elsa Almeida e André Pontes
@@ -40,8 +42,22 @@ trabalhos:
       - avaliação
       - rubrica
       - feedback
-      - 8.º ano
     acesso: Respostas dos alunos anonimizadas
+  - titulo: >-
+      Tinha tudo para dar certo, mas… não deu: quando a resposta certa não basta
+      para demonstrar compreensão histórica
+    descricao: >-
+      Análise crítica de uma atividade de avaliação em História, centrada nas
+      dificuldades reveladas pelas respostas dos alunos, nas decisões
+      pedagógicas tomadas e nas possibilidades de reformulação da prática
+      docente.
+    ficheiro: /documentos/Analise_critica_FLUP.pdf
+    tipo: Análise crítica da prática docente
+    data: 2026-12-14
+    autoria: Elsa Almeida e André Pontes
+    coautoria: true
+    etiquetas:
+      - Reflexão
   - titulo: >-
       Guião da atividade «Tinha tudo para dar certo, mas… não deu. Não és tu,
       sou eu.»
