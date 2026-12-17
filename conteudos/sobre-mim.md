@@ -129,7 +129,7 @@ envolvimento:
     descricao: Apoio em contexto escolar, perto do dia a dia de uma escola.
 competencias: []
 ---
-Sou a Elsa. Curiosa por natureza, gosto de aprender, viajar, conhecer outras perspetivas e perceber o mundo à minha volta.
+Curiosa por natureza, gosto de aprender, viajar, conhecer outras perspetivas e perceber o mundo à minha volta.
 
 Interesso-me pela História, pela educação e pela tecnologia. Gosto de criar, questionar e encontrar outras formas de fazer as coisas.
 
