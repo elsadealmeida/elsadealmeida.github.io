@@ -10,7 +10,8 @@
  *  - carrega consulta.js, que lê os dados de ./dados.json em vez da base de dados do Claude;
  *  - formulários abrem só para consulta (campos desativados, sem botões de gravar);
  *  - qualquer gravação é recusada com uma mensagem;
- *  - os separadores «Registo de aulas» e «Reflexões» são ocultados (os endereços abrem o Dashboard).
+ *  - os separadores «Registo de aulas», «Reflexões» e «Turmas e horários» são ocultados (os endereços abrem o Dashboard);
+ *  - as janelas de cada aula e de cada atividade não abrem (são as anotações pessoais) e a coluna «Horário» sai das tabelas.
  *
  * Para atualizar a aplicação: substitua original.html pela nova versão e volte a compilar.
  * Se alguma alteração deixar de encaixar numa versão futura, é mostrado um aviso; os dados
@@ -69,13 +70,13 @@ for (const assinatura of ['async guardar(col, registos, opts) {', 'async elimina
   substituir(`bloquear ${assinatura}`, assinatura, `${assinatura}\n      if (!podeEscrever) { toast(${JSON.stringify(MSG)}, true); return; }`);
 }
 
-// 5. Registos existentes abrem para consulta; criar novos registos é recusado
-substituir('abrir aulas para consulta',
+// 5. As janelas de aulas e atividades (onde estão as anotações pessoais) não abrem na versão de consulta
+substituir('aulas sem janela de detalhe',
   "abrirAula: a => { if (!S.podeEscrever) return toast('Tem acesso só de leitura.', true);",
-  `abrirAula: a => { if (!S.podeEscrever && !(a && a.id)) return toast(${JSON.stringify(MSG)}, true);`);
-substituir('abrir atividades para consulta',
+  "abrirAula: a => { if (!S.podeEscrever) return;", { obrigatorio: true });
+substituir('atividades sem janela de detalhe',
   "abrirExtra: e => { if (!S.podeEscrever) return toast('Tem acesso só de leitura.', true);",
-  `abrirExtra: e => { if (!S.podeEscrever && !(e && e.id)) return toast(${JSON.stringify(MSG)}, true);`);
+  "abrirExtra: e => { if (!S.podeEscrever) return;", { obrigatorio: true });
 substituir('configuração recusada',
   "guardarConfig: (c, r) => S.podeEscrever ? S.guardarConfig(c, r) : toast('Tem acesso só de leitura.', true)",
   `guardarConfig: (c, r) => S.podeEscrever ? S.guardarConfig(c, r) : toast(${JSON.stringify(MSG)}, true)`);
@@ -132,6 +133,25 @@ substituir('ocultar o separador «Reflexões»',
 substituir('ocultar o campo de reflexão nas janelas',
   /<fieldset><legend>Reflexão<\/legend>/g, '<fieldset hidden=${!Store.podeEscrever}><legend>Reflexão</legend>');
 
+substituir('ocultar o separador «Turmas e horários»',
+  "{ k: 'turmas', l: 'Turmas e horários', c: 'Turmas', i: 'turmas', C: Turmas }, ", '', { obrigatorio: true });
+substituir('nomes das turmas sem ligação para «Turmas e horários»',
+  /<button className="linkbtn" onClick=\$\{\(\) => ir\('turmas:' \+ t\.id\)\}>\$\{t\.nome\}<\/button>/g,
+  '<span>${t.nome}</span>');
+
+// 6d. Sem horários: coluna «Horário» retirada das tabelas de regências planeadas e de atividades
+substituir('regências planeadas sem horário',
+  '<th>Data</th><th>Sem.</th><th>Horário</th><th>Turma</th>', '<th>Data</th><th>Sem.</th><th>Turma</th>', { obrigatorio: true });
+substituir('regências planeadas sem horário (célula)',
+  '<td className="num">${horario(a)}</td><td><strong>${nomeTurma(cfg, a.turmaId)}</strong></td>',
+  '<td><strong>${nomeTurma(cfg, a.turmaId)}</strong></td>', { obrigatorio: true });
+substituir('atividades sem horário',
+  '<th>Data</th><th>Sem.</th><th>Horário</th><th className="n">Min</th><th>Categoria</th>',
+  '<th>Data</th><th>Sem.</th><th className="n">Min</th><th>Categoria</th>', { obrigatorio: true });
+substituir('atividades sem horário (célula)',
+  '<td className="num">${horario(e)}</td><td className="n">${e.duracao}</td>',
+  '<td className="n">${e.duracao}</td>', { obrigatorio: true });
+
 // 7. Faixa informativa com a data dos dados
 substituir('ocultar o separador «Registo de aulas»',
   "{ k: 'aulas', l: 'Registo de aulas', c: 'Aulas', i: 'aula', C: Aulas }, ", '', { obrigatorio: true });
@@ -141,7 +161,7 @@ substituir('faixa de consulta',
 
 // 8. Estilos do modo de consulta
 substituir('estilos de consulta', /<\/style>/,
-  () => '.so-consulta{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:14px}\n.so-consulta input,.so-consulta select,.so-consulta textarea{opacity:1;color:var(--ink);background:var(--sunk);cursor:default;-webkit-text-fill-color:var(--ink)}\n.so-leitura :is(input,select,textarea):not([type=checkbox]){background:transparent!important;border-color:transparent!important;box-shadow:none!important;appearance:none!important;-webkit-appearance:none!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink);opacity:1!important;padding-left:0!important;min-height:0!important}\n.so-leitura input::-webkit-calendar-picker-indicator{display:none}\n.so-leitura input[type=checkbox]{pointer-events:none}\nbutton.chip:disabled{opacity:1;cursor:default}\n</style>');
+  () => '.so-consulta{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:14px}\n.so-consulta input,.so-consulta select,.so-consulta textarea{opacity:1;color:var(--ink);background:var(--sunk);cursor:default;-webkit-text-fill-color:var(--ink)}\n.so-leitura :is(input,select,textarea):not([type=checkbox]){background:transparent!important;border-color:transparent!important;box-shadow:none!important;appearance:none!important;-webkit-appearance:none!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink);opacity:1!important;padding-left:0!important;min-height:0!important}\n.so-leitura input::-webkit-calendar-picker-indicator{display:none}\n.so-leitura input[type=checkbox]{pointer-events:none}\nbutton.chip:disabled{opacity:1;cursor:default}\ntr.click{cursor:default}\n</style>');
 
 mkdirSync(destinoDir, { recursive: true });
 writeFileSync(destino, html);

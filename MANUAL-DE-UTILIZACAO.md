@@ -158,9 +158,10 @@ docente*), descrição, imagens com texto alternativo, documentação e ligaçõ
 2. No Pages CMS, abra a biblioteca **Gestão da PES (cópias de segurança)** e carregue o ficheiro
    (ou, no GitHub, *Add file › Upload files* na pasta `dados/gestao-pes/`).
 3. Em 1–2 minutos o painel do site mostra os novos dados. É sempre usada a cópia mais recente.
-4. Os separadores «Registo de aulas» e «Reflexões» não aparecem no site, e os sumários, observações,
-   evidências e reflexões não são publicados. As descrições de atividades **são publicadas**: não escreva nelas
-   nomes de alunos
+4. As suas anotações não aparecem no site: os separadores «Registo de aulas», «Reflexões» e «Turmas e horários»
+   estão ocultos, as janelas das aulas e das atividades não abrem, e não são publicados sumários, aprendizagens
+   essenciais, observações, estratégias, evidências, reflexões, descrições de atividades nem horários.
+   Continuam visíveis os totais, as datas, as turmas, as unidades didáticas e os títulos das atividades
    (ver `docs/integracao-de-aplicacoes.md`).
 
 ---

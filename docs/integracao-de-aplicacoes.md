@@ -55,18 +55,20 @@ mostra os dados da última cópia enviada.
 
 ### Privacidade
 
-A versão de consulta mostra a aplicação tal como está, **exceto os separadores «Registo de aulas» e
-«Reflexões»**, que estão ocultos (os endereços `#aulas` e `#reflexoes` abrem o Dashboard). Durante a compilação, `dados.json.ts` retira dos dados publicados:
+A versão de consulta mostra a aplicação **sem as anotações pessoais nem horários**: os separadores «Registo de
+aulas», «Reflexões» e «Turmas e horários» estão ocultos (os endereços `#aulas`, `#reflexoes` e `#turmas` abrem o
+Dashboard), as janelas de cada aula e de cada atividade não abrem, e a coluna «Horário» sai das tabelas do plano de
+regências e das atividades. Durante a compilação, `dados.json.ts` retira dos dados publicados:
 
 | Registos | Campos não publicados |
 |---|---|
-| Aulas | sumário, observações, estratégias, evidências, reflexões, ligação da supervisão |
-| Atividades extracurriculares | observações, evidências, reflexões |
-| Histórico de alterações | as alterações a esses mesmos campos |
+| Aulas | sumário, aprendizagens essenciais, observações, estratégias, evidências, reflexões, hora de início e de fim, nomes e ligação da supervisão |
+| Atividades extracurriculares | descrição, observações, evidências, reflexões, hora de início e de fim |
+| Turmas | horários semanais |
+| Histórico de alterações | não é publicado |
 
 Aulas realizadas sem unidade mas com sumário ficam com «Sumário não publicado», para os totais e os alertas do
-Dashboard continuarem iguais aos da aplicação. Mantêm-se a unidade, as aprendizagens essenciais, os títulos e as
-descrições das atividades.
+Dashboard continuarem iguais aos da aplicação. Mantêm-se a unidade didática e os títulos das atividades.
 
 Além disso, nomes próprios a seguir a «aluno(s)/aluna(s)/estudante(s)/mãe/pai/encarregado de educação» são
 substituídos por «[nome omitido]» em todos os textos, e o número de omissões aparece no registo da compilação.

@@ -101,7 +101,7 @@ const contagemAulas = (l: { realizada: boolean }[]) => {
                   <p class="aula__data" aria-hidden="true"><span>{dia(a.data)}</span>{mes(a.data).replace('.', '')}</p>
                   <div class="aula__cabeca">
                     <h3 class="aula__titulo">{tituloAula(a)}</h3>
-                    <p class="meta"><span class="maiuscula">{dataLonga(a.data)}</span>{a.inicio && ` · ${a.inicio}`}{a.duracao > 0 && ` · ${a.duracao} min`}</p>
+                    <p class="meta"><span class="maiuscula">{dataLonga(a.data)}</span>{a.duracao > 0 && ` · ${a.duracao} min`}</p>
                     <p class="aula__etiquetas">
                       {a.realizada
                         ? <span class="etiqueta etiqueta--estado"><span aria-hidden="true">✓</span> Realizada</span>

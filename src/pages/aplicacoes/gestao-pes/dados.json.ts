@@ -19,14 +19,16 @@ const NOMES = new RegExp(`\\b([Aa]lun[oa]s?|[Ee]studantes?|[Mm][ãa]e|[Pp]ai|[Ee
 let omitidos = 0;
 
 /**
- * Campos que não são publicados, por poderem identificar alunos ou famílias:
- * - aulas: sumário, observações, estratégias, evidências e reflexões (separadores «Registo de aulas»
- *   e «Reflexões», ocultos na versão de consulta);
- * - atividades extracurriculares: observações, evidências e reflexões.
- * As mesmas chaves são retiradas do histórico de alterações.
+ * Campos que não são publicados (anotações pessoais e horários):
+ * - aulas: sumário, aprendizagens essenciais, observações, estratégias, evidências, reflexões,
+ *   hora de início e de fim, origem da importação;
+ * - atividades extracurriculares: descrição, observações, evidências, reflexões, hora de início e de fim;
+ * - turmas: horários semanais;
+ * - histórico de alterações: não é publicado (guardava as anotações antigas).
+ * A unidade didática e o título continuam publicados (são o que o plano de regências mostra).
  */
-const OCULTOS_AULA = ['sumario', 'observacoes', 'estrategias', 'evidencias', 'reflexao', 'reflexaoDitado', 'reflexaoRedigida'];
-const OCULTOS_EXTRA = ['observacoes', 'evidencias', 'reflexao', 'reflexaoDitado', 'reflexaoRedigida'];
+const OCULTOS_AULA = ['sumario', 'ae', 'observacoes', 'estrategias', 'evidencias', 'reflexao', 'reflexaoDitado', 'reflexaoRedigida', 'inicio', 'fim', 'origemImport'];
+const OCULTOS_EXTRA = ['descricao', 'observacoes', 'evidencias', 'reflexao', 'reflexaoDitado', 'reflexaoRedigida', 'inicio', 'fim', 'origemImport'];
 const SEM_SUMARIO = 'Sumário não publicado';
 
 function limparAula(a: any) {
@@ -35,7 +37,7 @@ function limparAula(a: any) {
   const tinhaSumario = String(r.sumario ?? '').trim() !== '';
   for (const k of OCULTOS_AULA) if (k in r) r[k] = '';
   if (tinhaSumario && !String(r.unidade ?? '').trim()) r.sumario = SEM_SUMARIO;
-  if (r.supDet && typeof r.supDet === 'object') r.supDet = { ...r.supDet, link: '' };
+  if (r.supDet && typeof r.supDet === 'object') r.supDet = { ...r.supDet, link: '', orientador: '', supervisor: '' };
   return r;
 }
 function limparExtra(e: any) {
@@ -43,11 +45,9 @@ function limparExtra(e: any) {
   for (const k of OCULTOS_EXTRA) if (k in r) r[k] = '';
   return r;
 }
-function limparHistorico(h: any) {
-  if (!h?.alteracoes || typeof h.alteracoes !== 'object') return h;
-  const ocultos = h.tipo === 'extra' ? OCULTOS_EXTRA : OCULTOS_AULA;
-  const alteracoes = Object.fromEntries(Object.entries(h.alteracoes).filter(([k]) => !ocultos.includes(k) && k !== 'supDet'));
-  return { ...h, alteracoes };
+function limparConfig(c: any) {
+  if (!c || typeof c !== 'object') return c;
+  return { ...c, turmas: (c.turmas ?? []).map((t: any) => ({ ...t, horarios: [] })) };
 }
 function anonimizar(v: unknown): unknown {
   if (typeof v === 'string') return v.replace(NOMES, (_m, termo, esp) => { omitidos++; return `${termo}${esp}[nome omitido]`; });
@@ -64,9 +64,10 @@ export const GET: APIRoute = () => {
     omitidos = 0;
     dados = {
       ...dados,
+      config: limparConfig(dados.config),
       aulas: anonimizar((dados.aulas ?? []).map(limparAula)),
       extras: anonimizar((dados.extras ?? []).map(limparExtra)),
-      historico: anonimizar((dados.historico ?? []).map(limparHistorico)),
+      historico: [],
     };
     if (omitidos) console.log(`[gestao-pes] ${omitidos} referência(s) a nomes de alunos ou familiares omitida(s).`);
   }
