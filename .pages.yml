@@ -117,10 +117,10 @@ content:
       - { name: imagem, label: Imagem de capa, type: image, options: { media: imagens } }
       - { name: imagemAlt, label: Texto alternativo da imagem, type: string }
       - { name: body, label: Texto, type: rich-text }
-      - { name: observar, label: "Modelo reflexivo — Observar", type: text }
-      - { name: interpretar, label: "Modelo reflexivo — Interpretar", type: text }
-      - { name: problematizar, label: "Modelo reflexivo — Problematizar", type: text }
-      - { name: reformular, label: "Modelo reflexivo — Reformular", type: text }
+      - { name: observar, label: "Modelo reflexivo — Observar", type: text, description: "Opcional. Situe o episódio e registe evidências observáveis, distinguindo o previsto do realizado. Deixe vazio se a entrada não partir de um episódio concreto." }
+      - { name: interpretar, label: "Modelo reflexivo — Interpretar", type: text, description: "Opcional. Explique o que as evidências sugerem e os limites dessa interpretação; relacione com a aprendizagem histórica quando pertinente." }
+      - { name: problematizar, label: "Modelo reflexivo — Problematizar", type: text, description: "Opcional. Questione os pressupostos, decisões, dificuldades ou dilemas que emergem da experiência." }
+      - { name: reformular, label: "Modelo reflexivo — Reformular", type: text, description: "Opcional. Identifique uma mudança exequível, uma prática a manter ou uma questão a testar. Distinga propostas de ações já concretizadas." }
       - { name: documentos, label: Documentos, component: documento, list: true }
       - { name: referencias, label: Referências, type: string, list: true }
 
