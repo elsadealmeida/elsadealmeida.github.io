@@ -1,4 +1,5 @@
 ---
+import { corCategoriaDiario } from '../../utils/icones-temas';
 import PaginaInterna from '../../layouts/PaginaInterna.astro';
 import Prosa from '../../components/Prosa.astro';
 import ListaDocumentos from '../../components/ListaDocumentos.astro';
@@ -34,7 +35,7 @@ const reflexivo = [
   imagem={d.imagem}
   tipo="article"
   publicadoEm={d.data}
-  acento="terracota"
+  acento={corCategoriaDiario(d.categoria)}
   migalhas={[{ rotulo: 'Diário de Bordo', href: '/diario-de-bordo/' }, { rotulo: d.titulo }]}
 >
   <Fragment slot="cabecalho">
@@ -44,7 +45,7 @@ const reflexivo = [
     {d.etiquetas.length > 0 && <ul class="lista-etiquetas">{d.etiquetas.map((t) => <li class="etiqueta">#{t}</li>)}</ul>}
   </Fragment>
 
-  <article class="contentor-estreito publicacao">
+  <article class="contentor-estreito publicacao" style={'--cor-categoria: var(--cor-' + corCategoriaDiario(d.categoria) + ')'}>
     {d.imagem && <img class="publicacao__imagem" src={url(d.imagem)} alt={d.imagemAlt ?? ''} />}
     <Prosa texto={p.body} />
     {reflexivo.length > 0 && (
@@ -85,6 +86,8 @@ const reflexivo = [
   .pub-meta { margin: var(--e-4) 0 var(--e-3); }
   .publicacao__imagem { width: 100%; border: var(--contorno); border-radius: var(--raio-l); margin-bottom: var(--e-6); }
   .publicacao :global(.prosa) { font-size: 1.125rem; }
+  .publicacao > :global(.prosa) :global(h2) { text-decoration: underline; text-decoration-color: var(--cor-categoria); text-decoration-thickness: .14em; text-underline-offset: .16em; }
+  .publicacao > :global(.prosa) :global(strong) { background-image: linear-gradient(transparent 62%, var(--cor-categoria) 62%, var(--cor-categoria) 92%, transparent 92%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .publicacao section { margin-top: var(--e-7); }
   .publicacao section > h2 { font-size: var(--titulo-3); }
   .reflexivo { list-style: none; padding: 0; margin: var(--e-7) 0 0; display: grid; gap: var(--e-4); }
