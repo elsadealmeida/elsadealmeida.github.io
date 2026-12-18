@@ -1,7 +1,6 @@
 ---
-titulo: "Quando a rubrica não avalia o que a pergunta pede"
+titulo: Quando a rubrica não avalia o que a pergunta pede
 data: 2026-12-14
-resumo: "No Seminário, analisei com um colega a questão de aula do 8.º D. Percebemos que a pergunta, as pistas do enunciado e a rubrica nem sempre estavam a puxar para o mesmo lado."
 publicado: true
 destaque: true
 categoria: Avaliação das aprendizagens
@@ -10,6 +9,25 @@ etiquetas:
   - Rubricas
   - Avaliação histórica
   - Tinha tudo para dar certo
+resumo: >-
+  No Seminário, analisei com um colega a questão de aula do 8.º D. Percebemos
+  que a pergunta, as pistas do enunciado e a rubrica nem sempre estavam a puxar
+  para o mesmo lado.
+observar: >-
+  Na análise da questão de aula no Seminário, identifiquei um desajuste entre a
+  operação de avaliar, as pistas oferecidas e os critérios da rubrica.
+interpretar: >-
+  O enunciado facilitava a conclusão sem distinguir respostas guiadas de
+  avaliações fundamentadas. A rubrica também não separava claramente
+  identificação, explicação causal e avaliação.
+problematizar: >-
+  Até que ponto uma resposta correta evidencia pensamento histórico autónomo? A
+  decisão de não penalizar uma explicação historicamente incorreta expôs a
+  tensão entre a intenção pedagógica e o critério estabelecido.
+reformular: >-
+  Reformular o enunciado e a rubrica em conjunto, explicitar antes da tarefa o
+  significado de avaliar em História e usar respostas anónimas para que os
+  alunos comparem e reescrevam as suas.
 documentos: []
 referencias: []
 ---
@@ -40,3 +58,7 @@ A forma como defino os critérios condiciona aquilo que acabo por valorizar nas 
 ### A pergunta que levo comigo
 
 > A minha rubrica dá espaço àquilo que a pergunta pede, ou apenas àquilo que é mais fácil de verificar?
+
+## Continuidade da reflexão
+
+- [Avaliar para saber o que aprenderam](/diario-de-bordo/2026-12-09-avaliar-para-saber-o-que-aprenderam/)
