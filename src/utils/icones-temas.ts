@@ -20,6 +20,7 @@ const regras: [RegExp, string][] = [
   [/conselho|colabora/i, 'grupo'],
   [/voluntari/i, 'coracao'],
   [/prática/i, 'apresentacao'],
+  [/intervenção didática/i, 'apresentacao'],
   [/históri/i, 'ampulheta'],
 ];
 
@@ -35,6 +36,7 @@ const coresDiario: Record<string, string> = {
   'prática docente': 'salvia',
   'observação da prática pedagógica': 'areia',
   'planificação e prática pedagógica': 'amarelo',
+  'intervenção didática': 'rosa',
 };
 
 export function corCategoriaDiario(nome?: string | null): string {
@@ -42,7 +44,7 @@ export function corCategoriaDiario(nome?: string | null): string {
   if (!categoria) return 'areia';
   if (Object.prototype.hasOwnProperty.call(coresDiario, categoria)) return coresDiario[categoria] ?? 'areia';
   // Novas categorias conservam uma cor estável, mesmo que a lista mude de ordem.
-  const paleta = ['salvia', 'ceu', 'areia', 'terracota', 'lavanda', 'amarelo'];
+  const paleta = ['salvia', 'ceu', 'areia', 'terracota', 'lavanda', 'amarelo', 'rosa'];
   let chave = 0;
   for (const letra of categoria) chave = (chave * 31 + letra.charCodeAt(0)) >>> 0;
   return paleta[chave % paleta.length] ?? 'areia';
