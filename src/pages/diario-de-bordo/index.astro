@@ -1,33 +1,33 @@
 ---
-import { iconeTema } from '../../utils/icones-temas';
+import { iconeTema, corCategoriaDiario } from '../../utils/icones-temas';
 import PaginaInterna from '../../layouts/PaginaInterna.astro';
 import Prosa from '../../components/Prosa.astro';
 import CartaoPublicacao from '../../components/CartaoPublicacao.astro';
 import EstadoVazio from '../../components/EstadoVazio.astro';
 import Icone from '../../components/Icone.astro';
-import { apresentacao, publicacoes, categoriasDiario } from '../../utils/conteudos';
+import { apresentacao, publicacoes, categoriasDiario, textoPublicacao, urlPublicacao } from '../../utils/conteudos';
+import { dataISO, dataLonga } from '../../utils/datas';
+import { primeiraFrase, tempoLeitura } from '../../utils/markdown';
 import { url } from '../../utils/url';
 
 const a = await apresentacao('diario-de-bordo');
 const lista = await publicacoes();
 const daLista = (await categoriasDiario()).filter((c) => lista.some((p) => p.data.categoria === c.nome));
-// Categorias escritas diretamente numa entrada (sem estarem em «Categorias do Diário») vêm no fim.
+// Categorias próprias continuam a aparecer, sem duplicar as da lista.
 const proprias = [...new Set(lista.map((p) => p.data.categoria).filter((c): c is string => !!c && !daLista.some((x) => x.nome === c)))]
   .sort((x, y) => x.localeCompare(y, 'pt'))
   .map((nome) => ({ nome }));
 const categorias = [...daLista, ...proprias];
 const etiquetas = [...new Set(lista.flatMap((p) => p.data.etiquetas))].sort((x, y) => x.localeCompare(y, 'pt'));
 const destaques = lista.filter((p) => p.data.destaque);
-// Os filtros só aparecem quando há publicações suficientes para serem úteis.
-const mostrarFiltros = lista.length >= 4 && (categorias.length > 1 || etiquetas.length > 1);
+const fmtMes = new Intl.DateTimeFormat('pt-PT', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const fmtMesCurto = new Intl.DateTimeFormat('pt-PT', { month: 'short', timeZone: 'UTC' });
+const grupos = [...new Set(lista.map((p) => dataISO(p.data.data).slice(0, 7)))].map((mes) => {
+  const rotulo = mes ? fmtMes.format(new Date(mes + '-01T00:00:00Z')) : 'Sem data';
+  return { mes, rotulo: rotulo.charAt(0).toUpperCase() + rotulo.slice(1), itens: lista.filter((p) => dataISO(p.data.data).slice(0, 7) === mes) };
+});
 ---
 <PaginaInterna titulo={a?.data.titulo ?? 'Diário de Bordo'} sobretitulo={a?.data.subtitulo} acento="terracota" migalhas={[{ rotulo: 'Diário de Bordo' }]}>
-  <Fragment slot="cabecalho">
-    <div class="grupo-botoes cab-acoes">
-      <a class="botao botao--pequeno" href={url('/pesquisa/')}><Icone nome="pesquisa" />Pesquisar no portefólio</a>
-      <a class="botao botao--pequeno botao--fantasma" href={url('/diario-de-bordo/rss.xml')}><Icone nome="rss" />RSS</a>
-    </div>
-  </Fragment>
   <section class="seccao">
     <div class="contentor">
       <Prosa texto={a?.body} class="intro-diario" />
@@ -41,42 +41,81 @@ const mostrarFiltros = lista.length >= 4 && (categorias.length > 1 || etiquetas.
       {destaques.length > 0 && lista.length > 3 && (
         <section class="destaques" aria-labelledby="t-dest">
           <h2 id="t-dest">Em destaque</h2>
-          <ul class="grelha grelha--2">{destaques.slice(0, 2).map((p) => <li><CartaoPublicacao publicacao={p} /></li>)}</ul>
+          <ul class="grelha grelha--2">{destaques.slice(0, 2).map((p) => <li><CartaoPublicacao publicacao={p} mostrarDestaque={false} /></li>)}</ul>
         </section>
       )}
 
       {lista.length > 0 && (
-        <section aria-labelledby="t-todas">
+        <section class="arquivo-diario" aria-labelledby="t-todas">
           <div class="seccao__cabecalho">
-            <h2 id="t-todas">Todas as publicações</h2>
+            <h2 id="t-todas">Arquivo cronológico</h2>
             <p class="meta sem-margem" id="contagem" aria-live="polite">{lista.length} {lista.length === 1 ? 'publicação' : 'publicações'}</p>
           </div>
-          {mostrarFiltros && (
-            <div class="filtragem" data-filtros hidden>
-              {categorias.length > 1 && (
-                <div role="group" aria-label="Filtrar por categoria">
-                  <p class="meta">Categoria</p>
-                  <ul class="filtros">
-                    <li><button class="filtro" type="button" data-tipo="categoria" data-valor="" aria-pressed="true">Todas</button></li>
-                    {categorias.map((c) => <li><button class="filtro filtro--com-icone" type="button" data-tipo="categoria" data-valor={c.nome} aria-pressed="false">{iconeTema(c.nome) && <Icone nome={iconeTema(c.nome)!} />}{c.nome}</button></li>)}
-                  </ul>
-                </div>
-              )}
-              {etiquetas.length > 1 && (
-                <div role="group" aria-label="Filtrar por etiqueta">
-                  <p class="meta">Etiqueta</p>
-                  <ul class="filtros">
-                    <li><button class="filtro" type="button" data-tipo="etiqueta" data-valor="" aria-pressed="true">Todas</button></li>
-                    {etiquetas.map((t) => <li><button class="filtro" type="button" data-tipo="etiqueta" data-valor={t} aria-pressed="false">#{t}</button></li>)}
-                  </ul>
-                </div>
-              )}
+          <div class="filtragem" data-filtros hidden>
+            <div class="pesquisa-diario">
+              <label class="meta" for="pesquisa-diario">Pesquisar no diário</label>
+              <div class="pesquisa-diario__campo">
+                <Icone nome="pesquisa" />
+                <input id="pesquisa-diario" type="search" placeholder="Título, categoria ou palavra-chave" autocomplete="off" />
+              </div>
             </div>
-          )}
-          <div class="carrossel" data-carrossel>
-            <button class="carrossel__seta carrossel__seta--anterior" type="button" data-dir="-1" aria-label="Publicações anteriores" hidden><Icone nome="seta" /></button>
-            <ul class="carrossel__faixa" data-lista tabindex="0" aria-label="Todas as publicações (deslize na horizontal)">{lista.map((p) => <li><CartaoPublicacao publicacao={p} /></li>)}</ul>
-            <button class="carrossel__seta carrossel__seta--seguinte" type="button" data-dir="1" aria-label="Publicações seguintes" hidden><Icone nome="seta" /></button>
+            {categorias.length > 1 && (
+              <div role="group" aria-label="Filtrar por categoria">
+                <p class="meta">Categoria</p>
+                <ul class="filtros">
+                  <li><button class="filtro" type="button" data-tipo="categoria" data-valor="" aria-pressed="true">Todas</button></li>
+                  {categorias.map((c) => (
+                    <li><button class="filtro filtro--com-icone filtro--categoria" type="button" data-tipo="categoria" data-valor={c.nome} aria-pressed="false" style={'--cor-categoria: var(--cor-' + corCategoriaDiario(c.nome) + ')' }>
+                      {iconeTema(c.nome) && <Icone nome={iconeTema(c.nome)!} />}{c.nome}
+                    </button></li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {etiquetas.length > 1 && (
+              <details class="etiquetas-filtro">
+                <summary>Filtrar por etiqueta</summary>
+                <ul class="filtros">
+                  <li><button class="filtro" type="button" data-tipo="etiqueta" data-valor="" aria-pressed="true">Todas</button></li>
+                  {etiquetas.map((t) => <li><button class="filtro" type="button" data-tipo="etiqueta" data-valor={t} aria-pressed="false">#{t}</button></li>)}
+                </ul>
+              </details>
+            )}
+            <button type="button" class="limpar-filtros" data-limpar hidden>Limpar filtros</button>
+          </div>
+
+          <div class="arquivo-grupos" data-lista>
+            {grupos.map((g) => (
+              <section class="arquivo-grupo" data-grupo aria-labelledby={'mes-' + (g.mes || 'sem-data')}>
+                <h3 id={'mes-' + (g.mes || 'sem-data')} class="arquivo-mes">{g.rotulo}</h3>
+                <ul class="arquivo-lista">
+                  {g.itens.map((p) => {
+                    const d = p.data;
+                    const texto = textoPublicacao(p);
+                    const resumo = d.resumo || primeiraFrase(texto);
+                    const dia = dataISO(d.data).slice(8, 10);
+                    return (
+                      <li data-item data-categoria={d.categoria ?? ''} data-etiquetas={d.etiquetas.join('|')} data-pesquisa={[d.titulo, resumo, d.categoria, ...d.etiquetas].filter(Boolean).join(' ')} style={'--cor-categoria: var(--cor-' + corCategoriaDiario(d.categoria) + ')'}>
+                        <article class="arquivo-item">
+                          <time class="arquivo-data" datetime={dataISO(d.data)} aria-label={dataLonga(d.data)}>
+                            <strong>{dia}</strong>
+                            <span>{d.data ? fmtMesCurto.format(d.data) : ''}</span>
+                          </time>
+                          <div class="arquivo-info">
+                            <div class="arquivo-meta">
+                              {d.categoria && <span class="etiqueta arquivo-categoria">{iconeTema(d.categoria) && <Icone nome={iconeTema(d.categoria)!} />}{d.categoria}</span>}
+                              <span class="meta">{tempoLeitura(texto)} min de leitura</span>
+                            </div>
+                            <h4><a class="arquivo-ligacao" href={url(urlPublicacao(p))}>{d.titulo}<span aria-hidden="true" class="arquivo-seta">→</span></a></h4>
+                            {resumo && <p class="arquivo-resumo">{resumo}</p>}
+                          </div>
+                        </article>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
           </div>
           <p class="sem-resultados" hidden>Nenhuma publicação corresponde aos filtros selecionados.</p>
         </section>
@@ -86,103 +125,101 @@ const mostrarFiltros = lista.length >= 4 && (categorias.length > 1 || etiquetas.
 </PaginaInterna>
 
 <script>
-  /* Faixa horizontal de publicações: setas para deslizar e estado das setas. */
-  document.querySelectorAll<HTMLElement>('[data-carrossel]').forEach((c) => {
-    const faixa = c.querySelector<HTMLElement>('.carrossel__faixa');
-    const setas = [...c.querySelectorAll<HTMLButtonElement>('.carrossel__seta')];
-    if (!faixa) return;
-    const atualizar = () => {
-      const max = faixa.scrollWidth - faixa.clientWidth - 2;
-      setas.forEach((b) => {
-        b.hidden = max <= 0;
-        b.disabled = b.dataset.dir === '-1' ? faixa.scrollLeft <= 2 : faixa.scrollLeft >= max;
-      });
-    };
-    setas.forEach((b) => b.addEventListener('click', () => {
-      faixa.scrollBy({ left: Number(b.dataset.dir) * faixa.clientWidth * 0.85, behavior: 'smooth' });
-    }));
-    faixa.addEventListener('scroll', atualizar, { passive: true });
-    window.addEventListener('resize', atualizar);
-    new MutationObserver(atualizar).observe(faixa, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
-    atualizar();
-  });
   const caixa = document.querySelector<HTMLElement>('[data-filtros]');
   if (caixa) {
-    caixa.hidden = false; // os filtros só aparecem com JavaScript ativo
+    caixa.hidden = false;
     const estado: Record<string, string> = { categoria: '', etiqueta: '' };
-    const itens = [...document.querySelectorAll<HTMLElement>('[data-lista] > li')];
+    const pesquisa = caixa.querySelector<HTMLInputElement>('#pesquisa-diario');
+    const itens = [...document.querySelectorAll<HTMLElement>('[data-lista] [data-item]')];
+    const grupos = [...document.querySelectorAll<HTMLElement>('[data-grupo]')];
     const contagem = document.getElementById('contagem');
     const vazio = document.querySelector<HTMLElement>('.sem-resultados');
-    caixa.addEventListener('click', (e) => {
-      const b = (e.target as Element).closest<HTMLButtonElement>('.filtro');
-      if (!b) return;
-      const tipo = b.dataset.tipo!;
-      estado[tipo] = b.dataset.valor ?? '';
-      caixa.querySelectorAll<HTMLButtonElement>(`.filtro[data-tipo="${tipo}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const limpar = caixa.querySelector<HTMLButtonElement>('[data-limpar]');
+    const normalizar = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const atualizar = () => {
+      const texto = normalizar(pesquisa?.value ?? '');
       let n = 0;
       itens.forEach((li) => {
-        const art = li.querySelector<HTMLElement>('article')!;
         const ok =
-          (!estado.categoria || art.dataset.categoria === estado.categoria) &&
-          (!estado.etiqueta || (art.dataset.etiquetas ?? '').split('|').includes(estado.etiqueta));
+          (!estado.categoria || li.dataset.categoria === estado.categoria) &&
+          (!estado.etiqueta || (li.dataset.etiquetas ?? '').split('|').includes(estado.etiqueta)) &&
+          (!texto || normalizar(li.dataset.pesquisa ?? '').includes(texto));
         li.hidden = !ok;
         if (ok) n++;
       });
-      if (contagem) contagem.textContent = `${n} ${n === 1 ? 'publicação' : 'publicações'}`;
+      grupos.forEach((grupo) => { grupo.hidden = !grupo.querySelector('[data-item]:not([hidden])'); });
+      if (contagem) contagem.textContent = n + ' ' + (n === 1 ? 'publicação' : 'publicações');
       if (vazio) vazio.hidden = n > 0;
+      if (limpar) limpar.hidden = !estado.categoria && !estado.etiqueta && !texto;
+    };
+    caixa.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('.filtro');
+      if (!b) return;
+      const tipo = b.dataset.tipo;
+      if (tipo !== 'categoria' && tipo !== 'etiqueta') return;
+      estado[tipo] = b.dataset.valor ?? '';
+      caixa.querySelectorAll<HTMLButtonElement>('.filtro[data-tipo="' + tipo + '"]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      atualizar();
+    });
+    pesquisa?.addEventListener('input', atualizar);
+    limpar?.addEventListener('click', () => {
+      estado.categoria = '';
+      estado.etiqueta = '';
+      if (pesquisa) pesquisa.value = '';
+      caixa.querySelectorAll<HTMLButtonElement>('.filtro').forEach((x) => x.setAttribute('aria-pressed', String(!x.dataset.valor)));
+      atualizar();
+      pesquisa?.focus();
     });
   }
 </script>
-<style>
 
-  .carrossel { position: relative; }
-  .carrossel__faixa {
-    list-style: none;
-    margin: 0;
-    padding: var(--e-3) var(--e-2) var(--e-5);
-    display: flex;
-    gap: var(--e-5);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--e-2);
-    overscroll-behavior-x: contain;
-    scrollbar-width: thin;
-  }
-  .carrossel__faixa > li {
-    flex: 0 0 min(22rem, 85%);
-    scroll-snap-align: start;
-    display: flex;
-  }
-  .carrossel__faixa > li[hidden] { display: none; }
-  .carrossel__faixa > li > :global(.cartao) { width: 100%; }
-  .carrossel__faixa:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 4px; border-radius: var(--raio-l); }
-  .carrossel__seta {
-    position: absolute;
-    top: 45%;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: var(--contorno);
-    background: var(--cor-superficie);
-    box-shadow: var(--sombra-bloco-s);
-    cursor: pointer;
-    transition: transform var(--transicao), opacity var(--transicao);
-  }
-  .carrossel__seta:hover:not(:disabled) { transform: scale(1.08); }
-  .carrossel__seta:disabled { opacity: 0.35; cursor: default; }
-  .carrossel__seta--anterior { left: -1.9rem; }
-  .carrossel__seta--anterior :global(svg) { transform: rotate(180deg); }
-  .carrossel__seta--seguinte { right: -1.9rem; }
-  @media (max-width: 900px) { .carrossel__seta { display: none; } }
-  .filtro--com-icone { display: inline-flex; align-items: center; gap: 0.4em; }
-  .filtro--com-icone :global(svg) { width: 1.05em; height: 1.05em; flex: none; }
-  .cab-acoes { margin-top: var(--e-5); }
+<style>
   :global(.intro-diario) { margin-bottom: var(--e-7); }
-  .destaques { margin-bottom: var(--e-8); }
-  .filtragem { display: grid; gap: var(--e-4); margin-bottom: var(--e-6); padding: var(--e-5); border: var(--contorno); border-radius: var(--raio-l); background: var(--cor-superficie); box-shadow: var(--sombra-bloco-s); }
+  .destaques { margin-bottom: var(--e-7); }
+  .arquivo-diario { border-top: var(--contorno); padding-top: var(--e-6); }
+  .filtragem { display: grid; gap: var(--e-4); margin-bottom: var(--e-6); padding: var(--e-4) var(--e-5); border: var(--contorno); border-radius: var(--raio-m); background: var(--cor-superficie); }
+  .filtragem[hidden], .limpar-filtros[hidden], .arquivo-grupo[hidden], .arquivo-lista > li[hidden], .sem-resultados[hidden] { display: none; }
   .filtragem .meta { margin-bottom: var(--e-2); }
-  .grelha > li[hidden] { display: none; }
+  .pesquisa-diario label { display: block; }
+  .pesquisa-diario__campo { display: flex; align-items: center; gap: var(--e-3); padding: 0 var(--e-3); border: var(--contorno); border-radius: var(--raio-s); background: var(--cor-papel); }
+  .pesquisa-diario__campo :global(svg) { width: 1.2em; height: 1.2em; flex: none; }
+  .pesquisa-diario__campo input { width: 100%; min-width: 0; border: 0; background: transparent; padding: var(--e-3) 0; color: var(--cor-tinta); font: inherit; }
+  .pesquisa-diario__campo:focus-within { outline: 3px solid var(--cor-foco); outline-offset: 3px; }
+  .pesquisa-diario__campo input:focus { outline: none; }
+  .filtro--com-icone { display: inline-flex; align-items: center; gap: .4em; }
+  .filtro--com-icone :global(svg), .arquivo-categoria :global(svg) { width: 1em; height: 1em; flex: none; }
+  .filtragem .filtro--categoria { background: var(--cor-categoria); color: var(--cor-tinta); }
+  .filtragem .filtro--categoria[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--cor-tinta); }
+  .filtragem .filtro--categoria[aria-pressed="true"]::after { content: '✓'; font-weight: 700; }
+  .etiquetas-filtro summary { font-weight: 700; cursor: pointer; }
+  .etiquetas-filtro[open] summary { margin-bottom: var(--e-3); }
+  .limpar-filtros { justify-self: start; font: inherit; font-size: var(--texto-s); text-decoration: underline; text-underline-offset: .15em; color: var(--cor-tinta); cursor: pointer; background: transparent; border: none; padding: var(--e-2) 0; }
+  .arquivo-grupos { display: grid; gap: var(--e-6); }
+  .arquivo-mes { font-size: var(--titulo-4); border-bottom: 2px solid var(--cor-tinta); padding-bottom: var(--e-2); margin: 0 0 var(--e-4); }
+  .arquivo-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--e-3); }
+  .arquivo-item { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: stretch; background: var(--cor-superficie); border: var(--contorno); border-radius: var(--raio-m); overflow: hidden; }
+  .arquivo-data { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e-1); padding: var(--e-4) var(--e-2); border-right: var(--contorno); background: var(--cor-categoria); color: var(--cor-tinta); text-align: center; }
+  .arquivo-data strong { font-family: var(--fonte-titulos); font-size: 2rem; font-weight: 600; line-height: 1; }
+  .arquivo-data span { font-family: var(--fonte-meta); font-size: var(--texto-xs); text-transform: uppercase; }
+  .arquivo-info { min-width: 0; padding: var(--e-4) var(--e-5); display: grid; gap: var(--e-2); }
+  .arquivo-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--e-2); }
+  .arquivo-meta .meta { margin: 0; }
+  .arquivo-categoria { display: inline-flex; align-items: center; gap: .35em; background: var(--cor-categoria); color: var(--cor-tinta); white-space: normal; }
+  .arquivo-info h4 { font-size: var(--titulo-5); margin: 0; }
+  .arquivo-ligacao { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e-3); color: var(--cor-tinta); text-decoration: underline; text-decoration-color: var(--cor-categoria); text-decoration-thickness: .14em; text-underline-offset: .15em; }
+  .arquivo-ligacao:hover, .arquivo-ligacao:focus-visible { text-decoration-color: var(--cor-tinta); }
+  .arquivo-seta { flex: none; font-family: var(--fonte-texto); font-size: 1.25rem; text-decoration: none; }
+  .arquivo-resumo { margin: 0; color: var(--cor-texto); font-size: var(--texto-s); }
+  @media (max-width: 580px) {
+    .filtragem { padding: var(--e-4); }
+    .arquivo-item { grid-template-columns: 56px minmax(0, 1fr); }
+    .arquivo-data strong { font-size: 1.6rem; }
+    .arquivo-info { padding: var(--e-3); }
+    .arquivo-info h4 { font-size: var(--titulo-6); }
+    .arquivo-meta { align-items: flex-start; }
+  }
+  @media (max-width: 340px) {
+    .arquivo-item { grid-template-columns: 48px minmax(0, 1fr); }
+    .arquivo-data span { font-size: .69rem; }
+  }
 </style>
