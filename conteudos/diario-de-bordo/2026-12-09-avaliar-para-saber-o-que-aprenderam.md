@@ -54,3 +54,8 @@ A ação de regulação que planeei era simples: distinguir com a turma enunciar
 ### A pergunta que levo comigo
 
 > Depois de corrigir, os meus alunos sabem o que fazer de diferente, e eu sei o que ensinar de novo?
+
+## Continuidade da reflexão
+
+- [Um documento explorado a fundo](/diario-de-bordo/2026-12-03-um-documento-explorado-a-fundo/)
+- [Quando a rubrica não avalia o que a pergunta pede](/diario-de-bordo/2026-12-14-quando-a-rubrica-nao-avalia-o-que-a-pergunta-pede/)
