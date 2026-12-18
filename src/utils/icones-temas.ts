@@ -27,3 +27,23 @@ export function iconeTema(texto?: string | null): string | undefined {
   if (!texto) return undefined;
   return regras.find(([r]) => r.test(texto))?.[1];
 }
+// Cor temática do Diário, independente do ícone. Mantém a paleta do portefólio.
+const coresDiario: Record<string, string> = {
+  'avaliação das aprendizagens': 'terracota',
+  'didática da história': 'ceu',
+  'formação de professores': 'lavanda',
+  'prática docente': 'salvia',
+  'observação da prática pedagógica': 'areia',
+  'planificação e prática pedagógica': 'amarelo',
+};
+
+export function corCategoriaDiario(nome?: string | null): string {
+  const categoria = nome?.trim().toLocaleLowerCase('pt') ?? '';
+  if (!categoria) return 'areia';
+  if (Object.prototype.hasOwnProperty.call(coresDiario, categoria)) return coresDiario[categoria] ?? 'areia';
+  // Novas categorias conservam uma cor estável, mesmo que a lista mude de ordem.
+  const paleta = ['salvia', 'ceu', 'areia', 'terracota', 'lavanda', 'amarelo'];
+  let chave = 0;
+  for (const letra of categoria) chave = (chave * 31 + letra.charCodeAt(0)) >>> 0;
+  return paleta[chave % paleta.length] ?? 'areia';
+}
