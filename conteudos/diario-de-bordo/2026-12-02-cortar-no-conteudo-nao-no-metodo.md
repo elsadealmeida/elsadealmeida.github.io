@@ -1,7 +1,6 @@
 ---
-titulo: "Cortar no conteúdo, não no método"
+titulo: Cortar no conteúdo, não no método
 data: 2026-12-02
-resumo: "Na primeira regência sobre o mercantilismo no 8.º D, reagi ao atraso transformando o trabalho em pares em perguntas ao grupo-turma. O efeito foi o contrário do que eu queria."
 publicado: true
 destaque: true
 categoria: Didática da História
@@ -11,11 +10,35 @@ etiquetas:
   - Gestão do tempo
   - Avaliação formativa
   - Reflexão na ação
+resumo: >-
+  Na primeira regência sobre o mercantilismo no 8.º D, reagi ao atraso
+  transformando o trabalho em pares em perguntas ao grupo-turma. O efeito foi o
+  contrário do que eu queria.
+observar: >-
+  O prolongamento do arranque levou-me a substituir o trabalho em pares por
+  perguntas em plenário; ficaram por realizar o voto e o fecho individual.
+interpretar: >-
+  A opção pelo plenário não recuperou tempo e concentrou o raciocínio na
+  professora. A ausência de produção individual limitou a evidência sobre a
+  compreensão de cada aluno.
+problematizar: >-
+  As perceções da orientadora e as minhas divergiram, mas nenhuma podia ser
+  confirmada sem evidências individuais. O problema não era apenas a gestão do
+  tempo, mas aquilo que decidi sacrificar.
+reformular: >-
+  Selecionar as fontes pela sua finalidade, decidir antecipadamente os cortes e
+  proteger um momento de resposta individual para regular as aprendizagens.
 documentos: []
 referencias:
-  - "Barca, I. (2004). Aula Oficina: do projeto à avaliação. In Atas da IV Jornada de Educação Histórica (pp. 131–144). CIEd, Universidade do Minho."
-  - "Black, P., & Wiliam, D. (1998). Inside the black box: Raising standards through classroom assessment. Phi Delta Kappan, 80(2), 139–148."
-  - "Schön, D. A. (1983). The reflective practitioner: How professionals think in action. Basic Books."
+  - >-
+    Barca, I. (2004). Aula Oficina: do projeto à avaliação. In Atas da IV
+    Jornada de Educação Histórica (pp. 131–144). CIEd, Universidade do Minho.
+  - >-
+    Black, P., & Wiliam, D. (1998). Inside the black box: Raising standards
+    through classroom assessment. Phi Delta Kappan, 80(2), 139–148.
+  - >-
+    Schön, D. A. (1983). The reflective practitioner: How professionals think in
+    action. Basic Books.
 ---
 ## O que planeei
 
@@ -46,3 +69,8 @@ Três compromissos: selecionar os documentos em função da finalidade da aula e
 ### A pergunta que levo comigo
 
 > Quando estou atrasada, sei de antemão o que vou cortar, ou corto aquilo que me dá informação sobre a aprendizagem dos alunos?
+
+## Continuidade da reflexão
+
+- [Um documento explorado a fundo](/diario-de-bordo/2026-12-03-um-documento-explorado-a-fundo/)
+- [Avaliar para saber o que aprenderam](/diario-de-bordo/2026-12-09-avaliar-para-saber-o-que-aprenderam/)
