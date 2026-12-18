@@ -1,7 +1,6 @@
 ---
-titulo: "Avaliar para saber o que aprenderam"
+titulo: Avaliar para saber o que aprenderam
 data: 2026-12-09
-resumo: "A correção da questão de aula sobre o ouro do Brasil mostrou onde estava a dificuldade: os alunos sabiam como o ouro foi usado, mas tinham dificuldade em explicar a evolução das políticas mercantilistas e as causas do desequilíbrio comercial."
 publicado: true
 destaque: false
 categoria: Avaliação das aprendizagens
@@ -10,6 +9,27 @@ etiquetas:
   - Questão de aula
   - Rubricas
   - Feedback
+resumo: >-
+  A correção da questão de aula sobre o ouro do Brasil mostrou onde estava a
+  dificuldade: os alunos sabiam como o ouro foi usado, mas tinham dificuldade em
+  explicar a evolução das políticas mercantilistas e as causas do desequilíbrio
+  comercial.
+observar: >-
+  Na questão de aula sobre o ouro do Brasil, os alunos identificaram os usos do
+  ouro, mas tiveram dificuldades em explicar a evolução das políticas
+  mercantilistas e as causas do desequilíbrio comercial.
+interpretar: >-
+  Os resultados confirmaram a dificuldade de explicação causal observada na aula
+  de 3 de dezembro: chegar à conclusão correta não significa compreender a
+  cadeia causal que a sustenta.
+problematizar: >-
+  A classificação global não torna visíveis as dificuldades específicas. Importa
+  perceber se a informação recolhida permite orientar o que o aluno e a
+  professora devem fazer a seguir.
+reformular: >-
+  Planeei feedback individual e uma atividade de regulação que distinguisse
+  enunciar de explicar, com um esquema antes e depois do ouro do Brasil. A
+  interrupção do estágio impediu a concretização desta intervenção.
 documentos: []
 referencias: []
 ---
