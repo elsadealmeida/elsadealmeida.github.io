@@ -1,7 +1,6 @@
 ---
 titulo: "A primeira aula supervisionada: um bom plano para outra turma"
 data: 2026-11-04
-resumo: "Na aula supervisionada do 11.º G, a intenção didática estava clara e os recursos bem escolhidos. O plano, porém, foi pensado para uma turma mais rápida e autónoma do que aquela que eu tinha à frente."
 publicado: true
 destaque: false
 categoria: Prática docente
@@ -10,6 +9,27 @@ etiquetas:
   - 11.º G
   - Gestão do tempo
   - Trabalho com fontes
+resumo: >-
+  Na aula supervisionada do 11.º G, a intenção didática estava clara e os
+  recursos bem escolhidos. O plano, porém, foi pensado para uma turma mais
+  rápida e autónoma do que aquela que eu tinha à frente.
+observar: >-
+  Os alunos estabeleceram a relação entre criação de animais e fertilização dos
+  solos, mas a exploração de oito fontes excedeu o tempo disponível. A
+  situação-problema passou para trabalho de casa, com resultados muito abaixo de
+  metade da cotação.
+interpretar: >-
+  Subestimei o tempo necessário para interpretar as fontes e construir
+  respostas. O adiamento da síntese impediu-me de acompanhar a escrita e de
+  recolher evidência sobre dificuldades individuais.
+problematizar: >-
+  A adequação das fontes à turma importa mais do que a diversidade por si só. A
+  falta de tempo também me levou a descurar a autoria, a data e o contexto de
+  produção das pinturas.
+reformular: >-
+  Reduzir o número de fontes, proteger em aula a resposta individual à
+  situação-problema, partilhar previamente a rubrica e verificar a coerência
+  entre o que ensino e o que avalio.
 documentos: []
 referencias: []
 ---
@@ -36,3 +56,8 @@ A aula teve uma intenção didática clara, mas foi planeada para uma turma mais
 ### A pergunta que levo comigo
 
 > Quando escolho os documentos de uma aula, estou a pensar no que os alunos precisam para aprender ou no que eu gostaria de lhes mostrar?
+
+## Continuidade da reflexão
+
+- [O olhar dos outros sobre a minha aula](/diario-de-bordo/2026-12-02-o-olhar-dos-outros-sobre-a-minha-aula/)
+- [Cortar no conteúdo, não no método](/diario-de-bordo/2026-12-02-cortar-no-conteudo-nao-no-metodo/)
