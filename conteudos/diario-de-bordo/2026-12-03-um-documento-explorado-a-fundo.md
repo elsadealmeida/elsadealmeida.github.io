@@ -1,15 +1,31 @@
 ---
-titulo: "Um documento explorado a fundo"
+titulo: Um documento explorado a fundo
 data: 2026-12-03
-resumo: "Na segunda aula sobre o ouro do Brasil, os alunos reconheceram definições e leram bem os documentos, mas falharam na explicação causal. Usei cinco documentos em 45 minutos, contra o princípio que eu própria tinha assumido."
 publicado: true
 destaque: false
 categoria: Didática da História
-etiquetas:
-  - 8.º D
-  - Explicação causal
-  - Trabalho com fontes
-  - Seleção de documentos
+categoriaPropria: INTERVENÇÃO DIDÁTICA
+etiquetas: []
+resumo: >-
+  Na segunda aula sobre o ouro do Brasil, os alunos reconheceram definições e
+  leram bem os documentos, mas falharam na explicação causal. Usei cinco
+  documentos em 45 minutos, contra o princípio que eu própria tinha assumido.
+observar: >-
+  Os alunos reconheceram conceitos e retiraram informação literal das fontes,
+  mas tiveram dificuldades em explicar a relação entre as importações, a saída
+  de ouro e o desequilíbrio comercial.
+interpretar: >-
+  Cinco documentos em 45 minutos exigiram inferências sucessivas. O plano acabou
+  por me levar a construir o raciocínio que pretendia que os alunos
+  desenvolvessem.
+problematizar: >-
+  As respostas em coro e a participação das mesmas vozes não demonstram
+  compreensão da turma. Sem produção escrita final, não pude confirmar a
+  aprendizagem individual.
+reformular: >-
+  Prever um esquema construído com a turma, uma tabela já impressa, um único
+  documento explorado em profundidade e uma resposta individual para verificar a
+  explicação causal.
 documentos: []
 referencias: []
 ---
@@ -40,3 +56,8 @@ Na aula seguinte quero testar exatamente isso: o esquema construído com a turma
 ### A pergunta que levo comigo
 
 > Quantos documentos consegue esta turma explorar a sério numa aula, e qual deles é mesmo indispensável?
+
+## Continuidade da reflexão
+
+- [Cortar no conteúdo, não no método](/diario-de-bordo/2026-12-02-cortar-no-conteudo-nao-no-metodo/)
+- [Avaliar para saber o que aprenderam](/diario-de-bordo/2026-12-09-avaliar-para-saber-o-que-aprenderam/)
