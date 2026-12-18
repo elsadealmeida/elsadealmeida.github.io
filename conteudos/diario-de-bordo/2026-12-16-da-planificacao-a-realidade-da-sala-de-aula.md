@@ -9,6 +9,20 @@ etiquetas:
   - Planificação
   - Intencionalidade pedagógica
   - Didática da História
+resumo: >-
+  A passagem das planificações do mestrado à realidade da sala de aula leva-me a
+  repensar a intencionalidade pedagógica, a gestão do tempo e a relação entre as
+  aprendizagens, as estratégias e a avaliação.
+interpretar: >-
+  A planificação é uma estrutura de orientação e segurança, mas a pertinência de
+  cada recurso depende da aprendizagem que permite promover.
+problematizar: >-
+  Como antecipar imprevistos sem perder de vista as aprendizagens essenciais?
+  Que decisões devo preservar quando o tempo não chega?
+reformular: >-
+  Quero regressar às planificações depois das aulas, comparar o previsto com o
+  realizado e conservar as diferentes versões para acompanhar a evolução das
+  minhas decisões.
 documentos: []
 referencias: []
 ---
@@ -57,3 +71,8 @@ Talvez uma das aprendizagens mais importantes deste percurso venha a ser precisa
 ### A pergunta que levo comigo
 
 > Quando termino uma planificação, consigo explicar de que forma cada decisão poderá contribuir para a aprendizagem dos meus alunos?
+
+## Continuidade da reflexão
+
+- [A primeira aula supervisionada: um bom plano para outra turma](/diario-de-bordo/2026-11-04-a-primeira-aula-supervisionada/)
+- [Cortar no conteúdo, não no método](/diario-de-bordo/2026-12-02-cortar-no-conteudo-nao-no-metodo/)
