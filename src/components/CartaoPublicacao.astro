@@ -1,6 +1,6 @@
 ---
 import Icone from './Icone.astro';
-import { iconeTema } from '../utils/icones-temas';
+import { iconeTema, corCategoriaDiario } from '../utils/icones-temas';
 import type { Publicacao } from '../utils/conteudos';
 import { urlPublicacao, textoPublicacao } from '../utils/conteudos';
 import { dataLonga, dataISO } from '../utils/datas';
@@ -10,14 +10,15 @@ import { url } from '../utils/url';
 interface Props {
   publicacao: Publicacao;
   nivel?: 2 | 3;
+  mostrarDestaque?: boolean;
 }
-const { publicacao: p, nivel = 3 } = Astro.props;
+const { publicacao: p, nivel = 3, mostrarDestaque = true } = Astro.props;
 const d = p.data;
 const Titulo = `h${nivel}` as 'h2' | 'h3';
 const texto = textoPublicacao(p);
 const resumo = d.resumo || primeiraFrase(texto);
 ---
-<article class="cartao cartao--interativo cartao-publicacao" data-categoria={d.categoria ?? ''} data-etiquetas={d.etiquetas.join('|')}>
+<article class="cartao cartao--interativo cartao-publicacao" style={`--cor-categoria: var(--cor-${corCategoriaDiario(d.categoria)})`} data-categoria={d.categoria ?? ''} data-etiquetas={d.etiquetas.join('|')}>
   {d.imagem && <img class="cartao-publicacao__imagem" src={url(d.imagem)} alt="" loading="lazy" decoding="async" />}
   <p class="meta">
     <time datetime={dataISO(d.data)}>{dataLonga(d.data)}</time> · {tempoLeitura(texto)} min de leitura
@@ -25,13 +26,15 @@ const resumo = d.resumo || primeiraFrase(texto);
   <Titulo><a class="cartao__ligacao" href={url(urlPublicacao(p))}>{d.titulo}</a></Titulo>
   {resumo && <p>{resumo}</p>}
   <div class="cartao__rodape">
-    {d.destaque && <span class="etiqueta etiqueta--amarelo">Em destaque</span>}
-    {d.categoria && <span class="etiqueta etiqueta--terracota etiqueta--com-icone">{iconeTema(d.categoria) && <Icone nome={iconeTema(d.categoria)!} />}{d.categoria}</span>}
+    {mostrarDestaque && d.destaque && <span class="etiqueta etiqueta--amarelo">Em destaque</span>}
+    {d.categoria && <span class="etiqueta etiqueta--com-icone">{iconeTema(d.categoria) && <Icone nome={iconeTema(d.categoria)!} />}{d.categoria}</span>}
     {d.etiquetas.slice(0, 3).map((t) => <span class="etiqueta">#{t}</span>)}
   </div>
 </article>
 
 <style>
+  .cartao-publicacao .etiqueta--com-icone { background: var(--cor-categoria); color: var(--cor-tinta); }
+  .cartao-publicacao .cartao__ligacao { text-decoration: underline; text-decoration-color: var(--cor-categoria); text-decoration-thickness: .14em; text-underline-offset: .15em; }
   .etiqueta--com-icone { display: inline-flex; align-items: center; gap: 0.35em; }
   .etiqueta--com-icone :global(svg) { width: 1em; height: 1em; flex: none; }
   .cartao-publicacao .meta {
