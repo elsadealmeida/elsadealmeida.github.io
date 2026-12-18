@@ -1,7 +1,6 @@
 ---
-titulo: "O olhar dos outros sobre a minha aula"
+titulo: O olhar dos outros sobre a minha aula
 data: 2026-12-02
-resumo: "A sessão de heteroavaliação da aula supervisionada confirmou o que eu já tinha identificado e acrescentou o que eu não via: o fio condutor, o questionamento e a crítica das fontes."
 publicado: true
 destaque: false
 categoria: Formação de professores
@@ -10,6 +9,28 @@ etiquetas:
   - Aula supervisionada
   - Questionamento
   - Feedback
+resumo: >-
+  A sessão de heteroavaliação da aula supervisionada confirmou o que eu já tinha
+  identificado e acrescentou o que eu não via: o fio condutor, o questionamento
+  e a crítica das fontes.
+observar: >-
+  A autoavaliação da aula de 4 de novembro e o feedback das orientadoras
+  coincidiram na identificação da quebra após o intervalo. O feedback
+  acrescentou dificuldades nas transições, no questionamento e na crítica das
+  fontes.
+interpretar: >-
+  A qualidade dos materiais e o alinhamento das questões não garantem, por si
+  sós, que todo o grupo acompanhe o fio condutor ou construa os conceitos com
+  autonomia.
+problematizar: >-
+  Quando o aluno não chega à resposta, importa questionar a forma como lhe
+  devolvo a questão e a oportunidade de participar, em vez de assumir que basta
+  reformular ou explicar eu.
+reformular: >-
+  Preparar duas ou três reformulações das perguntas centrais, escolher uma fonte
+  para analisar autoria e intenção e manter alternativas de gestão do tempo.
+  Observar nas regências seguintes se os alunos conseguem sustentar as
+  respostas.
 documentos: []
 referencias: []
 ---
@@ -41,3 +62,8 @@ A avaliação, nesta fase, é formativa, e foi assim que a recebi. Saio da sess�
 ### A pergunta que levo comigo
 
 > Quando um aluno não chega à resposta, tenho preparada outra forma de lhe fazer a mesma pergunta, ou acabo por responder eu?
+
+## Continuidade da reflexão
+
+- [A primeira aula supervisionada: um bom plano para outra turma](/diario-de-bordo/2026-11-04-a-primeira-aula-supervisionada/)
+- [Cortar no conteúdo, não no método](/diario-de-bordo/2026-12-02-cortar-no-conteudo-nao-no-metodo/)
