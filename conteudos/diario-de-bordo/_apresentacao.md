@@ -1,7 +1,5 @@
 ---
-titulo: "Diário de Bordo"
-subtitulo: "Diário de Formação"
+titulo: Diário de Bordo
+subtitulo: Entre a prática e a reflexão
 ---
-Este diário documenta o meu percurso de formação na Prática de Ensino Supervisionada: observação, planificação, intervenção, avaliação e reflexão. Cada registo articula evidências de aprendizagem com uma autoavaliação e decisões concretas de melhoria.
-
-**Reflexão e autoavaliação.** Cada reflexão identifica o contexto da aula, as estratégias adotadas, as evidências observadas, os aspetos conseguidos e as dificuldades. A análise e o feedback sustentam decisões de melhoria.
+Este diário acompanha o meu percurso de formação enquanto professora.  Nele convivem registos de experiências de ensino, observações, análises da prática pedagógica, inquietações e reflexões sobre a construção da minha identidade profissional. Um maneira de documentar o que faço e de procurar compreender aquilo que vivo, questionar as minhas decisões e aprender com a experiência.
