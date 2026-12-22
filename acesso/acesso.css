@@ -1,0 +1,15 @@
+/* Ecrã de senha das páginas reservadas. As cores vêm do site; os segundos valores servem a aplicação da PES. */
+.acesso { max-width: 34rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+.acesso h1 { margin: 0 0 .5rem; }
+.acesso__rotulo { margin: 0 0 .75rem; font-size: .9rem; color: var(--cor-texto-suave, #4a5563); }
+.acesso form { margin-top: 1.5rem; padding: 1.5rem; background: var(--cor-superficie, #fff); border: 1px solid var(--cor-texto-suave, #6b7684); border-radius: 12px; }
+.acesso label[for] { display: block; margin-bottom: .4rem; font-weight: 600; }
+.acesso input[type=password] { box-sizing: border-box; width: 100%; min-height: 48px; padding: .6rem .8rem; font: inherit; color: inherit; background: #fff; border: 1.5px solid var(--cor-texto-suave, #6b7684); border-radius: 8px; }
+.acesso input[aria-invalid=true] { border-color: var(--cor-erro, #a12b1d); }
+.acesso__memorizar { display: flex; gap: .6rem; align-items: center; min-height: 44px; margin: .5rem 0 .75rem; }
+.acesso__memorizar input { width: 20px; height: 20px; }
+.acesso #erro-acesso { margin: .6rem 0 0; font-weight: 600; color: var(--cor-erro, #a12b1d); }
+.barra-acesso { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: flex-end; padding-top: 1rem; font-size: .9rem; }
+.acesso-app { margin: 0; background: #f2f4f7; color: #18212c; font: 16px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+.acesso-app button { min-height: 44px; padding: .5rem 1.2rem; font: inherit; font-weight: 600; color: #fff; background: #2f4f78; border: 0; border-radius: 8px; cursor: pointer; }
+.acesso-app :focus-visible { outline: 3px solid #2f4f78; outline-offset: 2px; }

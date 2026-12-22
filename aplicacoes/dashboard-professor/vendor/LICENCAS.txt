@@ -1,0 +1,7 @@
+Bibliotecas incluídas sem alterações, para a demonstração da aplicação Dashboard do Professor:
+- React 18.3.1 e React DOM 18.3.1 — MIT License — https://github.com/facebook/react
+- JSZip 3.10.1 — MIT License (ou GPLv3) — https://github.com/Stuk/jszip
+- PDF.js 3.11.174 (pdfjs-dist) — Apache License 2.0 — https://github.com/mozilla/pdf.js
+- IBM Plex Sans, IBM Plex Sans Condensed, IBM Plex Mono — SIL Open Font License 1.1 — https://github.com/IBM/plex
+- Lexend — SIL Open Font License 1.1 — https://github.com/googlefonts/lexend
+- Atkinson Hyperlegible — SIL Open Font License 1.1 — https://www.brailleinstitute.org/freefont
